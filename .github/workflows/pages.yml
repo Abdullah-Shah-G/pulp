@@ -1,0 +1,74 @@
+name: Deploy PWA to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deploy at a time; a newer push waits for the running one instead of
+# cancelling it halfway through publishing.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Test
+        run: npm test
+
+      # The public app lives at https://<owner>.github.io/pulp/, so every URL
+      # in the shell and the manifest's relative scope must resolve under /pulp/.
+      - name: Build for the Pages subpath
+        run: VITE_BASE=/pulp/ npm run build
+
+      # GitHub Pages has no SPA fallback. Serving index.html as 404.html means a
+      # deep link such as /pulp/anything still boots the app while online; the
+      # service worker falls back to the cached index.html when offline.
+      - name: Add the deep-link fallback
+        run: cp dist/index.html dist/404.html
+
+      - name: Verify the build (manifest, icons, CSP, service worker precache)
+        run: npm run verify -- /pulp/
+
+      - uses: actions/configure-pages@v6
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v5
