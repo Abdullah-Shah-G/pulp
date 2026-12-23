@@ -1,0 +1,367 @@
+import type { ComponentType } from "react";
+import {
+  AppWindow,
+  ArrowLeftRight,
+  Binary,
+  Braces,
+  CaseSensitive,
+  Clock,
+  Combine,
+  Crop,
+  FileSpreadsheet,
+  FileText,
+  Hash,
+  ImageDown,
+  Images,
+  ImagePlus,
+  KeyRound,
+  LayoutGrid,
+  ListOrdered,
+  Palette,
+  QrCode,
+  RefreshCw,
+  Ruler,
+  Scissors,
+  Shapes,
+  SlidersHorizontal,
+  Stamp,
+  Table2,
+  type LucideIcon,
+} from "lucide-react";
+
+export type CategoryId = "image" | "pdf" | "docs" | "dev" | "everyday";
+
+export interface CategoryMeta {
+  id: CategoryId;
+  label: string;
+  shortLabel: string;
+  blurb: string;
+  icon: LucideIcon;
+}
+
+export const CATEGORIES: CategoryMeta[] = [
+  {
+    id: "image",
+    label: "Image studio",
+    shortLabel: "Image",
+    blurb: "Crop, edit, convert and package pictures.",
+    icon: Images,
+  },
+  {
+    id: "pdf",
+    label: "PDF workshop",
+    shortLabel: "PDF",
+    blurb: "Merge, split, organise, stamp and render PDFs.",
+    icon: FileText,
+  },
+  {
+    id: "docs",
+    label: "Documents & sheets",
+    shortLabel: "Documents",
+    blurb: "Move between spreadsheets, tables, PDFs and data.",
+    icon: Table2,
+  },
+  {
+    id: "dev",
+    label: "Text & code",
+    shortLabel: "Text & code",
+    blurb: "Clean text, shape JSON, encode and verify.",
+    icon: Braces,
+  },
+  {
+    id: "everyday",
+    label: "Everyday",
+    shortLabel: "Everyday",
+    blurb: "QR codes, passwords, units, time and colour.",
+    icon: Palette,
+  },
+];
+
+export interface ToolMeta {
+  slug: string;
+  title: string;
+  tagline: string;
+  category: CategoryId;
+  icon: LucideIcon;
+  /** Extra search terms that are not in the title or tagline. */
+  keywords: string[];
+  load: () => Promise<{ default: ComponentType }>;
+}
+
+export const TOOLS: ToolMeta[] = [
+  // --- Image studio ------------------------------------------------------
+  {
+    slug: "image-press",
+    title: "Image press",
+    tagline: "Shrink JPEG, PNG and WebP photos to a quality or a target size — in bulk.",
+    category: "image",
+    icon: Images,
+    keywords: ["compress", "resize", "optimize", "jpeg", "png", "webp", "photo", "shrink", "reduce"],
+    load: () => import("./press/PressTool"),
+  },
+  {
+    slug: "crop-rotate",
+    title: "Crop & rotate",
+    tagline: "Crop to a ratio, flip, rotate and export a photo at exactly the pixels you want.",
+    category: "image",
+    icon: Crop,
+    keywords: ["crop", "rotate", "flip", "aspect ratio", "square", "photo", "trim"],
+    load: () => import("./crop/CropTool"),
+  },
+  {
+    slug: "photo-editor",
+    title: "Photo editor",
+    tagline: "Brightness, contrast, saturation, warmth and more with a live preview.",
+    category: "image",
+    icon: SlidersHorizontal,
+    keywords: ["edit", "filter", "brightness", "contrast", "saturation", "exposure", "grayscale", "sepia", "adjust"],
+    load: () => import("./editor/EditorTool"),
+  },
+  {
+    slug: "image-converter",
+    title: "Image converter",
+    tagline: "Batch convert images to JPEG, PNG or WebP with quality and size controls.",
+    category: "image",
+    icon: RefreshCw,
+    keywords: ["convert", "jpeg", "png", "webp", "jpg", "format", "batch", "gif", "bmp"],
+    load: () => import("./convert/ConvertTool"),
+  },
+  {
+    slug: "svg-to-png",
+    title: "SVG to PNG",
+    tagline: "Rasterise an SVG at up to 4× with a transparent or solid background.",
+    category: "image",
+    icon: Shapes,
+    keywords: ["svg", "png", "rasterize", "convert", "vector", "export", "scale"],
+    load: () => import("./svg/SvgToPngTool"),
+  },
+  {
+    slug: "favicon-generator",
+    title: "Favicon generator",
+    tagline: "Turn one image into favicons, app icons, a manifest and a ready-to-ship ZIP.",
+    category: "image",
+    icon: AppWindow,
+    keywords: ["favicon", "ico", "app icon", "pwa", "manifest", "touch icon"],
+    load: () => import("./favicon/FaviconTool"),
+  },
+
+  // --- PDF workshop ------------------------------------------------------
+  {
+    slug: "merge-pdf",
+    title: "Merge PDF",
+    tagline: "Join several PDFs into one, in the order you choose. Nothing leaves the tab.",
+    category: "pdf",
+    icon: Combine,
+    keywords: ["merge", "combine", "join", "pdf"],
+    load: () => import("./pdf-merge/MergePdfTool"),
+  },
+  {
+    slug: "split-pdf",
+    title: "Split & extract PDF",
+    tagline: "Pull out page ranges or split a PDF page by page into a ZIP.",
+    category: "pdf",
+    icon: Scissors,
+    keywords: ["split", "extract", "pages", "pdf", "range", "separate"],
+    load: () => import("./pdf-split/SplitPdfTool"),
+  },
+  {
+    slug: "organize-pdf",
+    title: "Organize PDF pages",
+    tagline: "See every page as a thumbnail, then rotate, reorder or remove pages.",
+    category: "pdf",
+    icon: LayoutGrid,
+    keywords: ["organize", "reorder", "rotate", "delete", "pages", "pdf", "sort"],
+    load: () => import("./pdf-organize/OrganizePdfTool"),
+  },
+  {
+    slug: "images-to-pdf",
+    title: "Images to PDF",
+    tagline: "Turn JPEG, PNG and WebP images into a paged PDF with margins and presets.",
+    category: "pdf",
+    icon: ImagePlus,
+    keywords: ["images", "jpg", "png", "webp", "pdf", "convert", "combine", "photos"],
+    load: () => import("./images-to-pdf/ImagesToPdfTool"),
+  },
+  {
+    slug: "pdf-to-images",
+    title: "PDF to images",
+    tagline: "Render PDF pages to JPG or PNG at screen, print or poster resolution.",
+    category: "pdf",
+    icon: ImageDown,
+    keywords: ["pdf", "jpg", "png", "image", "render", "convert", "export"],
+    load: () => import("./pdf-to-images/PdfToImagesTool"),
+  },
+  {
+    slug: "pdf-to-text",
+    title: "PDF to text",
+    tagline: "Copy or download the selectable text from a PDF, page by page.",
+    category: "pdf",
+    icon: FileText,
+    keywords: ["pdf", "text", "extract", "copy", "txt"],
+    load: () => import("./pdf-text/PdfToTextTool"),
+  },
+  {
+    slug: "watermark-pdf",
+    title: "Watermark PDF",
+    tagline: "Stamp text across a PDF — position, size, angle, opacity and colour.",
+    category: "pdf",
+    icon: Stamp,
+    keywords: ["watermark", "stamp", "draft", "confidential", "pdf"],
+    load: () => import("./pdf-watermark/WatermarkPdfTool"),
+  },
+  {
+    slug: "pdf-page-numbers",
+    title: "PDF page numbers",
+    tagline: "Add page numbers with your format, position, starting number and margin.",
+    category: "pdf",
+    icon: ListOrdered,
+    keywords: ["page numbers", "number", "pdf", "pagination", "footer"],
+    load: () => import("./pdf-pagenumbers/PageNumbersTool"),
+  },
+
+  // --- Documents & sheets ------------------------------------------------
+  {
+    slug: "excel-to-pdf",
+    title: "Excel & CSV to PDF",
+    tagline: "Preview an XLSX or CSV as a clean print sheet and save it as PDF.",
+    category: "docs",
+    icon: FileSpreadsheet,
+    keywords: ["excel", "xlsx", "csv", "pdf", "print", "table", "spreadsheet", "convert"],
+    load: () => import("./sheets-pdf/SheetsToPdfTool"),
+  },
+  {
+    slug: "pdf-to-excel",
+    title: "PDF to Excel",
+    tagline: "Rebuild text-based PDF tables into an editable XLSX — a careful beta.",
+    category: "docs",
+    icon: Table2,
+    keywords: ["pdf", "excel", "xlsx", "table", "extract", "convert", "spreadsheet"],
+    load: () => import("./pdf-excel/PdfToExcelTool"),
+  },
+  {
+    slug: "spreadsheet-converter",
+    title: "Spreadsheet converter",
+    tagline: "Convert XLSX and CSV between CSV, JSON and XLSX, sheet by sheet.",
+    category: "docs",
+    icon: ArrowLeftRight,
+    keywords: ["xlsx", "csv", "json", "excel", "convert", "tsv", "spreadsheet"],
+    load: () => import("./sheets-convert/SheetsConvertTool"),
+  },
+
+  // --- Text & code -------------------------------------------------------
+  {
+    slug: "text-toolkit",
+    title: "Text toolkit",
+    tagline: "Change case, count words, slugify, sort or dedupe lines and make lorem ipsum.",
+    category: "dev",
+    icon: CaseSensitive,
+    keywords: ["text", "case", "uppercase", "lowercase", "word count", "slug", "sort", "dedupe", "lorem"],
+    load: () => import("./text/TextToolkitTool"),
+  },
+  {
+    slug: "json-formatter",
+    title: "JSON formatter",
+    tagline: "Validate, pretty-print or minify JSON with clear error positions.",
+    category: "dev",
+    icon: Braces,
+    keywords: ["json", "format", "pretty", "minify", "validate", "beautify"],
+    load: () => import("./json/JsonTool"),
+  },
+  {
+    slug: "base64-encoder",
+    title: "Base64 & URL encoder",
+    tagline: "Encode and decode Base64 and URL components as UTF-8 — text or files.",
+    category: "dev",
+    icon: Binary,
+    keywords: ["base64", "url", "encode", "decode", "data url", "percent"],
+    load: () => import("./encode/EncodeTool"),
+  },
+  {
+    slug: "hash-checksum",
+    title: "Hash & checksum",
+    tagline: "MD5, SHA-1 and SHA-256/384/512 for text or a dropped file.",
+    category: "dev",
+    icon: Hash,
+    keywords: ["hash", "md5", "sha256", "checksum", "verify", "digest"],
+    load: () => import("./hash/HashTool"),
+  },
+
+  // --- Everyday ----------------------------------------------------------
+  {
+    slug: "qr-code",
+    title: "QR code generator",
+    tagline: "Make QR codes for text, links or Wi-Fi — PNG or SVG, never uploaded.",
+    category: "everyday",
+    icon: QrCode,
+    keywords: ["qr", "qrcode", "wifi", "url", "png", "svg", "barcode"],
+    load: () => import("./qr/QrTool"),
+  },
+  {
+    slug: "password-generator",
+    title: "Password generator",
+    tagline: "Strong random passwords with a readable entropy meter, made locally.",
+    category: "everyday",
+    icon: KeyRound,
+    keywords: ["password", "random", "security", "entropy", "generate"],
+    load: () => import("./password/PasswordTool"),
+  },
+  {
+    slug: "unit-converter",
+    title: "Unit converter",
+    tagline: "Length, mass, temperature, data, area, speed and time — converted live.",
+    category: "everyday",
+    icon: Ruler,
+    keywords: ["unit", "convert", "length", "weight", "temperature", "data", "metric", "imperial"],
+    load: () => import("./units/UnitsTool"),
+  },
+  {
+    slug: "timestamp-converter",
+    title: "Timestamp converter",
+    tagline: "Translate Unix timestamps, ISO strings and local dates both ways.",
+    category: "everyday",
+    icon: Clock,
+    keywords: ["unix", "timestamp", "epoch", "date", "iso", "time", "timezone"],
+    load: () => import("./timestamp/TimestampTool"),
+  },
+  {
+    slug: "color-tools",
+    title: "Colour converter",
+    tagline: "HEX, RGB and HSL in one place, with a WCAG contrast checker.",
+    category: "everyday",
+    icon: Palette,
+    keywords: ["color", "colour", "hex", "rgb", "hsl", "contrast", "wcag", "accessibility"],
+    load: () => import("./color/ColorTool"),
+  },
+];
+
+const TOOL_BY_SLUG = new Map(TOOLS.map((tool) => [tool.slug, tool]));
+
+export function getTool(slug: string | undefined): ToolMeta | undefined {
+  return slug ? TOOL_BY_SLUG.get(slug) : undefined;
+}
+
+export function getCategory(id: CategoryId): CategoryMeta {
+  return CATEGORIES.find((category) => category.id === id) as CategoryMeta;
+}
+
+export function toolsInCategory(id: CategoryId): ToolMeta[] {
+  return TOOLS.filter((tool) => tool.category === id);
+}
+
+/** Case-insensitive search over title, tagline, keywords and category label. */
+export function filterTools(query: string, category: CategoryId | "all"): ToolMeta[] {
+  const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
+  return TOOLS.filter((tool) => {
+    if (category !== "all" && tool.category !== category) return false;
+    if (terms.length === 0) return true;
+    const haystack = [
+      tool.title,
+      tool.tagline,
+      tool.keywords.join(" "),
+      getCategory(tool.category).label,
+    ]
+      .join(" ")
+      .toLowerCase();
+    return terms.every((term) => haystack.includes(term));
+  });
+}

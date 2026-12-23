@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Pulp — image press",
+  "name": "Pulp — local toolbox",
   "short_name": "Pulp",
-  "description": "Shrink JPEG, PNG and WebP photos in your browser. Nothing is uploaded.",
+  "description": "A local toolbox for images, PDFs, documents, text and everyday files. Everything runs in your browser; nothing is uploaded.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

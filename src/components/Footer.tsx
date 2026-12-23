@@ -9,7 +9,7 @@ export default function Footer() {
         <p className="flex items-start gap-2 sm:items-center">
           <Lock size={12} className="mt-0.5 shrink-0 sm:mt-0" aria-hidden="true" />
           <span>
-            Pulp v{__APP_VERSION__} · photos are processed on this device and never uploaded.
+            Pulp v{__APP_VERSION__} · files are processed on this device and never uploaded.
           </span>
         </p>
         <p className="flex items-center gap-3">

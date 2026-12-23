@@ -11,6 +11,14 @@ task limits, no watermarks, no remote scripts or fonts.
 Research snapshot: December 2026. Sizes and library facts come from the sources
 linked under [Research](#research-landscape); re-check versions before building.
 
+> **v2.0.0 status (December 2026): 26 tools shipped.** Image studio (6),
+> PDF workshop (8), Documents & sheets (3), Text & code (4) and Everyday (5),
+> all on-device, lazy-loaded on first click and cleaned up when you return home.
+> Phases 4 (OCR/HEIC/scanning), 5 (media) and 8 (on-device AI) and the remaining
+> catalog items are **deferred** — no WASM or model downloads shipped in this
+> release, so the CSP stays without `'wasm-unsafe-eval'`. See
+> [Deferred beyond v2.0.0](#deferred-beyond-v200) at the bottom.
+
 ---
 
 ## Guardrails (non-negotiables)
@@ -49,14 +57,14 @@ linked under [Research](#research-landscape); re-check versions before building.
 
 ## Platform groundwork (do first)
 
-- [ ] **Routing + tool registry.** Add `react-router` (`BrowserRouter` with
+- [x] **Routing + tool registry.** Add `react-router` (`BrowserRouter` with
       `basename={import.meta.env.BASE_URL}`; the Pages workflow already copies
       `index.html` → `404.html` so deep links work). Tools live at
       `/tools/<slug>` and are registered in one `tools/registry.ts`: slug, title,
       category, description, icon, keywords, input accept list, route lazy
       import, weight class, limits. The registry drives the home grid, search,
       related tools and tests.
-- [ ] **Home becomes a tool launcher.** Keep the image press as the featured
+- [x] **Home becomes a tool launcher.** Keep the image press as the featured
       hero; below it a searchable, categorised grid ("What do you need to do?")
       with recently used tools (`localStorage`, e.g. `pulp.recent.v1`). Press
       `/` to focus search; show category chips (Image, PDF, Documents, Text,
@@ -66,22 +74,22 @@ linked under [Research](#research-landscape); re-check versions before building.
       the compatible tools (PDF → merge/split/to image/compress; image → crop/
       press/convert/OCR; xlsx/csv → to PDF/CSV/JSON; audio/video → trim/convert).
       Files stay in memory (`DataTransfer`/context), never persisted.
-- [ ] **Lazy tool framework.** `React.lazy` routes with a loading state; a shared
+- [x] **Lazy tool framework.** `React.lazy` routes with a loading state; a shared
       `ToolFrame` (title, one-line promise, privacy chip, limits, result panel,
       "how it works" note); a shared `useToolJob` hook for queued jobs with
       progress, cancel, errors and object-URL cleanup — mirroring
       `usePressBench`.
-- [ ] **Service-worker split.** Rework `scripts/build-sw.mjs` to precache an
+- [x] **Service-worker split.** Rework `scripts/build-sw.mjs` to precache an
       explicit core set (app shell, fonts, index, sample; no `assets/` chunks
       over a size threshold, no `.wasm`, no models) and runtime-cache
       cache-first for hashed lazy chunks + on-demand assets (`.wasm`,
       `traineddata`, `.onnx`, worker scripts) under a versioned cache. Bump
       `CACHE_VERSION`/manifest hash so existing installs update cleanly; keep
       stale `pulp-*` cleanup.
-- [ ] **`verify-build.mjs` additions.** Precache budget, no external URLs, no
+- [x] **`verify-build.mjs` additions.** Precache budget, no external URLs, no
       `.wasm`/models in precache, route count/registry consistency, CSP contains
       `'wasm-unsafe-eval'` only when WASM is present, `404.html` matches.
-- [ ] **Docs + release.** Update `README.md` (tool catalog, screenshots),
+- [x] **Docs + release.** Update `README.md` (tool catalog, screenshots),
       `PRIVACY.md` (on-device models, per-tool storage keys, cache names),
       `AGENTS.md` (repo conventions for adding a tool), version → `2.0.0`,
       GitHub release notes. Add a "Pulp is now a toolbox" section to the site.
@@ -133,20 +141,20 @@ Weight: **T** < 30 KB gz · **S** < 150 KB · **M** < 1 MB · **L** WASM 1–10 
 
 ### Phase 1 — Image studio (reuse `lib/engine.ts`, `compress.ts`, `fit.ts`)
 
-- [ ] **Crop & rotate** — freeform + preset ratios (1:1, 4:5, 16:9, 3:2, story,
+- [x] **Crop & rotate** — freeform + preset ratios (1:1, 4:5, 16:9, 3:2, story,
       OG), straighten slider, flip H/V, rotate 90°; live pixel size. Canvas. S/T.
-- [ ] **Image editor** — brightness, contrast, saturation, exposure, temperature,
+- [x] **Image editor** — brightness, contrast, saturation, exposure, temperature,
       sharpen/blur, grayscale/sepia/invert; draw text, arrows, boxes, freehand;
       pixelate/blur redaction brush; undo/redo; export as press. Canvas 2D
       (Fabric.js/Konva only if layers become necessary). M/S.
-- [ ] **Batch format converter** — JPG/PNG/WebP/BMP/GIF(first frame) →
+- [x] **Batch format converter** — JPG/PNG/WebP/BMP/GIF(first frame) →
       JPG/PNG/WebP (AVIF when the browser's canvas encoder supports it),
       transparency → matte picker; reuses the press queue. S/T.
-- [ ] **SVG → PNG** — rasterise at 1×–8×, transparent or solid background,
+- [x] **SVG → PNG** — rasterise at 1×–8×, transparent or solid background,
       multiple sizes in a ZIP. Canvas + Image. S/T.
 - [ ] **PNG/JPG → SVG (trace)** — `imagetracerjs` best-effort vectorisation;
       label "traced, not magic". S/S.
-- [ ] **Favicon & app-icon generator** — 16/32/48/180/192/512 + maskable,
+- [x] **Favicon & app-icon generator** — 16/32/48/180/192/512 + maskable,
       `favicon.ico` (pack ICO in JS), manifest snippet, ZIP. S/T.
 - [ ] **Social & OG image maker** — exact presets (IG post/story, X, YouTube
       thumb, LinkedIn, OG 1200×630) with smart crop/letterbox and title text. S/T.
@@ -158,14 +166,14 @@ Weight: **T** < 30 KB gz · **S** < 150 KB · **M** < 1 MB · **L** WASM 1–10 
       upload or use a built-in template made locally (no stock photos). S/T.
 - [ ] **EXIF viewer & metadata remover** — `exifr` to read camera/GPS/date; any
       re-encode strips metadata (show before/after). S/T.
-- [ ] **Image colour tools** — eyedropper/colour picker, dominant palette
+- [~] **Image colour tools** — eyedropper/colour picker, dominant palette
       extraction, gradient generator, HEX/RGB/HSL/OKLCH converter, WCAG contrast
       checker. S/T.
 - [ ] **Passport / ID photo sheet** — preset sizes, face-position guide, print
       sheet (4×6, A4) at 300 dpi with cut guides. M/T.
 - [ ] **GIF maker** — images → animated GIF (gifenc), frame delay, loop, size. M/S.
 - [ ] **GIF / WebP / APNG → frames** — extract frames to PNG ZIP. S/T.
-- [ ] **Image → Base64** and **Base64 → image**. S/T.
+- [~] **Image → Base64** and **Base64 → image**. S/T.
 - [ ] *(stretch)* **Image upscaler** — bicubic/Lanczos sharpen in canvas first;
       AI upscale only if a small model is viable. M.
 
@@ -176,22 +184,30 @@ Foundations: `pdfjs-dist` worker bundled same-origin; `PDFDocument` helpers in
 desktop, 50 MB on mobile (state it). Latin-only standard Helvetica or bundle a
 font via fontkit for watermarks/numbers so non-Latin input works.
 
-- [ ] **Merge PDF** — multi-file drop, drag to reorder, optional bookmarks per
+> **Shipped:** 8 tools (Merge, Split & extract, Organize, Images → PDF, PDF →
+> images, PDF → text, Watermark, Page numbers) + PDF → Excel in Phase 3.
+> Caps are 150 MB per PDF (120 MB for PDF → images and Organize; 80 pages for
+> PDF → images, 100 for Organize). Watermark/page numbers use pdf-lib's
+> standard WinAnsi fonts; characters outside that set are dropped with a
+> warning. Compress PDF, Sign, Fill forms, Metadata, Extract images,
+> Protect/unlock, Compare, Crop pages, PDF → Word and Word → PDF are deferred.
+
+- [x] **Merge PDF** — multi-file drop, drag to reorder, optional bookmarks per
       file; lossless `copyPages`. Note: AcroForm fields are not carried across
       merged documents; links to removed pages are stripped. S/T.
-- [ ] **Split / extract / remove pages** — page-range parser (`1-3,5,8-`) with
+- [x] **Split / extract / remove pages** — page-range parser (`1-3,5,8-`) with
       validation; split each range into its own PDF, ZIP output. S/T.
-- [ ] **Organize pages (PDF multi-tool)** — thumbnail grid via pdf.js, drag
+- [x] **Organize pages (PDF multi-tool)** — thumbnail grid via pdf.js, drag
       reorder, rotate, delete, duplicate, insert blank pages, then save once.
       Warn: deleted page objects may remain in unoptimised pdf-lib output — do
       not advertise as redaction. M/S.
-- [ ] **Rotate pages** — all or selected, 90° steps, lossless `/Rotate`. S/T.
-- [ ] **Images → PDF** — JPEG/PNG/WebP, page size (A4/Letter/fit-to-image),
+- [~] **Rotate pages** — all or selected, 90° steps, lossless `/Rotate`. S/T.
+- [x] **Images → PDF** — JPEG/PNG/WebP, page size (A4/Letter/fit-to-image),
       margins, orientation, one image per page, reorder. Uses existing encoder
       and pdf-lib `embedJpg`. S/T.
-- [ ] **PDF → JPG/PNG** — page range, DPI presets (72/150/300), quality, single
+- [x] **PDF → JPG/PNG** — page range, DPI presets (72/150/300), quality, single
       ZIP; free canvases per page, cap pages on mobile. S/S.
-- [ ] **PDF → text** — `getTextContent()` per page, copy/download `.txt`;
+- [x] **PDF → text** — `getTextContent()` per page, copy/download `.txt`;
       note scanned PDFs need OCR. S/T.
 - [ ] **Compress PDF** — two honest modes: (a) re-encode embedded JPEG/Flate
       images to lower DPI/quality, keeping text selectable (walk page XObject
@@ -199,9 +215,9 @@ font via fontkit for watermarks/numbers so non-Latin input works.
       labelled "text becomes an image". If output is not smaller, say so and
       offer no download. Never pretend `save({useObjectStreams:true})` is
       compression. M/S.
-- [ ] **Page numbers** — position, start number, format (`1`, `1/10`,
+- [x] **Page numbers** — position, start number, format (`1`, `1/10`,
       `Page 1`), margin, font size. S/T.
-- [ ] **Watermark / stamp** — diagonal or corner text, opacity, colour, size,
+- [x] **Watermark / stamp** — diagonal or corner text, opacity, colour, size,
       optional logo image, apply to range or all. S/T.
 - [ ] **Crop / resize pages** — visual crop box on a thumbnail; change media box
       or scale content to A4/Letter. S/T.
@@ -227,29 +243,35 @@ font via fontkit for watermarks/numbers so non-Latin input works.
 - [ ] **Word (.docx) → PDF** — `mammoth` → clean HTML → print-to-PDF (user
       picks "Save as PDF") with a print stylesheet; lost: text boxes, footnotes,
       complex columns — list it. M/S.
-- [ ] **Excel → PDF** and **PDF → Excel** — see Phase 3 (document conversions).
+- [x] **Excel → PDF** and **PDF → Excel** — see Phase 3 (document conversions).
 - [ ] *(stretch)* Poster/tile print, N-up, booklet imposition, flatten
       annotations, repair/linearise.
 
 ### Phase 3 — Documents & spreadsheets (Office ↔ PDF, data)
 
-- [ ] **Excel / ODS → PDF** — SheetJS reads xlsx/xls/ods/csv; render each sheet
+- [x] **Excel / ODS → PDF** — SheetJS reads xlsx/xls/ods/csv; render each sheet
       as a styled landscape HTML table (`sheet_to_html` returns a full document
       — extract the `<table>`), then either one-click PDF via jsPDF +
       `jspdf-autotable` or the browser print dialog. Values and table structure
       carry over; charts, conditional formatting and cell colours do not (CE
       limit). M/S.
-- [ ] **PDF → Excel (beta)** — pdf.js `getTextContent()` fragments with
+
+> **Shipped as `.xlsx` / `.csv` only** (plus TSV input in the spreadsheet
+> converter): SheetJS was evaluated and rejected (stale npm release, remote
+> code loading), so Pulp uses `read-excel-file` + `write-excel-file` and is
+> honest about not reading `.xls`/`.ods`. Excel/CSV → PDF renders a print-only
+> sheet and uses the browser print dialog (Save as PDF) rather than jsPDF.
+- [x] **PDF → Excel (beta)** — pdf.js `getTextContent()` fragments with
       `transform` coordinates → group into rows (y) and columns (x) → heuristic
       table reconstruction → SheetJS `.xlsx`. Text-based PDFs only; scanned
       PDFs route through OCR first. State "reconstructed table, verify output".
       L/S.
-- [ ] **Excel ↔ CSV / TSV / JSON / HTML / ODS** — SheetJS read/write; pick
+- [~] **Excel ↔ CSV / TSV / JSON / HTML / ODS** — SheetJS read/write; pick
       sheet, delimiter, encoding (UTF-8 BOM toggle for Excel), header row. S/S.
 - [ ] **CSV viewer & cleaner** — virtualised table preview, sort/filter/dedupe,
       trim, find/replace, drop columns, change delimiter/encoding; export CSV or
       XLSX. M/S.
-- [ ] **JSON tools** — format/validate/minify, tree view, JSON ↔ YAML ↔ XML ↔
+- [~] **JSON tools** — format/validate/minify, tree view, JSON ↔ YAML ↔ XML ↔
       CSV (js-yaml); JSONPath-ish query/parking lot. S/S.
 - [ ] **Markdown editor & preview** — `marked` + DOMPurify, GFM tables/task
       lists, live preview, export `.md`/`.html`/PDF (print). M/S.
@@ -260,13 +282,16 @@ font via fontkit for watermarks/numbers so non-Latin input works.
       turndown-style Markdown. S/S.
 - [ ] **Text diff / merge** — `jsdiff` line/word/char diff, side-by-side view,
       patch download. S/T.
-- [ ] **Word & character counter / case converter / slug / lorem ipsum /
+- [x] **Word & character counter / case converter / slug / lorem ipsum /
       sort & dedupe lines / remove line breaks** — batch of tiny text tools on
       one "Text utilities" page. S/T.
 - [ ] **Invoice generator** — line items, tax, discount, currency, logo, totals
       → clean PDF via pdf-lib; saved drafts in `localStorage`. M/S.
 
 ### Phase 4 — OCR, HEIC & scanning (WASM, lazy, cached)
+
+> **Deferred from v2.0.0:** no WASM or model downloads in this release. These
+> stay researched below for a later pass.
 
 - [ ] **Image → text (OCR)** — Tesseract.js self-hosted
       (`worker.min.js`, `tesseract-core*-lstm.wasm`, `tessdata_fast` eng +
@@ -286,6 +311,9 @@ font via fontkit for watermarks/numbers so non-Latin input works.
 - [ ] **OCR PDF → searchable PDF** — see Phase 2 (depends on this phase's OCR).
 
 ### Phase 5 — Media (audio, video, camera)
+
+> **Deferred from v2.0.0:** audio/video/camera tools need a separate WebCodecs
+> spike and are not in this release.
 
 Default engine: **Mediabunny + WebCodecs** (small, hardware-accelerated). Skip
 ffmpeg.wasm for v1; if exotic codecs (AVI/ProRes/AC-3) become a real request,
@@ -317,7 +345,7 @@ warning, respecting the GPL core licence and GitHub Pages' lack of COOP/COEP
 
 ### Phase 6 — QR, barcodes & codes
 
-- [ ] **QR code generator** — text/URL/Wi-Fi/vCard/email/SMS, colours, margin,
+- [x] **QR code generator** — text/URL/Wi-Fi/vCard/email/SMS, colours, margin,
       error correction, PNG (sizes) + SVG; runs locally so Wi-Fi passwords never
       leave the device. S/T.
 - [ ] **QR & barcode scanner** — from image, clipboard or camera; prefer native
@@ -330,20 +358,20 @@ warning, respecting the GPL core licence and GitHub Pages' lack of COOP/COEP
 
 Fast wins — pure JS, no files, all run instantly and offline in the shell.
 
-- [ ] **Password & passphrase generator** — Web Crypto, length/charset,
+- [x] **Password & passphrase generator** — Web Crypto, length/charset,
       passphrase word list, entropy meter, HIBP-style checks are impossible
       offline so just show entropy; copy. S/T.
 - [ ] **UUID v4 / v7 & ULID generator** — bulk, copy, download. S/T.
-- [ ] **Hash & checksum** — text or dragged file → MD5 (`spark-md5`), SHA-1/256/
+- [x] **Hash & checksum** — text or dragged file → MD5 (`spark-md5`), SHA-1/256/
       384/512 (SubtleCrypto), streaming for big files. S/T.
 - [ ] **HMAC & JWT decoder** — decode header/payload/expiry, verify HS256 (no
       network). S/T.
-- [ ] **Base64 / URL / HTML-entity / hex / binary encoders**. S/T.
+- [~] **Base64 / URL / HTML-entity / hex / binary encoders**. S/T.
 - [ ] **Regex tester** — JS flavour, highlighting, match groups, common presets;
       guard against catastrophic backtracking on long input (soft cap). S/T.
-- [ ] **Timestamp & timezone tools** — Unix ↔ ISO ↔ local, timezone converter
+- [x] **Timestamp & timezone tools** — Unix ↔ ISO ↔ local, timezone converter
       via `Intl`, date difference, duration math. S/T.
-- [ ] **Unit & base converters** — length/mass/temperature/area/volume/speed/
+- [~] **Unit & base converters** — length/mass/temperature/area/volume/speed/
       data (SI + IEC), number bases, roman numerals, aspect ratio. S/T.
 - [ ] **Calculators** — percentage, VAT, discount, loan/EMI, compound interest,
       salary, tip split. S/T.
@@ -352,10 +380,12 @@ Fast wins — pure JS, no files, all run instantly and offline in the shell.
 - [ ] **Subnet & chmod calculators**, **HTTP status lookup**. S/T.
 - [ ] **ZIP tools** — create ZIP from files, extract ZIP (list + selective
       download) with existing `fflate`; no upload. S/T.
-- [ ] **CSV ↔ table quick view** and **JSON viewer** shared with Phase 3.
+- [~] **CSV ↔ table quick view** and **JSON viewer** shared with Phase 3.
 - [ ] **Colour & design tools** — already in Phase 1.
 
 ### Phase 8 — On-device AI (opt-in model downloads)
+
+> **Deferred from v2.0.0:** no model downloads in this release.
 
 Rules: model files self-hosted, downloaded only when the user clicks "Enable",
 stored in Cache Storage/IndexedDB, size shown up front ("one-time download,
@@ -374,22 +404,69 @@ tested. No LLM chat/translation that would require calling a server.
 
 ### Phase 9 — Polish & distribution
 
-- [ ] **Tool search & command palette** (`/`, recently used, categories,
+- [~] **Tool search & command palette** (`/`, recently used, categories,
       keyboard nav).
-- [ ] **Shareable tool URLs + presets in query string** (e.g. crop ratio,
+- [~] **Shareable tool URLs + presets in query string** (e.g. crop ratio,
       PDF page range) — all client-side.
 - [ ] **Per-tool offline indicator** — "ready offline" once its chunk/engine
       is cached; pre-download button on the tool page.
-- [ ] **Update README/PRIVACY/AGENTS** and add screenshots of the launcher and
+- [x] **Update README/PRIVACY/AGENTS** and add screenshots of the launcher and
       3–4 flagship tools; release `v2.0.0`.
-- [ ] **Performance budget check in CI** — initial JS/CSS gz size, precache
+- [x] **Performance budget check in CI** — initial JS/CSS gz size, precache
       file count, largest lazy chunk.
-- [ ] **Accessibility pass** — focus order, labels, reduced motion, contrast of
+- [~] **Accessibility pass** — focus order, labels, reduced motion, contrast of
       paper cards, 390 px layout for every tool.
 
 ---
 
-## First 10 to ship (recommended order)
+## v2.0.0 scope — what shipped (26 tools)
+
+| Shelf | Tools shipped |
+| --- | --- |
+| Image studio (6) | Image press, Crop & rotate, Photo editor (brightness/contrast/saturation/warmth + grayscale/sepia/invert), Image converter, SVG to PNG, Favicon generator |
+| PDF workshop (8) | Merge PDF, Split & extract PDF, Organize PDF pages, Images to PDF, PDF to images, PDF to text, Watermark PDF, PDF page numbers |
+| Documents & sheets (3) | Excel & CSV to PDF, PDF to Excel (beta), Spreadsheet converter (XLSX/CSV/TSV/JSON → CSV/TSV/JSON/XLSX) |
+| Text & code (4) | Text toolkit, JSON formatter, Base64 & URL encoder, Hash & checksum (MD5/SHA-1/SHA-256/384/512/CRC32) |
+| Everyday (5) | QR code generator (text/link/Wi-Fi), Password generator, Unit converter, Timestamp converter, Colour converter + WCAG contrast |
+
+Platform shipped with it: React Router routes `/tools/<slug>` with `React.lazy`,
+registry-driven home search + category chips + recent tools (`pulp.recent.v1`),
+shared `ToolFrame`/`ToolDrop`/`Notice`, `toolRuntime` run registry with
+cancellation + closure notice when returning home, split service-worker caches
+(shell precache 22 files / ~582 KB under a 1.5 MB budget; runtime cache for lazy
+chunks, engines and the pdf.js worker), build verifier additions (no external
+URLs, no WASM, 26 registry tools each with a lazy chunk, largest lazy asset
+budget), 32 Vitest files / 331 tests, README/PRIVACY/screenshots, v2.0.0 release.
+
+## Deferred beyond v2.0.0
+
+Listed here so the research is not lost. Nothing below is broken or half-shipped
+— it simply was not built in this pass.
+
+- **WASM / models:** OCR (image → text, OCR PDF, language packs), HEIC → JPG,
+  scan/camera capture, on-device AI (background removal, speech).
+- **Media:** audio trim/converter, video trim/compress/convert/audio, screen
+  recorder, camera booth, voice recorder, tone generator.
+- **PDF:** Compress PDF (honest image re-encode or rasterise modes), Sign PDF,
+  Fill PDF forms, Metadata editor, Extract images, Protect/unlock (`qpdf-wasm`),
+  Compare two PDFs, Crop/resize pages, PDF → Word, Word → PDF, rotate as a
+  standalone tool (Organize rotates pages today).
+- **Images:** PNG/JPG → SVG trace, social/OG image maker, collage, image
+  watermark, meme maker, EXIF viewer/remover, passport/ID photo sheet, GIF
+  maker, frame extraction, image upscaler, palette/eyedropper/gradient/OKLCH
+  colour tools, Base64 → image preview.
+- **Documents & data:** CSV viewer & cleaner (sort/filter/dedupe), JSON tree /
+  YAML / XML / CSV conversions, Markdown editor, Text/HTML/Markdown/DOCX → PDF,
+  DOCX → text, text diff, invoice generator, HTML/ODS spreadsheet targets and
+  UTF-8 BOM toggle.
+- **Codes & utilities:** QR scanner, barcode generator, UUID/ULID, HMAC/JWT
+  decoder, regex tester, calculators, cron explainer, subnet/chmod/HTTP status,
+  ZIP tools, HTML-entity/hex/binary encoders, number bases/roman/aspect ratio.
+- **Polish:** drop-anywhere file router, per-tool “ready offline” indicator and
+  pre-download button, full command-palette keyboard navigation, general
+  query-string presets, formal accessibility audit.
+
+## First 10 to ship (recommended order, original research)
 
 1. Tool shell: router, registry, launcher home, lazy loading, SW precache split.
 2. Image **crop & rotate** + **editor** (reuses press engine, biggest visual win).
@@ -427,13 +504,13 @@ tested. No LLM chat/translation that would require calling a server.
 
 | Phase | Scope | Status |
 | --- | --- | --- |
-| 0 | Router, registry, launcher, SW split, verify, docs | `[ ]` |
-| 1 | Image studio | `[ ]` |
-| 2 | PDF workshop | `[ ]` |
-| 3 | Documents & spreadsheets | `[ ]` |
-| 4 | OCR, HEIC & scanning | `[ ]` |
-| 5 | Media | `[ ]` |
-| 6 | QR & barcodes | `[ ]` |
-| 7 | Text/dev/everyday utilities | `[ ]` |
-| 8 | On-device AI | `[ ]` |
-| 9 | Polish & v2.0.0 release | `[ ]` |
+| 0 | Router, registry, launcher, SW split, verify, docs | `[x]` shipped in v2.0.0 (drop-anywhere file router deferred) |
+| 1 | Image studio | `[x]` 6 tools shipped; trace, social, collage, watermark, meme, EXIF, passport, GIF, upscaler deferred |
+| 2 | PDF workshop | `[x]` 8 tools shipped; compress, sign, forms, metadata, extract images, protect, compare, crop, PDF↔Word deferred |
+| 3 | Documents & spreadsheets | `[x]` 3 tools shipped (`.xlsx`/`.csv`/`.tsv`/`.json` only); CSV cleaner, Markdown, DOCX, invoice deferred |
+| 4 | OCR, HEIC & scanning | `[ ]` deferred — no WASM in v2.0.0 |
+| 5 | Media | `[ ]` deferred |
+| 6 | QR & barcodes | `[~]` QR generator shipped; scanner and barcode generator deferred |
+| 7 | Text/dev/everyday utilities | `[x]` 8 tools shipped; UUID, JWT, regex, calculators, cron, subnet, ZIP deferred |
+| 8 | On-device AI | `[ ]` deferred |
+| 9 | Polish & v2.0.0 release | `[x]` docs, screenshots, budgets, cancellation lifecycle and v2.0.0 shipped; offline badges and a formal a11y audit deferred |

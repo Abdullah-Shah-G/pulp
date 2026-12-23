@@ -115,17 +115,31 @@ function assertEncodedType(blob: Blob, wantedMime: string): void {
   }
 }
 
+function throwIfAborted(signal?: AbortSignal): void {
+  if (!signal?.aborted) return;
+  const error = new Error("Aborted");
+  error.name = "AbortError";
+  throw error;
+}
+
 /**
  * Decode one image and re-encode it with the given settings. Runs entirely in
- * the browser; nothing is uploaded. The caller owns the returned Blob.
+ * the browser; nothing is uploaded. The caller owns the returned Blob. Pass an
+ * AbortSignal to stop between encode attempts (for example when leaving a tool).
  */
-export async function compressImage(input: Blob, settings: CompressSettings): Promise<PressedImage> {
+export async function compressImage(
+  input: Blob,
+  settings: CompressSettings,
+  signal?: AbortSignal,
+): Promise<PressedImage> {
   if (!input.type.startsWith("image/")) {
     throw new Error("This file is not an image.");
   }
+  throwIfAborted(signal);
 
   const decoded = await decodeImage(input);
   try {
+    throwIfAborted(signal);
     if (decoded.width <= 0 || decoded.height <= 0) {
       throw new Error("The image has no readable pixels.");
     }
@@ -137,6 +151,7 @@ export async function compressImage(input: Blob, settings: CompressSettings): Pr
 
     const surfaces = new Map<string, Surface>();
     const encoder: Encoder<Blob> = async (width, height, quality) => {
+      throwIfAborted(signal);
       const key = `${width}x${height}`;
       let surface = surfaces.get(key);
       if (!surface) {
@@ -144,6 +159,7 @@ export async function compressImage(input: Blob, settings: CompressSettings): Pr
         surfaces.set(key, surface);
       }
       const blob = await surfaceToBlob(surface, wantedMime, quality);
+      throwIfAborted(signal);
       return { blob, size: blob.size };
     };
 

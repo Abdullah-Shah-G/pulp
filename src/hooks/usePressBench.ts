@@ -9,6 +9,7 @@ import {
   sanitizeSettings,
   type CompressSettings,
 } from "../lib/types";
+import { isRunCancelled, startToolRun, type ToolRun } from "../lib/toolRuntime";
 import { buildZip, clickDownload } from "../lib/zip";
 
 export type ItemStatus = "queued" | "pressing" | "done" | "error";
@@ -73,7 +74,7 @@ function settingsKeyOf(settings: CompressSettings): string {
   return [settings.format, settings.maxEdge, settings.mode, settings.quality, settings.targetKb].join("|");
 }
 
-export function usePressBench() {
+export function usePressBench(tool: string) {
   const [items, setItemsState] = useState<PressItem[]>([]);
   const itemsRef = useRef<PressItem[]>([]);
   const [settings, setSettings] = useState<CompressSettings>(() => loadSettings());
@@ -87,6 +88,34 @@ export function usePressBench() {
   }
   const tokensRef = useRef(new Map<string, number>());
   const tokenCounterRef = useRef(0);
+  const benchRunRef = useRef<ToolRun | null>(null);
+  const outstandingRef = useRef(0);
+  const mountedRef = useRef(true);
+
+  /** One runtime run covers the whole active press batch. */
+  const ensureBenchRun = useCallback((): ToolRun => {
+    const current = benchRunRef.current;
+    if (current && !current.cancelled) return current;
+    const run = startToolRun(tool, "pressing photos");
+    benchRunRef.current = run;
+    run.onCancel(() => {
+      tokensRef.current.clear();
+      queueRef.current?.clearPending();
+      outstandingRef.current = 0;
+      if (benchRunRef.current === run) benchRunRef.current = null;
+    });
+    return run;
+  }, [tool]);
+
+  /** Stop the current batch for an in-tool reset, without recording a home closure. */
+  const retireBenchRun = useCallback(() => {
+    tokensRef.current.clear();
+    outstandingRef.current = 0;
+    queueRef.current?.clearPending();
+    const current = benchRunRef.current;
+    benchRunRef.current = null;
+    current?.finish();
+  }, []);
 
   const commit = useCallback((updater: (previous: PressItem[]) => PressItem[]) => {
     const next = updater(itemsRef.current);
@@ -105,24 +134,26 @@ export function usePressBench() {
     (item: PressItem) => {
       const queue = queueRef.current;
       if (!queue) return;
+      const run = ensureBenchRun();
       const id = item.id;
       const token = (tokenCounterRef.current += 1);
       tokensRef.current.set(id, token);
+      outstandingRef.current += 1;
       patchItem(id, (current) => ({ ...current, status: "queued", error: undefined, missedTarget: false }));
 
       void queue.push(async () => {
-        if (tokensRef.current.get(id) !== token) return;
-        patchItem(id, (current) => ({ ...current, status: "pressing" }));
-
         try {
-          const pressed = await compressImage(item.file, settingsRef.current);
-          if (tokensRef.current.get(id) !== token) return;
+          if (tokensRef.current.get(id) !== token || run.cancelled) return;
+          patchItem(id, (current) => ({ ...current, status: "pressing" }));
+
+          const pressed = await compressImage(item.file, settingsRef.current, run.signal);
+          if (tokensRef.current.get(id) !== token || run.cancelled) return;
 
           const url = URL.createObjectURL(pressed.blob);
           const fileName = compressedFileName(item.name, pressed.mime);
           let kept = false;
           patchItem(id, (current) => {
-            if (tokensRef.current.get(id) !== token) return current;
+            if (tokensRef.current.get(id) !== token || run.cancelled) return current;
             kept = true;
             if (current.result) URL.revokeObjectURL(current.result.url);
             return {
@@ -135,7 +166,7 @@ export function usePressBench() {
           });
           if (!kept) URL.revokeObjectURL(url);
         } catch (error) {
-          if (tokensRef.current.get(id) !== token) return;
+          if (tokensRef.current.get(id) !== token || run.cancelled) return;
           patchItem(id, (current) => {
             if (current.result) URL.revokeObjectURL(current.result.url);
             return {
@@ -146,10 +177,16 @@ export function usePressBench() {
               error: errorMessage(error),
             };
           });
+        } finally {
+          if (outstandingRef.current > 0) outstandingRef.current -= 1;
+          if (mountedRef.current && outstandingRef.current === 0 && benchRunRef.current === run) {
+            benchRunRef.current = null;
+            run.finish();
+          }
         }
       });
     },
-    [patchItem],
+    [ensureBenchRun, patchItem],
   );
 
   // Persist settings whenever they change.
@@ -172,11 +209,14 @@ export function usePressBench() {
     return () => window.clearTimeout(timer);
   }, [settingsKey, schedule]);
 
-  // Release object URLs if the bench unmounts for good.
+  // Release object URLs if the bench unmounts for good. The runtime run itself
+  // stays registered until ToolRoute/Home cancels it, so leaving mid-press
+  // still produces the visible closure confirmation.
   useEffect(() => {
     const queue = queueRef.current;
     const tokens = tokensRef.current;
     return () => {
+      mountedRef.current = false;
       tokens.clear();
       queue?.clearPending();
       for (const item of itemsRef.current) {
@@ -254,15 +294,14 @@ export function usePressBench() {
   );
 
   const clearAll = useCallback(() => {
-    tokensRef.current.clear();
-    queueRef.current?.clearPending();
+    retireBenchRun();
     for (const item of itemsRef.current) {
       URL.revokeObjectURL(item.originalUrl);
       if (item.result) URL.revokeObjectURL(item.result.url);
     }
     commit(() => []);
     setRejections([]);
-  }, [commit]);
+  }, [commit, retireBenchRun]);
 
   const downloadItem = useCallback((item: PressItem) => {
     if (!item.result) return;
@@ -279,20 +318,24 @@ export function usePressBench() {
       return;
     }
 
+    const run = startToolRun(tool, "building a ZIP");
     setZipping(true);
     try {
       const zip = await buildZip(
         ready.map((item) => ({ name: item.result?.fileName ?? item.name, blob: item.result?.blob as Blob })),
       );
+      if (run.cancelled) return;
       const url = URL.createObjectURL(zip);
       clickDownload(url, `pulp-${ready.length}-photos.zip`);
       window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
     } catch (error) {
+      if (isRunCancelled(error) || run.cancelled) return;
       console.error("Pulp: could not build the ZIP", error);
     } finally {
-      setZipping(false);
+      run.finish();
+      if (!run.cancelled) setZipping(false);
     }
-  }, [zipping]);
+  }, [tool, zipping]);
 
   const stats = useMemo<BenchStats>(() => {
     let ready = 0;
