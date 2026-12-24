@@ -170,7 +170,7 @@ function CompareBody({
             Original · {formatBytes(item.size)}
           </span>
           <span className="tag tag-mint pointer-events-none absolute right-3 top-3 z-10">
-            Pulp · {formatBytes(result.size)}
+            All For One Tool · {formatBytes(result.size)}
           </span>
         </div>
 

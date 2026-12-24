@@ -1,12 +1,13 @@
 // Generate dist/sw.js after `vite build`.
 //
-// Pulp's shell (index.html, the entry bundle, the stylesheet, fonts and icons)
+// All For One Tool's shell (index.html, the entry bundle, the stylesheet, fonts
 // is small enough to precache up front, so the home screen and every tool's
 // UI open offline. Heavy engines (PDF.js, pdf-lib, the QR encoder, the XLSX
 // reader/writer, per-tool chunks) are lazy-loaded: the worker caches them at
 // runtime the first time a tool asks for them. Both cache names carry the app
-// version and a content hash of the whole build, so a deploy can never mix old
-// and new chunks.
+// version and a content hash of the whole build, so a deploy can never mix
+// old and new chunks. Stale caches in the new namespace and any legacy pulp-*
+// cache from before the rebrand are removed on activate.
 import { createHash } from "node:crypto";
 import { readFile, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -35,6 +36,7 @@ async function walk(dir, prefix = "") {
 }
 
 /** "/pulp/assets/index-abc.js" → "/pulp/" (or "/" for a root build). */
+// The production base stays /pulp/ — only the brand changed.
 function detectBase(entrySrc) {
   const marker = "/assets/";
   const at = entrySrc.indexOf(marker);
@@ -144,8 +146,8 @@ for (const file of files) {
   hash.update("\n");
 }
 const buildId = hash.digest("hex").slice(0, 10);
-const cacheName = `pulp-${pkg.version}-${buildId}`;
-const runtimeCacheName = `pulp-runtime-${pkg.version}-${buildId}`;
+const cacheName = `allforone-${pkg.version}-${buildId}`;
+const runtimeCacheName = `allforone-runtime-${pkg.version}-${buildId}`;
 
 const template = await readFile(path.join(root, "scripts", "sw.template.js"), "utf8");
 for (const placeholder of ["__CACHE_NAME__", "__RUNTIME_CACHE__", "__PRECACHE__"]) {

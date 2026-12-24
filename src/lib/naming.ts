@@ -27,7 +27,7 @@ export function extensionForMime(mime: string): string {
   return EXTENSION_BY_MIME[mime] ?? "jpg";
 }
 
-/** Turn "Holiday Photo.PNG" into "Holiday Photo-pulp.png" for the chosen output type. */
+/** Turn "Holiday Photo.PNG" into "Holiday Photo-allforone.png" for the chosen output type. */
 export function compressedFileName(originalName: string, mime: string): string {
   const base = originalName.split(/[\\/]/).pop() ?? "";
   const withoutExtension = base.replace(/\.[^./\\]+$/, "");
@@ -40,5 +40,5 @@ export function compressedFileName(originalName: string, mime: string): string {
     .replace(/^\.+/, "")
     .slice(0, 90);
   const stem = cleaned.length > 0 ? cleaned : "image";
-  return `${stem}-pulp.${extensionForMime(mime)}`;
+  return `${stem}-allforone.${extensionForMime(mime)}`;
 }

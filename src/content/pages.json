@@ -1,0 +1,35 @@
+{
+  "updated": "2026-12-24",
+  "pages": [
+    {
+      "slug": "about",
+      "title": "About",
+      "navLabel": "About",
+      "description": "What All For One Tool is, how the on-device local toolbox works, and why every file stays in your browser."
+    },
+    {
+      "slug": "contact",
+      "title": "Contact & support",
+      "navLabel": "Contact",
+      "description": "Report a bug, request a tool or ask a question about All For One Tool through the public GitHub issue tracker."
+    },
+    {
+      "slug": "privacy",
+      "title": "Privacy",
+      "navLabel": "Privacy",
+      "description": "What All For One Tool processes on your device, what it stores locally and why no file data is ever uploaded."
+    },
+    {
+      "slug": "terms",
+      "title": "Terms of use",
+      "navLabel": "Terms",
+      "description": "Plain-language terms for using All For One Tool: free, open source, provided as is, with your files kept on your device."
+    },
+    {
+      "slug": "accessibility",
+      "title": "Accessibility",
+      "navLabel": "Accessibility",
+      "description": "How All For One Tool approaches keyboard access, screen readers, contrast, reduced motion and accessible feedback."
+    }
+  ]
+}

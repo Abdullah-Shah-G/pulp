@@ -150,12 +150,12 @@ export default function QrTool() {
     if (!preview) return;
     const parsed = parseDataUrl(preview.png);
     if (!parsed) return;
-    downloadBytes(parsed.bytes, `pulp-qr-${kind}.png`, "image/png");
+    downloadBytes(parsed.bytes, `allforone-qr-${kind}.png`, "image/png");
   };
 
   const downloadSvg = () => {
     if (!preview) return;
-    downloadText(preview.svg, `pulp-qr-${kind}.svg`, "image/svg+xml");
+    downloadText(preview.svg, `allforone-qr-${kind}.svg`, "image/svg+xml");
   };
 
   const kindButtons: Array<{ value: QrKind; label: string; icon: typeof Type }> = [

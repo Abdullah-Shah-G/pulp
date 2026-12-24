@@ -240,7 +240,7 @@ export default function HashTool() {
                 className="input-dark pl-8 font-mono text-[12.5px]"
               />
             </div>
-            <p className="hint">Case, spaces and colons are ignored. Pulp checks which algorithm (if any) produces this digest.</p>
+            <p className="hint">Case, spaces and colons are ignored. All For One Tool checks which algorithm (if any) produces this digest.</p>
 
             {compare && digests && (
               <div className="mt-3">

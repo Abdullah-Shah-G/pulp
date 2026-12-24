@@ -1,5 +1,7 @@
-// Post-build guard: check that dist/ is actually a working, installable PWA.
+// Post-build guard: check that dist/ is a working, installable PWA and a
+// crawlable public website for All For One Tool.
 // Usage: node scripts/verify-build.mjs [expectedBase]   (e.g. / or /pulp/)
+import { createHash } from "node:crypto";
 import { access, readFile, readdir, stat } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -12,6 +14,9 @@ if (!base.startsWith("/")) base = `/${base}`;
 if (!base.endsWith("/")) base = `${base}/`;
 
 const SHELL_BUDGET_BYTES = 1.5 * 1024 * 1024;
+const APP_NAME = "All For One Tool";
+const HOME_TITLE = "All For One Tool — local toolbox";
+const SITE_URL = "https://abdullah-shah-g.github.io/pulp/";
 
 const failures = [];
 function check(label, ok, detail = "") {
@@ -39,24 +44,72 @@ function pngDimensions(bytes) {
   return { width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20) };
 }
 
+const escapeHtml = (value) =>
+  value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+const escapeAttr = (value) => escapeHtml(value).replaceAll('"', "&quot;");
+
+// Metadata that legitimately names the public production URL (canonical link
+// and JSON-LD block). Everything else in the shell must stay same-origin.
+function stripMetadata(html) {
+  return html
+    .replace(/<link rel="canonical" href="[^"]*" \/>/, "")
+    .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, "");
+}
+
 // --- index.html ---------------------------------------------------------
 const indexPath = path.join(dist, "index.html");
 const indexHtml = await readFile(indexPath, "utf8");
 const cspMatch = indexHtml.match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)"/);
 const csp = cspMatch?.[1] ?? "";
+const cspDirectives = csp.split(";").map((part) => part.trim());
 for (const directive of [
   "default-src 'self'",
-  "script-src 'self'",
   "connect-src 'self'",
   "font-src 'self'",
   "img-src 'self' blob: data:",
   "worker-src 'self' blob:",
+  "manifest-src 'self'",
   "object-src 'none'",
   "base-uri 'self'",
+  "form-action 'self'",
 ]) {
-  check(`CSP contains ${directive}`, csp.split(";").map((part) => part.trim()).includes(directive));
+  check(`CSP contains ${directive}`, cspDirectives.includes(directive));
 }
-check("no inline <script> in index.html", !/<script\b(?![^>]*\bsrc=)[^>]*>/i.test(indexHtml));
+const scriptDirective = cspDirectives.find((part) => part.startsWith("script-src ")) ?? "";
+const scriptTokens = scriptDirective.split(/\s+/).slice(1);
+const cspHash = scriptTokens.find((token) => token.startsWith("'sha256-"));
+check("CSP script-src allows only same-origin scripts and one hash", scriptTokens.includes("'self'") && Boolean(cspHash), scriptDirective);
+check(
+  "CSP script-src never allows unsafe-inline, unsafe-eval or wasm",
+  !scriptTokens.some((token) => ["'unsafe-inline'", "'unsafe-eval'", "'wasm-unsafe-eval'"].includes(token)),
+);
+const styleDirective = cspDirectives.find((part) => part.startsWith("style-src ")) ?? "";
+check("CSP style-src is same-origin with inline styles", styleDirective === "style-src 'self' 'unsafe-inline'", styleDirective);
+
+const jsonLdMatch = indexHtml.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+const jsonLd = jsonLdMatch?.[1] ?? "";
+let jsonLdData = null;
+try {
+  jsonLdData = jsonLd ? JSON.parse(jsonLd) : null;
+} catch {
+  // Reported below.
+}
+check("index.html has a parseable JSON-LD block", Boolean(jsonLdData));
+const expectedHash = `'sha256-${createHash("sha256").update(jsonLd, "utf8").digest("base64")}'`;
+check("CSP hash matches the JSON-LD block", Boolean(cspHash) && cspHash === expectedHash, expectedHash);
+check(
+  "JSON-LD describes the WebApplication",
+  jsonLdData?.["@type"] === "WebApplication" &&
+    jsonLdData?.name === APP_NAME &&
+    jsonLdData?.url === SITE_URL &&
+    Array.isArray(jsonLdData?.featureList) &&
+    jsonLdData.featureList.length === 26,
+  `${jsonLdData?.["@type"] ?? "missing"} / ${jsonLdData?.featureList?.length ?? 0} features`,
+);
+check(
+  "only the JSON-LD script is inline (no other inline <script>)",
+  !/<script\b(?![^>]*\bsrc=)(?![^>]*type="application\/ld\+json")[^>]*>/i.test(indexHtml),
+);
 const leftover = indexHtml.match(/%(BASE_URL|MODE|DEV|PROD|SSR)%/);
 check("no unreplaced Vite placeholders", !leftover, leftover?.[0] ?? "");
 for (const [label, href] of [
@@ -69,19 +122,30 @@ for (const [label, href] of [
 const scriptSrc = indexHtml.match(/<script type="module"[^>]*\bsrc="([^"]+)"/)?.[1] ?? "";
 check(`entry script lives under ${base}assets/`, scriptSrc.startsWith(`${base}assets/`) && scriptSrc.endsWith(".js"), scriptSrc);
 check("entry script file exists", await exists(distFile(scriptSrc.slice(scriptSrc.indexOf("/assets/") + 1))), scriptSrc);
-check("index.html title mentions Pulp", /<title>[^<]*Pulp[^<]*<\/title>/.test(indexHtml));
+check("index.html has the exact brand title", indexHtml.includes(`<title>${HOME_TITLE}</title>`));
 check("index.html description mentions the local toolbox", /<meta\s+name="description"\s+content="[^"]*local toolbox/i.test(indexHtml));
+check("index.html declares index, follow", indexHtml.includes('<meta name="robots" content="index, follow" />'));
+check("index.html apple title is the brand", indexHtml.includes(`<meta name="apple-mobile-web-app-title" content="${APP_NAME}" />`));
+const canonicalLink = `<link rel="canonical" href="${SITE_URL}" />`;
+check("index.html canonical points at the production home page", indexHtml.includes(canonicalLink), SITE_URL);
+check("index.html no longer uses the old brand name", !/\bPulp\b/.test(indexHtml));
 
 // --- manifest + icons ---------------------------------------------------
 const manifestPath = path.join(dist, "manifest.webmanifest");
 const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
-check("manifest name / short_name", manifest.name === "Pulp — local toolbox" && manifest.short_name === "Pulp", manifest.name);
+check(
+  "manifest name / short_name",
+  manifest.name === `${APP_NAME} — local toolbox` && manifest.short_name === APP_NAME,
+  `${manifest.name} / ${manifest.short_name}`,
+);
 check("manifest description matches the toolbox", /local toolbox/i.test(manifest.description ?? ""), manifest.description ?? "");
+check("manifest is English and left-to-right", manifest.lang === "en" && manifest.dir === "ltr");
 check("manifest display is standalone", manifest.display === "standalone");
 check("manifest theme + background colour", manifest.theme_color === "#0c100f" && manifest.background_color === "#0c100f");
 check("manifest start_url is relative", manifest.start_url === "./", manifest.start_url);
 check("manifest scope is relative", manifest.scope === "./", manifest.scope);
 check("manifest id is set", manifest.id === "./", manifest.id);
+check("manifest no longer uses the old brand name", !/\bPulp\b/.test(JSON.stringify(manifest)));
 
 const icons = manifest.icons ?? [];
 const findIcon = (size, purpose) =>
@@ -111,6 +175,103 @@ for (const file of ["icons/icon.svg", "icons/favicon.svg", "icons/icon-192.png",
   check(`dist/${file} exists`, await exists(path.join(dist, file)));
 }
 
+// --- public route pages, sitemap and robots.txt -------------------------
+const registry = await readFile(path.join(root, "src", "tools", "registry.ts"), "utf8");
+const registrySlugs = [...registry.matchAll(/\bslug:\s*"([^"]+)"/g)].map((match) => match[1]);
+const registryTools = [
+  ...registry.matchAll(
+    /\{\s*slug:\s*"([^"]+)",\s*title:\s*"([^"]+)",\s*tagline:\s*"([^"]+)",\s*category:\s*"[^"]+",/g,
+  ),
+].map((match) => ({ slug: match[1], title: match[2], tagline: match[3] }));
+const lazyLoaders = [...registry.matchAll(/load:\s*\(\)\s*=>\s*import\("\.\/([^"]+)"\)/g)].map((match) => match[1]);
+check(
+  "registry lists 26 unique tools, each with a lazy loader",
+  registrySlugs.length === 26 && new Set(registrySlugs).size === 26 && lazyLoaders.length === 26,
+  `${registrySlugs.length} slugs, ${lazyLoaders.length} loaders`,
+);
+check("registry tool metadata parsed for SEO pages", registryTools.length === 26, `${registryTools.length} entries`);
+
+const pagesData = JSON.parse(await readFile(path.join(root, "src", "content", "pages.json"), "utf8"));
+const infoPages = pagesData.pages ?? [];
+check(
+  "pages.json lists the five information pages with a review date",
+  infoPages.length === 5 && /^\d{4}-\d{2}-\d{2}$/.test(pagesData.updated ?? ""),
+  `${infoPages.length} pages, updated ${pagesData.updated}`,
+);
+
+async function verifyRoutePage(relativeDir, expected, lastmod = null) {
+  const file = distFile(`${relativeDir}/index.html`);
+  if (!(await exists(file))) {
+    check(`route page ${relativeDir}/index.html exists`, false);
+    return;
+  }
+  const html = await readFile(file, "utf8");
+  const titleTag = `<title>${escapeHtml(expected.title)}</title>`;
+  const descriptionTag = `<meta name="description" content="${escapeAttr(expected.description)}" />`;
+  const canonicalTag = `<link rel="canonical" href="${escapeAttr(expected.canonical)}" />`;
+  const robotsTag = '<meta name="robots" content="index, follow" />';
+  const ok =
+    html.includes(titleTag) &&
+    html.includes(descriptionTag) &&
+    html.includes(canonicalTag) &&
+    html.includes(robotsTag) &&
+    html.includes(scriptSrc) &&
+    html.includes(`href="${base}manifest.webmanifest"`) &&
+    !/\bPulp\b/.test(html) &&
+    !/https?:\/\//i.test(stripMetadata(html)) &&
+    (lastmod === null || html.length > 0);
+  check(`route page ${relativeDir}/ has title, description, canonical and robots`, ok, expected.canonical);
+}
+
+const expectedUrls = [SITE_URL];
+for (const tool of registryTools) {
+  const canonical = `${SITE_URL}tools/${tool.slug}/`;
+  expectedUrls.push(canonical);
+  await verifyRoutePage(`tools/${tool.slug}`, {
+    title: `${tool.title} — ${APP_NAME}`,
+    description: `${tool.tagline} Runs entirely in your browser — no uploads, no account.`,
+    canonical,
+  });
+}
+for (const page of infoPages) {
+  expectedUrls.push(`${SITE_URL}${page.slug}/`);
+  await verifyRoutePage(
+    page.slug,
+    {
+      title: `${page.title} — ${APP_NAME}`,
+      description: page.description,
+      canonical: `${SITE_URL}${page.slug}/`,
+    },
+    pagesData.updated,
+  );
+}
+
+const sitemapPath = path.join(dist, "sitemap.xml");
+const sitemap = (await exists(sitemapPath)) ? await readFile(sitemapPath, "utf8") : "";
+const sitemapLocs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
+check(
+  "sitemap.xml lists every public URL once",
+  sitemap.startsWith('<?xml version="1.0" encoding="UTF-8"?>') &&
+    sitemapLocs.length === 32 &&
+    new Set(sitemapLocs).size === 32 &&
+    expectedUrls.every((url) => sitemapLocs.includes(url)),
+  `${sitemapLocs.length} URLs`,
+);
+check(
+  "sitemap.xml dates the information pages",
+  infoPages.every((page) =>
+    sitemap.includes(`<loc>${SITE_URL}${page.slug}/</loc>\n    <lastmod>${pagesData.updated}</lastmod>`),
+  ),
+  pagesData.updated,
+);
+
+const robotsPath = path.join(dist, "robots.txt");
+const robots = (await exists(robotsPath)) ? await readFile(robotsPath, "utf8") : "";
+check(
+  "robots.txt allows crawling and points to the sitemap",
+  robots.includes("User-agent: *") && robots.includes("Allow: /") && robots.includes(`Sitemap: ${SITE_URL}sitemap.xml`),
+);
+
 // --- service worker -----------------------------------------------------
 const swPath = path.join(dist, "sw.js");
 const sw = await readFile(swPath, "utf8");
@@ -118,17 +279,21 @@ check("sw.js has no unreplaced placeholders", !/__[A-Z_]+__/.test(sw));
 const cacheName = sw.match(/const CACHE_NAME = "([^"]+)"/)?.[1] ?? "";
 const runtimeCacheName = sw.match(/const RUNTIME_CACHE = "([^"]+)"/)?.[1] ?? "";
 const versionPattern = pkg.version.replaceAll(".", "\\.");
-const namePattern = new RegExp(`^pulp-${versionPattern}-[0-9a-f]{10}$`);
-const runtimePattern = new RegExp(`^pulp-runtime-${versionPattern}-[0-9a-f]{10}$`);
+const namePattern = new RegExp(`^allforone-${versionPattern}-[0-9a-f]{10}$`);
+const runtimePattern = new RegExp(`^allforone-runtime-${versionPattern}-[0-9a-f]{10}$`);
 check("shell cache name carries version + content hash", namePattern.test(cacheName), cacheName);
 check("runtime cache name carries version + content hash", runtimePattern.test(runtimeCacheName), runtimeCacheName);
 check(
   "shell and runtime caches are separate but share one build id",
-  cacheName !== runtimeCacheName && cacheName.replace(/^pulp-/, "") === runtimeCacheName.replace(/^pulp-runtime-/, ""),
+  cacheName !== runtimeCacheName && cacheName.replace(/^allforone-/, "") === runtimeCacheName.replace(/^allforone-runtime-/, ""),
 );
 check("sw.js defines the shell URLs", sw.includes("const INDEX_URL") && sw.includes("const ASSETS_URL"));
 check("sw.js has a runtime cache for lazy chunks", sw.includes("handleAsset") && sw.includes("RUNTIME_CACHE"));
 check("sw.js cleans up caches from older builds", sw.includes("caches.delete"));
+check(
+  "sw.js also removes legacy pre-rebrand pulp-* caches",
+  sw.includes('key.startsWith("allforone-")') && sw.includes('key.startsWith("pulp-")'),
+);
 
 const precacheMatch = sw.match(/const PRECACHE = (\[[\s\S]*?\]);/);
 let precache = [];
@@ -141,6 +306,12 @@ check("precache list parsed", precache.length > 0, `${precache.length} files`);
 check("precache paths are relative (./…)", precache.every((entry) => typeof entry === "string" && entry.startsWith("./")));
 check("precache includes index.html and the manifest", precache.includes("./index.html") && precache.includes("./manifest.webmanifest"));
 check("precache excludes sw.js and source maps", !precache.includes("./sw.js") && !precache.some((entry) => entry.endsWith(".map")));
+check(
+  "precache keeps route pages, sitemap and robots out of the eager shell",
+  !precache.some((entry) => /\/(?:tools|about|contact|privacy|terms|accessibility)\/index\.html$/.test(entry)) &&
+    !precache.includes("./sitemap.xml") &&
+    !precache.includes("./robots.txt"),
+);
 
 const precacheSet = new Set(precache.map((entry) => entry.replace(/^\.\//, "")));
 const precacheDirs = new Set([...precacheSet].map((file) => file.split("/")[0]));
@@ -227,8 +398,10 @@ const fontFiles = [...precacheSet].filter((file) => /\.(?:woff2?|ttf|otf)$/.test
 check("precache includes the bundled fonts", fontFiles.length > 0, `${fontFiles.length} font files`);
 
 // --- self-contained + toolbox shape -------------------------------------
-const shellText = [indexHtml, await readFile(path.join(dist, "manifest.webmanifest"), "utf8"), sw].join("\n");
-check("shell and manifest reference no external URLs", !/https?:\/\//i.test(shellText));
+// Canonical links and the JSON-LD block name the public production URL; the
+// rest of the shell, the worker and the manifest must stay same-origin.
+const shellText = [stripMetadata(indexHtml), await readFile(path.join(dist, "manifest.webmanifest"), "utf8"), sw].join("\n");
+check("shell and manifest reference no external URLs beyond canonical + JSON-LD", !/https?:\/\//i.test(shellText));
 
 const assetNames = await readdir(path.join(dist, "assets"));
 check(
@@ -236,14 +409,6 @@ check(
   !assetNames.some((name) => /\.(?:wasm|onnx|tflite|bin)$/i.test(name)) && !assetNames.some((name) => /traineddata/i.test(name)),
 );
 
-const registry = await readFile(path.join(root, "src", "tools", "registry.ts"), "utf8");
-const registrySlugs = [...registry.matchAll(/\bslug:\s*"([^"]+)"/g)].map((match) => match[1]);
-const lazyLoaders = [...registry.matchAll(/load:\s*\(\)\s*=>\s*import\("\.\/([^"]+)"\)/g)].map((match) => match[1]);
-check(
-  "registry lists 26 unique tools, each with a lazy loader",
-  registrySlugs.length === 26 && new Set(registrySlugs).size === 26 && lazyLoaders.length === 26,
-  `${registrySlugs.length} slugs, ${lazyLoaders.length} loaders`,
-);
 const lazyMissing = lazyLoaders.filter((loader) => {
   const chunk = loader.split("/").pop();
   return !assetNames.some((name) => name.startsWith(`${chunk}-`) && name.endsWith(".js"));
@@ -274,5 +439,5 @@ if (failures.length > 0) {
 }
 console.log(
   `\nBuild verified for base ${base} · ${precache.length} shell files (${(shellBytes / 1024).toFixed(0)} KB) · ` +
-    `cache ${cacheName} · runtime ${runtimeCacheName}`,
+    `cache ${cacheName} · runtime ${runtimeCacheName} · ${registryTools.length} tool pages + ${infoPages.length} info pages · sitemap ${sitemapLocs.length} URLs`,
 );

@@ -275,7 +275,7 @@ export default function PdfToExcelTool() {
             sampleBusy={sampleBusy}
           />
           <p className="mt-4 text-center font-mono text-[11px] leading-relaxed text-mute">
-            Pulp reads the PDF&apos;s text layer and lines the fragments up into rows and columns. There is no OCR: scans
+            All For One Tool reads the PDF&apos;s text layer and lines the fragments up into rows and columns. There is no OCR: scans
             and photos stay empty. Always check the preview before relying on a table.
           </p>
           {loadError && (

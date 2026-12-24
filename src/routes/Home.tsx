@@ -276,7 +276,7 @@ export default function Home() {
           </div>
           <p className="max-w-md text-[14px] leading-relaxed text-mute">
             {TOOLS.length} private, single-purpose tools across {CATEGORIES.length} shelves. Open one and its
-            code loads on demand — the rest of Pulp stays light.
+            code loads on demand — the rest of All For One Tool stays light.
           </p>
         </div>
 
@@ -415,10 +415,10 @@ export default function Home() {
         </div>
       </section>
 
-      <section aria-label="Why Pulp" className="mx-auto mt-14 max-w-[1400px] px-5 md:px-8">
+      <section aria-label="Why All For One Tool" className="mx-auto mt-14 max-w-[1400px] px-5 md:px-8">
         <div className="grid gap-3 md:grid-cols-3">
           <Proof icon={<Lock size={17} aria-hidden="true" />} title="Nothing is uploaded">
-            Every tool reads, edits and writes files in this tab&apos;s memory. There is no Pulp server, no
+            Every tool reads, edits and writes files in this tab&apos;s memory. There is no All For One Tool server, no
             account and no analytics — the production build blocks any network connection beyond its own files.
           </Proof>
           <Proof icon={<Feather size={17} aria-hidden="true" />} title="Light until you need it">
@@ -426,7 +426,7 @@ export default function Home() {
             tool, then stay cached so the tool keeps working offline.
           </Proof>
           <Proof icon={<ShieldCheck size={17} aria-hidden="true" />} title="Honest output">
-            If a conversion is lossy, drops formatting or can&apos;t be encoded by your browser, Pulp says so
+            If a conversion is lossy, drops formatting or can&apos;t be encoded by your browser, All For One Tool says so
             instead of quietly guessing.
           </Proof>
         </div>

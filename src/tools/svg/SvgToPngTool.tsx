@@ -19,7 +19,7 @@ const SAMPLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="
   <rect x="96" y="96" width="320" height="320" rx="56" fill="none" stroke="#ff5a36" stroke-width="46"/>
   <rect x="186" y="186" width="140" height="140" rx="26" fill="#f4f1e6"/>
   <circle cx="256" cy="256" r="24" fill="#6ee7c8"/>
-  <text x="256" y="446" text-anchor="middle" font-family="Arial, sans-serif" font-size="52" font-weight="700" fill="#f4f1e6">PULP</text>
+  <text x="256" y="458" text-anchor="middle" font-family="Arial, sans-serif" font-size="36" font-weight="700" fill="#f4f1e6">ALL FOR ONE TOOL</text>
 </svg>`;
 
 interface SvgSource {
@@ -122,7 +122,7 @@ export default function SvgToPngTool() {
   };
 
   const loadSample = () => {
-    adoptSvg("pulp-sample.svg", new Blob([SAMPLE_SVG]).size, SAMPLE_SVG);
+    adoptSvg("allforone-sample.svg", new Blob([SAMPLE_SVG]).size, SAMPLE_SVG);
   };
 
   const height = useMemo(() => {

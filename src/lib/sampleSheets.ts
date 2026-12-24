@@ -1,6 +1,6 @@
 /** Built-in sample tables so the document tools work without picking a file. */
 
-export const SAMPLE_CSV_NAME = "pulp-sample-sales.csv";
+export const SAMPLE_CSV_NAME = "allforone-sample-sales.csv";
 
 export const SAMPLE_CSV = [
   "Region,Item,Units,Unit price,Revenue,Notes",
@@ -18,7 +18,7 @@ export const SAMPLE_CSV = [
   "",
 ].join("\n");
 
-export const SAMPLE_JSON_NAME = "pulp-sample-orders.json";
+export const SAMPLE_JSON_NAME = "allforone-sample-orders.json";
 
 export const SAMPLE_JSON = `${JSON.stringify(
   [

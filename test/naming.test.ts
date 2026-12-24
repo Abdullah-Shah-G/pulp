@@ -33,32 +33,32 @@ describe("MIME helpers", () => {
 });
 
 describe("compressedFileName", () => {
-  it("adds -pulp and swaps the extension to match the output", () => {
-    expect(compressedFileName("Holiday Photo.PNG", "image/png")).toBe("Holiday Photo-pulp.png");
-    expect(compressedFileName("Holiday Photo.PNG", "image/jpeg")).toBe("Holiday Photo-pulp.jpg");
-    expect(compressedFileName("scan.webp", "image/webp")).toBe("scan-pulp.webp");
+  it("adds -allforone and swaps the extension to match the output", () => {
+    expect(compressedFileName("Holiday Photo.PNG", "image/png")).toBe("Holiday Photo-allforone.png");
+    expect(compressedFileName("Holiday Photo.PNG", "image/jpeg")).toBe("Holiday Photo-allforone.jpg");
+    expect(compressedFileName("scan.webp", "image/webp")).toBe("scan-allforone.webp");
   });
 
   it("strips directory components from both slash styles", () => {
-    expect(compressedFileName("C:\\Users\\me\\Pictures\\beach.jpeg", "image/jpeg")).toBe("beach-pulp.jpg");
-    expect(compressedFileName("/tmp/photos/beach.jpeg", "image/jpeg")).toBe("beach-pulp.jpg");
+    expect(compressedFileName("C:\\Users\\me\\Pictures\\beach.jpeg", "image/jpeg")).toBe("beach-allforone.jpg");
+    expect(compressedFileName("/tmp/photos/beach.jpeg", "image/jpeg")).toBe("beach-allforone.jpg");
   });
 
   it("replaces characters that are unsafe in file names", () => {
-    expect(compressedFileName('a<b>c:"d"|e?f*.png', "image/png")).toBe("a-b-c--d--e-f--pulp.png");
+    expect(compressedFileName('a<b>c:"d"|e?f*.png', "image/png")).toBe("a-b-c--d--e-f--allforone.png");
   });
 
   it("collapses whitespace and trims leading dots", () => {
-    expect(compressedFileName("  ...my   photo  .jpg", "image/jpeg")).toBe("my photo-pulp.jpg");
+    expect(compressedFileName("  ...my   photo  .jpg", "image/jpeg")).toBe("my photo-allforone.jpg");
   });
 
   it("falls back to image when nothing usable is left", () => {
-    expect(compressedFileName("", "image/jpeg")).toBe("image-pulp.jpg");
-    expect(compressedFileName("....png", "image/png")).toBe("image-pulp.png");
+    expect(compressedFileName("", "image/jpeg")).toBe("image-allforone.jpg");
+    expect(compressedFileName("....png", "image/png")).toBe("image-allforone.png");
   });
 
   it("caps very long stems at 90 characters", () => {
     const long = `${"a".repeat(200)}.png`;
-    expect(compressedFileName(long, "image/png")).toBe(`${"a".repeat(90)}-pulp.png`);
+    expect(compressedFileName(long, "image/png")).toBe(`${"a".repeat(90)}-allforone.png`);
   });
 });

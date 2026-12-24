@@ -114,16 +114,17 @@ async function createSampleImages(): Promise<File[]> {
     c.arc(290, 290, 26, 0, Math.PI * 2);
     c.fill();
     c.fillStyle = "#f4f1e6";
-    c.font = "800 150px 'Instrument Sans', Arial, sans-serif";
-    c.fillText("Pulp", 500, 320);
+    c.font = "800 72px 'Instrument Sans', Arial, sans-serif";
+    c.fillText("ALL FOR ONE", 500, 300);
+    c.fillText("TOOL", 500, 375);
     c.fillStyle = "#ff9a72";
-    c.font = "500 40px 'DM Mono', monospace";
-    c.fillText("WEBP → JPEG → PDF", 500, 400);
+    c.font = "500 34px 'DM Mono', monospace";
+    c.fillText("WEBP → JPEG → PDF", 500, 442);
     const blob = (await canvasBlob(card, "image/webp", 0.9)) ?? (await canvasBlob(card, "image/png"));
     if (blob) {
       const isWebp = blob.type === "image/webp";
       files.push(
-        new File([blob], isWebp ? "pulp-card.webp" : "pulp-card.png", {
+        new File([blob], isWebp ? "allforone-card.webp" : "allforone-card.png", {
           type: isWebp ? "image/webp" : "image/png",
         }),
       );

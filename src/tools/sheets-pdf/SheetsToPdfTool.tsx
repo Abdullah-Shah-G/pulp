@@ -219,7 +219,7 @@ export default function SheetsToPdfTool() {
             sampleBusy={sampleBusy || busy}
           />
           <p className="mt-4 text-center font-mono text-[11px] leading-relaxed text-mute">
-            Each sheet becomes a clean printed table. Pulp opens your browser&apos;s print dialog — choose{" "}
+            Each sheet becomes a clean printed table. All For One Tool opens your browser&apos;s print dialog — choose{" "}
             <span className="text-paper-dim">Save as PDF</span> as the destination. No upload, no account.
           </p>
           {loadError && (

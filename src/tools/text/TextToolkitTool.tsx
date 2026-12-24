@@ -26,8 +26,8 @@ const meta = getTool("text-toolkit")!;
 
 const SAMPLE_TEXT = `THE QUICK BROWN FOX jumps over the lazy dog.
   the quick brown fox jumps over the lazy dog.  
-Pulp keeps every file on your device — no uploads, no accounts.
-Pulp keeps every file on your device — no uploads, no accounts.
+All For One Tool keeps every file on your device — no uploads, no accounts.
+All For One Tool keeps every file on your device — no uploads, no accounts.
 
 
 Second paragraph with    extra   spaces and a trailing tab.\t

@@ -46,7 +46,7 @@ function ToolLoadError({ meta }: { meta: ToolMeta }) {
       </p>
       <p className="mt-2 max-w-md text-[13.5px] leading-relaxed text-paper-dim">
         Each tool downloads its own code the first time you open it, so the home page stays light. Connect to the
-        internet once and open {meta.title} to cache it — after that it works offline like the rest of Pulp.
+        internet once and open {meta.title} to cache it — after that it works offline like the rest of All For One Tool.
       </p>
       <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
         <button type="button" className="btn btn-primary px-4 py-2" onClick={() => window.location.reload()}>

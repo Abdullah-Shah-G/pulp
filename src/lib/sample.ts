@@ -195,7 +195,7 @@ export async function createSamplePhoto(): Promise<File> {
   context.fillRect(112, height - 132, 420, 6);
   context.fillStyle = "rgba(244, 241, 230, 0.72)";
   context.font = "500 38px 'DM Mono', ui-monospace, 'Courier New', monospace";
-  context.fillText("3000 × 2250  ·  PULP SAMPLE", 112, height - 76);
+  context.fillText("3000 × 2250  ·  ALL FOR ONE TOOL SAMPLE", 112, height - 76);
 
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.93));
   if (!blob) throw new Error("The browser could not render the sample photo.");

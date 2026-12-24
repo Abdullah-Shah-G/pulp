@@ -16,7 +16,7 @@ export function registerPwa(onUpdate: () => void): () => void {
 
   const register = () => {
     navigator.serviceWorker.register(`${base}sw.js`, { scope: base }).catch((error: unknown) => {
-      console.warn("Pulp: service worker registration failed", error);
+      console.warn("All For One Tool: service worker registration failed", error);
     });
   };
 

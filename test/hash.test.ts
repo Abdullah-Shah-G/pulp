@@ -54,7 +54,7 @@ describe("SHA family via Web Crypto", () => {
   });
 
   it("agrees with Node's crypto for every algorithm", async () => {
-    const bytes = encode("Pulp stays on your device");
+    const bytes = encode("All For One Tool stays on your device");
     const nodeNames = { "SHA-1": "sha1", "SHA-256": "sha256", "SHA-384": "sha384", "SHA-512": "sha512" } as const;
     for (const [algorithm, nodeName] of Object.entries(nodeNames)) {
       const expected = createHash(nodeName).update(Buffer.from(bytes)).digest("hex");

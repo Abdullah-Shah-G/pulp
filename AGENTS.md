@@ -1,10 +1,12 @@
-# Pulp — repo guide
+# All For One Tool — repo guide
 
-Pulp is a **client-only local toolbox PWA**: 26 tools for images, PDFs, spreadsheets,
-text and everyday utilities (Vite 8, React 19, React Router, TypeScript strict,
-Tailwind v4, Vitest). Every tool runs on the user's device: zero uploads, no
-backend, no account, no analytics, no remote assets. Live at
-<https://abdullah-shah-g.github.io/pulp/> (build base `/pulp/`).
+**All For One Tool** is a **client-only local toolbox PWA**: 26 tools for images,
+PDFs, spreadsheets, text and everyday utilities (Vite 8, React 19, React Router,
+TypeScript strict, Tailwind v4, Vitest). Every tool runs on the user's device:
+zero uploads, no backend, no account, no analytics, no remote assets. Live at
+<https://abdullah-shah-g.github.io/pulp/> (build base `/pulp/`). The folder, repo
+and URL keep the historical `pulp` name; the product name everywhere users see
+it is **All For One Tool**.
 
 Read `PRIVACY.md` before touching storage, networking, the service worker or the
 CSP. Read `TOOLS-TODO.md` for the researched roadmap and what was deliberately
@@ -14,9 +16,10 @@ deferred.
 
 - **On-device only.** No tool may send user data anywhere. Runtime app code makes
   no network requests; the only `fetch` handler is the service worker serving
-  Pulp's own same-origin files. No CDN, no remote fonts, no remote worker.
+  All For One Tool's own same-origin files. No CDN, no remote fonts, no remote
+  worker.
 - **Lazy load on click.** The home page is a light shell (eager shell currently
-  22 files / ~582 KB under the 1.5 MB budget in `scripts/verify-build.mjs`).
+  22 files / ~613 KB under the 1.5 MB budget in `scripts/verify-build.mjs`).
   Every tool is a separate `React.lazy` route chunk registered in
   `src/tools/registry.ts`, fetched only when the visitor opens it. Heavy engines
   (`pdfjs-dist` + its worker, `pdf-lib`, `qrcode`, `read-excel-file` /
@@ -24,10 +27,12 @@ deferred.
   never statically from the entry bundle or shell.
 - **Offline after first use.** The service worker (`scripts/sw.template.js`,
   emitted by `scripts/build-sw.mjs`) precaches the eager shell under
-  `pulp-<version>-<hash>` and runtime-caches lazy chunks, engines and the PDF
-  worker under `pulp-runtime-<version>-<hash>`. Old caches of both kinds are
-  deleted on activate. An unvisited tool opened offline shows the friendly
-  "isn't on this device yet" panel from `ToolRoute`'s error boundary.
+  `allforone-<version>-<hash>` and runtime-caches lazy chunks, engines and the
+  PDF worker under `allforone-runtime-<version>-<hash>`. On activate, stale
+  `allforone-*` caches **and legacy `pulp-*` caches** are deleted. An unvisited
+  tool opened offline shows the friendly "isn't on this device yet" panel from
+  `ToolRoute`'s error boundary. Route HTML pages, `sitemap.xml` and `robots.txt`
+  are intentionally not precached.
 - **Returning home closes running tools.** Active tool work must be cancellable
   and must clean up when the visitor navigates back to the home page (or to
   another tool):
@@ -48,7 +53,12 @@ deferred.
   - Tools should also clean up on unmount; don't leave timers, workers,
     canvases or object URLs behind.
 - **Strict CSP, no WASM.** `vite.config.ts` injects the CSP at build time:
-  `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self'; worker-src 'self' blob:; connect-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'`.
+  `default-src 'self'; script-src 'self' 'sha256-<JSON-LD hash>'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self'; worker-src 'self' blob:; connect-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'`.
+  The single hash is computed at build time from the static `WebApplication`
+  JSON-LD `<script type="application/ld+json">` block in `index.html` — do not
+  add any other inline script, and do not switch to `'unsafe-inline'`. If the
+  JSON-LD changes, the hash is recomputed automatically and `verify-build.mjs`
+  re-checks that the CSP hash matches the shipped block.
   Do not add `'wasm-unsafe-eval'` unless WASM actually ships (it doesn't yet).
   The pdf.js worker is bundled same-origin via `?url` and runs under
   `worker-src 'self' blob:` without loosening the CSP.
@@ -62,6 +72,45 @@ deferred.
   `Notice`, `CopyButton`, the press result cards and compare dialog rather than
   inventing new chrome. Sentence-case UI copy.
 
+## Branding, metadata and the production website
+
+- **Brand name:** display name, wordmark and tab title use **All For One Tool**
+  (title `All For One Tool — local toolbox`, descriptor "local toolbox"). Repo
+  folder, GitHub repo, live URL and Vite base remain `pulp` / `/pulp/` — never
+  rename those to the product name.
+- **Versioned names:** ZIP/file prefixes are `allforone-…`; press output suffix
+  is `-allforone`; npm package name is `all-for-one-tool`.
+- **Storage:** `allforone.settings.v1` and `allforone.recent.v1` in
+  `localStorage` (`src/lib/storage.ts`, `src/lib/recent.ts`). Legacy
+  `pulp.settings.v1` / `pulp.recent.v1` are migrated once (copy, verify write,
+  remove legacy; if writes fail, legacy keys stay readable). Keep this
+  migration when touching storage.
+- **Information pages:** About, Contact & support, Privacy, Terms of use and
+  Accessibility live in `src/content/pages.json` (slug, title, navLabel,
+  description) and render through `src/routes/InfoPage.tsx`. Footer links every
+  page. "Last updated" date comes from `pages.json`'s `updated` field
+  (`INFO_PAGES_UPDATED_LABEL`). Update that date when page copy changes and
+  bump it in `PRIVACY.md` too.
+- **Metadata in one place:** `src/lib/site.ts` holds `APP_NAME`, titles,
+  descriptions and `canonicalUrl()`; `src/lib/meta.ts` resolves and applies
+  title/description/canonical/robots for each route (`App.tsx`'s
+  `DocumentMeta`). Unknown routes get `noindex, follow` and canonicalise to the
+  home URL. Keep home and info/tool canonical URLs with trailing slashes.
+- **Static SEO output:** `scripts/build-seo.mjs` runs after `vite build` and
+  before `build-sw.mjs`. It parses `src/tools/registry.ts` (regex expects
+  `slug`, `title`, `tagline`, `category` in that order) and `pages.json`, then
+  writes `dist/tools/<slug>/index.html` and `dist/<info-page>/index.html` with
+  each route's own title, description and canonical, plus `dist/sitemap.xml`
+  (32 URLs) and `dist/robots.txt`. It verifies its own replacements and fails
+  the build on drift. When adding/moving a route, update `src/content/pages.json`
+  or the registry and `scripts/verify-build.mjs` expectations.
+- **JSON-LD:** `index.html` carries the static `WebApplication` structured-data
+  block (26 `featureList` entries); it is the only inline script and is allowed
+  by the CSP hash described above.
+- **Social sharing deferred:** Open Graph/Twitter meta tags and a generated
+  preview image are explicitly not in this release (recorded in
+  `TOOLS-TODO.md`); don't add them without being asked.
+
 ## Adding or changing a tool
 
 1. Create `src/tools/<folder>/<Name>Tool.tsx` with one default export. Keep pure
@@ -70,12 +119,14 @@ deferred.
 2. Register it in `src/tools/registry.ts`: unique `slug` (kebab-case; used in
    `/tools/<slug>`), `title`, `tagline`, `category` (`image`, `pdf`, `docs`,
    `dev`, `everyday`), `icon`, `keywords`, and `load: () => import("./...")`.
-   The registry drives the home catalog, search, category chips, recent tools
-   and the build verifier (26 tools must each have a lazy chunk).
+   Keep the field order (the SEO script's parser depends on it). The registry
+   drives the home catalog, search, category chips, recent tools and the build
+   verifier (26 tools must each have a lazy chunk).
 3. Wrap the page in `ToolFrame` and file input in `ToolDrop`; include a locally
    generated sample input so a stranger can try the tool in one click (like
    "Press a sample photo"). Show limits, a "runs on your device" chip, and an
-   honest note about what isn't carried over.
+   honest note about what isn't carried over. Sample file names use the
+   `allforone-sample-…` prefix.
 4. Put every async job behind `startToolRun` / `run.guard()` / `run.onCancel` /
    `run.finish` as described above, and clean up on unmount. Sample generation
    and loading are their own runs.
@@ -89,7 +140,8 @@ deferred.
 7. Exercise the tool in a real browser against the production build (the E2E
    harness lives outside the repo in `Temp/opencode/pulp-check/`): happy path,
    sample input, downloaded artifact contents, a running job cancelled by going
-   home, and zero console/CSP errors. Check 390 px width and keyboard labels.
+   home, and zero console/CSP errors. Check 320/390 px width, keyboard labels
+   and the info pages/footer if metadata changed.
 8. Update `README.md` (catalog + caveats if behavior/limits changed),
    `PRIVACY.md` (if storage or processing changes), and `TOOLS-TODO.md`.
 
@@ -117,10 +169,10 @@ deferred.
 ## Commands
 
 - `npm run dev` — Vite dev server (service worker registered only in production builds)
-- `npm run build` — `tsc --noEmit`, Vite production build, then `node scripts/build-sw.mjs`
+- `npm run build` — `tsc --noEmit`, Vite production build, `node scripts/build-seo.mjs`, then `node scripts/build-sw.mjs`
 - `npm run preview` — serve the production build (service worker active)
-- `npm run typecheck`, `npm run lint`, `npm test` — `tsc --noEmit`, ESLint, Vitest (32 files / 331 tests, offline, no browser)
-- `npm run verify [base]` — check CSP, manifest + icon sizes, shell precache closure/budget (1.5 MB), no lazy engine in precache, no external URLs, no WASM/models, 26 registry tools each with a built lazy chunk, largest lazy asset ≤ 2 MB, optional `404.html` copy; pass `/pulp/` after a subpath build
+- `npm run typecheck`, `npm run lint`, `npm test` — `tsc --noEmit`, ESLint, Vitest (34 files / 345 tests, offline, no browser)
+- `npm run verify [base]` — check CSP/JSON-LD hash, manifest + icon sizes, exact brand title/description/canonical, 26 tool + 5 info pre-rendered route pages, sitemap (32 URLs) + robots.txt, shell precache closure/budget (1.5 MB), no lazy engine in precache, no external URLs, no WASM/models, 26 registry tools each with a built lazy chunk, largest lazy asset ≤ 2 MB, `allforone-*` cache names with legacy `pulp-*` cleanup, optional `404.html` copy; pass `/pulp/` after a subpath build
 - `npm run icons` — re-rasterise `public/icons/icon.svg` with headless Chrome (only when the mark changes)
 
 Subpath build check:
@@ -141,7 +193,12 @@ builds with `VITE_BASE=/pulp/`, copies `index.html` to `404.html` and deploys
 
 ## Current release state
 
+- `v2.1.0`: production website rebrand to **All For One Tool** — brand/metadata/
+  manifest, 5 trust/info pages with footer links, per-route static SEO pages
+  (26 tools + 5 info pages), sitemap + robots, hashed JSON-LD CSP, storage
+  migration from legacy `pulp.*` keys, renamed caches with legacy cleanup,
+  download/prefix rename, 34 Vitest files / 345 tests, refreshed screenshots.
+  Social sharing cards deferred.
 - `v2.0.0`: 26-tool toolbox, lazy routes, split SW caches, run cancellation +
-  closure notice, 32 Vitest files / 331 tests, updated README/PRIVACY/
-  TOOLS-TODO/screenshots.
+  closure notice, 32 Vitest files / 331 tests, README/PRIVACY/TOOLS-TODO/screenshots.
 - `v1.0.0`: original single-purpose image press (historical).

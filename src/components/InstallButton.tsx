@@ -74,22 +74,22 @@ export default function InstallButton() {
     <div className="relative" ref={rootRef}>
       <button
         type="button"
-        className="btn btn-ghost"
+        className="btn btn-ghost px-2 sm:px-3"
         onClick={handleClick}
         aria-expanded={helpOpen}
         aria-haspopup={promptEvent ? "dialog" : "true"}
       >
-        <Download size={14} strokeWidth={2.4} aria-hidden="true" />
+        <Download size={14} strokeWidth={2.4} className="hidden sm:block" aria-hidden="true" />
         Install
       </button>
 
       {helpOpen && (
         <div
           role="dialog"
-          aria-label="How to install Pulp"
+          aria-label="How to install All For One Tool"
           className="panel absolute right-0 top-[calc(100%+10px)] z-50 w-[min(20rem,calc(100vw-2rem))] p-4 text-[13px] leading-relaxed text-paper-dim shadow-[0_24px_60px_-20px_rgba(0,0,0,0.9)]"
         >
-          <p className="font-display text-[17px] font-bold tracking-[-0.02em] text-paper">Install Pulp</p>
+          <p className="font-display text-[17px] font-bold tracking-[-0.02em] text-paper">Install All For One Tool</p>
           <p className="mt-1 text-mute">It lives in its own window and works without a connection.</p>
           <ul className="mt-3 space-y-2.5">
             <li>
@@ -100,8 +100,8 @@ export default function InstallButton() {
               <span className="font-medium text-paper">iPhone / iPad:</span> Share → <em>Add to Home Screen</em>.
             </li>
             <li>
-              <span className="font-medium text-paper">Firefox desktop:</span> no install prompt yet — Pulp
-              still runs offline in a tab.
+              <span className="font-medium text-paper">Firefox desktop:</span> no install prompt yet — All For One
+              Tool still runs offline in a tab.
             </li>
           </ul>
         </div>

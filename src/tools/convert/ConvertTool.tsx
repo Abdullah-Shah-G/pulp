@@ -144,8 +144,8 @@ export default function ConvertTool() {
         context.fillStyle = gradient;
         context.fillRect(0, 0, 640, 640);
         context.fillStyle = "#0c100f";
-        context.font = "800 84px 'Instrument Sans', Arial, sans-serif";
-        context.fillText("PULP", 64, 340);
+        context.font = "800 56px 'Instrument Sans', Arial, sans-serif";
+        context.fillText("ALL FOR ONE TOOL", 64, 340);
         context.font = "500 30px 'DM Mono', monospace";
         context.fillText("TRANSPARENT PNG", 64, 400);
         context.globalCompositeOperation = "destination-out";
@@ -156,7 +156,7 @@ export default function ConvertTool() {
       });
       run.guard();
       const files: File[] = [sample];
-      if (png) files.push(new File([png], "pulp-mark.png", { type: "image/png" }));
+      if (png) files.push(new File([png], "allforone-mark.png", { type: "image/png" }));
       addFiles(files);
     } catch (caught) {
       if (isRunCancelled(caught) || run.cancelled) return;
@@ -250,7 +250,7 @@ export default function ConvertTool() {
     try {
       const zip = await buildZip(ready.map((result) => ({ name: result.fileName, blob: result.blob })));
       run.guard();
-      downloadBlob(zip, `pulp-converted-${ready.length}-images.zip`);
+      downloadBlob(zip, `allforone-converted-${ready.length}-images.zip`);
     } catch (caught) {
       if (isRunCancelled(caught) || run.cancelled) return;
       setErrors([{ name: "ZIP", message: errorMessage(caught) }]);

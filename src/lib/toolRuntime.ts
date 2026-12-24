@@ -1,6 +1,6 @@
 /**
  * Tracks the work a tool starts (jobs, queues, PDF renders, file reads) so it
- * can be checked and cancelled the moment the visitor leaves the tool. Pulp
+ * can be checked and cancelled the moment the visitor leaves the tool. All For One Tool
  * only ships client-side tools, so nothing should keep grinding away after the
  * person is back on the home bench.
  *
@@ -109,7 +109,7 @@ function runCleanups(entry: RunEntry): void {
       cleanup();
     } catch (error) {
       // Cleanup must never stop the rest of cancellation from finishing.
-      console.error("Pulp: a tool cleanup failed while stopping work", error);
+      console.error("All For One Tool: a tool cleanup failed while stopping work", error);
     }
   }
 }
@@ -124,7 +124,7 @@ function stopEntry(entry: RunEntry): void {
   try {
     entry.controller.abort(new RunCancelledError());
   } catch (error) {
-    console.error("Pulp: a tool abort listener failed", error);
+    console.error("All For One Tool: a tool abort listener failed", error);
   }
 }
 
@@ -158,7 +158,7 @@ export function startToolRun(tool: string, label: string): ToolRun {
         try {
           cleanup();
         } catch (error) {
-          console.error("Pulp: a tool cleanup failed while stopping work", error);
+          console.error("All For One Tool: a tool cleanup failed while stopping work", error);
         }
         return () => {};
       }

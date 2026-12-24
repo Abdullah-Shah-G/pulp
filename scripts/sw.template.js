@@ -1,4 +1,4 @@
-/* Pulp service worker. Generated into dist/sw.js by scripts/build-sw.mjs — edit the template, not dist. */
+/* All For One Tool service worker. Generated into dist/sw.js by scripts/build-sw.mjs — edit the template, not dist. */
 const CACHE_NAME = "__CACHE_NAME__";
 const RUNTIME_CACHE = "__RUNTIME_CACHE__";
 const PRECACHE = __PRECACHE__;
@@ -17,7 +17,7 @@ self.addEventListener("install", (event) => {
           const url = new URL(path, self.location.href).href;
           const response = await fetch(new Request(url, { cache: "reload" }));
           if (!response.ok) {
-            throw new Error("Pulp precache failed for " + path + ": " + response.status);
+            throw new Error("All For One Tool precache failed for " + path + ": " + response.status);
           }
           await cache.put(url, response);
         }),
@@ -27,14 +27,20 @@ self.addEventListener("install", (event) => {
   );
 });
 
-// Activate: drop caches from older builds, including their runtime chunks.
+// Activate: drop caches from older builds, including their runtime chunks, and
+// any legacy caches left over from the pre-rebrand (pulp-*) worker.
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     (async () => {
       const keys = await caches.keys();
       await Promise.all(
         keys
-          .filter((key) => key.startsWith("pulp-") && key !== CACHE_NAME && key !== RUNTIME_CACHE)
+          .filter(
+            (key) =>
+              (key.startsWith("allforone-") || key.startsWith("pulp-")) &&
+              key !== CACHE_NAME &&
+              key !== RUNTIME_CACHE,
+          )
           .map((key) => caches.delete(key)),
       );
       await self.clients.claim();

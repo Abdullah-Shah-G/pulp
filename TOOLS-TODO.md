@@ -1,8 +1,8 @@
-# Pulp — browser toolbox expansion TODO
+# All For One Tool — browser toolbox expansion TODO
 
 Status: `[ ]` not started · `[~]` in progress · `[x]` shipped
 
-Goal: grow **Pulp** from a single image press into a private, offline-first
+Goal: grow **All For One Tool** from a single image press into a private, offline-first
 toolbox — one place for the everyday jobs people currently bounce between
 iLovePDF, Smallpdf, TinyWow, Squoosh, Photopea, random converter sites and
 developer-tool sites. Every tool runs in the tab: no uploads, no accounts, no
@@ -18,6 +18,14 @@ linked under [Research](#research-landscape); re-check versions before building.
 > catalog items are **deferred** — no WASM or model downloads shipped in this
 > release, so the CSP stays without `'wasm-unsafe-eval'`. See
 > [Deferred beyond v2.0.0](#deferred-beyond-v200) at the bottom.
+>
+> **v2.1.0 status (December 2026): production website.** Pulp was renamed to
+> **All For One Tool** (same repo/URL); the site gained static per-route
+> metadata for all 26 tools + 5 information pages, sitemap.xml + robots.txt,
+> a hashed JSON-LD CSP allowance, and a privacy/storage rename with legacy
+> migration. Tool scope is unchanged (still 26 tools, no WASM). Social sharing
+> cards (Open Graph/Twitter meta + generated preview image) are **deferred**
+> — recorded under [Deferred beyond v2.0.0](#deferred-beyond-v200).
 
 ---
 
@@ -25,7 +33,7 @@ linked under [Research](#research-landscape); re-check versions before building.
 
 - **Zero upload, zero backend, zero account.** Same promise as `PRIVACY.md`:
   files are read, processed and written in memory in the tab. Network is only
-  ever used to fetch Pulp's own static assets (code, WASM, workers, models,
+  ever used to fetch All For One Tool's own static assets (code, WASM, workers, models,
   language data) from the same origin.
 - **Keep the shell light.** The installed PWA must stay small. The default
   service-worker precache covers the app shell + core image tools only (budget:
@@ -41,7 +49,7 @@ linked under [Research](#research-landscape); re-check versions before building.
   `script-src` (and keep `worker-src 'self' blob:`); do **not** loosen
   `connect-src 'self'`. Extend `scripts/verify-build.mjs` to fail if a build
   references an external origin, ships a source map, or precaches a WASM/model.
-- **Honest results, like Pulp's amber `+N%` stamp.** If a file grew, say so. If
+- **Honest results, like All For One Tool's amber `+N%` stamp.** If a file grew, say so. If
   a conversion is lossy, say what was lost. If a capability is heuristic or
   browser-dependent, label it (e.g. "beta", "text-based PDFs only").
 - **State limits before work starts.** Per-tool size/page/megapixel caps in plain
@@ -66,7 +74,7 @@ linked under [Research](#research-landscape); re-check versions before building.
       related tools and tests.
 - [x] **Home becomes a tool launcher.** Keep the image press as the featured
       hero; below it a searchable, categorised grid ("What do you need to do?")
-      with recently used tools (`localStorage`, e.g. `pulp.recent.v1`). Press
+      with recently used tools (`localStorage`, `allforone.recent.v1`, migrated from legacy `pulp.recent.v1`). Press
       `/` to focus search; show category chips (Image, PDF, Documents, Text,
       Developer, Media, QR & codes, Everyday, On-device AI). Old single-page
       press stays one click away.
@@ -85,14 +93,14 @@ linked under [Research](#research-landscape); re-check versions before building.
       cache-first for hashed lazy chunks + on-demand assets (`.wasm`,
       `traineddata`, `.onnx`, worker scripts) under a versioned cache. Bump
       `CACHE_VERSION`/manifest hash so existing installs update cleanly; keep
-      stale `pulp-*` cleanup.
+      stale `allforone-*` and legacy `pulp-*` cleanup.
 - [x] **`verify-build.mjs` additions.** Precache budget, no external URLs, no
       `.wasm`/models in precache, route count/registry consistency, CSP contains
       `'wasm-unsafe-eval'` only when WASM is present, `404.html` matches.
 - [x] **Docs + release.** Update `README.md` (tool catalog, screenshots),
       `PRIVACY.md` (on-device models, per-tool storage keys, cache names),
       `AGENTS.md` (repo conventions for adding a tool), version → `2.0.0`,
-      GitHub release notes. Add a "Pulp is now a toolbox" section to the site.
+      GitHub release notes. Add a "All For One Tool is now a toolbox" section to the site.
 
 ### Conventions for every new tool
 
@@ -101,7 +109,7 @@ linked under [Research](#research-landscape); re-check versions before building.
 - A sample/demo input built locally (generated PDF/CSV/image) so a stranger can
   try the tool in one click, like "Press a sample photo".
 - Add a `verify` / CDP e2e step (reuse the patterns in
-  `Temp/opencode/pulp-check/*.mjs`) and check mobile 390 px, keyboard access,
+  `Temp/opencode/pulp-check/*.mjs`) and check mobile 320/390 px, keyboard access,
   zero console errors.
 - Report the tool's lazy weight + first-use download size on its page.
 
@@ -111,12 +119,12 @@ linked under [Research](#research-landscape); re-check versions before building.
 
 What already exists and what we borrow / avoid:
 
-| Source | What it is | Takeaway for Pulp |
+| Source | What it is | Takeaway for All For One Tool |
 | --- | --- | --- |
 | [IT-Tools](https://it-tools.tech/) | 80+ dev utilities, self-hosted (~29 MB image), GPL-3.0 | Dev/text/converters are tiny and high value; last release Oct 2024 — keep ours fresh. |
 | [Omni-Tools](https://omnitools.app/) | 100+ file tools (image, PDF, video, audio, CSV), MIT, active v0.7 | Good catalog reference; some media tools fetch ffmpeg/Ghostscript from CDNs — avoid that, self-host or skip. |
-| [Stirling PDF](https://stirling.com/tools) | 100+ PDF tools (57 + 48 conversions), self-hosted | Gold-standard PDF list; many tools are server/Java-side — only the browser-doable subset goes in Pulp. |
-| [nopa.space](https://nopa.space/apps) | 62 browser apps as a PWA (PDF, image, OCR, audio, QR, notes, kanban); "under 100 MB for the whole desk"; models fetched once | Closest product shape to what Pulp can become: file → tool routing, desktop-like launcher, offline after first visit, local AI. |
+| [Stirling PDF](https://stirling.com/tools) | 100+ PDF tools (57 + 48 conversions), self-hosted | Gold-standard PDF list; many tools are server/Java-side — only the browser-doable subset goes in All For One Tool. |
+| [nopa.space](https://nopa.space/apps) | 62 browser apps as a PWA (PDF, image, OCR, audio, QR, notes, kanban); "under 100 MB for the whole desk"; models fetched once | Closest product shape to what All For One Tool can become: file → tool routing, desktop-like launcher, offline after first visit, local AI. |
 | [clean.tools](https://clean.tools/) | Client-side image/PDF/text/dev/finance/time/media tools | Category coverage checklist. |
 | [inyourbrowser.com](https://www.inyourbrowser.com/pdf-tools) | pdf-lib + pdf.js PDF tools | Exact browser PDF scope and honest compression caveats. |
 | [pdf4.dev](https://pdf4.dev/) | 20+ browser PDF tools | Notes on pdf-lib traps (orphan objects, form fields, coordinates). |
@@ -258,7 +266,7 @@ font via fontkit for watermarks/numbers so non-Latin input works.
 
 > **Shipped as `.xlsx` / `.csv` only** (plus TSV input in the spreadsheet
 > converter): SheetJS was evaluated and rejected (stale npm release, remote
-> code loading), so Pulp uses `read-excel-file` + `write-excel-file` and is
+> code loading), so All For One Tool uses `read-excel-file` + `write-excel-file` and is
 > honest about not reading `.xls`/`.ods`. Excel/CSV → PDF renders a print-only
 > sheet and uses the browser print dialog (Save as PDF) rather than jsPDF.
 - [x] **PDF → Excel (beta)** — pdf.js `getTextContent()` fragments with
@@ -414,8 +422,19 @@ tested. No LLM chat/translation that would require calling a server.
       3–4 flagship tools; release `v2.0.0`.
 - [x] **Performance budget check in CI** — initial JS/CSS gz size, precache
       file count, largest lazy chunk.
+- [x] **Production website + rebrand (v2.1.0)** — rename to All For One Tool;
+      About / Contact & support / Privacy / Terms of use / Accessibility pages
+      with footer links and last-updated dates; static route HTML for every
+      tool/info page; sitemap.xml (32 URLs) + robots.txt; static WebApplication
+      JSON-LD allowed by a build-time CSP SHA-256 hash; storage keys renamed
+      with one-time migration from `pulp.*`; caches renamed to `allforone-*`
+      with legacy `pulp-*` cleanup; refreshed screenshots.
+- [ ] **Social sharing cards** — Open Graph / Twitter meta tags plus a generated
+      1200×630 preview image referenced from `index.html` (deferred in v2.1.0;
+      links currently show the normal title/description).
 - [~] **Accessibility pass** — focus order, labels, reduced motion, contrast of
-      paper cards, 390 px layout for every tool.
+      paper cards, 320/390 px layout for every tool and info page (info pages
+      checked; a formal full audit is still deferred).
 
 ---
 
@@ -430,7 +449,7 @@ tested. No LLM chat/translation that would require calling a server.
 | Everyday (5) | QR code generator (text/link/Wi-Fi), Password generator, Unit converter, Timestamp converter, Colour converter + WCAG contrast |
 
 Platform shipped with it: React Router routes `/tools/<slug>` with `React.lazy`,
-registry-driven home search + category chips + recent tools (`pulp.recent.v1`),
+registry-driven home search + category chips + recent tools (`allforone.recent.v1`, migrated from legacy `pulp.recent.v1`),
 shared `ToolFrame`/`ToolDrop`/`Notice`, `toolRuntime` run registry with
 cancellation + closure notice when returning home, split service-worker caches
 (shell precache 22 files / ~582 KB under a 1.5 MB budget; runtime cache for lazy
@@ -465,6 +484,9 @@ Listed here so the research is not lost. Nothing below is broken or half-shipped
 - **Polish:** drop-anywhere file router, per-tool “ready offline” indicator and
   pre-download button, full command-palette keyboard navigation, general
   query-string presets, formal accessibility audit.
+- **Distribution / web presence (deferred from v2.1.0):** social sharing cards
+  (Open Graph + Twitter meta tags and a generated preview image), custom domain,
+  and a public social preview upload (owner UI action).
 
 ## First 10 to ship (recommended order, original research)
 
@@ -514,3 +536,4 @@ Listed here so the research is not lost. Nothing below is broken or half-shipped
 | 7 | Text/dev/everyday utilities | `[x]` 8 tools shipped; UUID, JWT, regex, calculators, cron, subnet, ZIP deferred |
 | 8 | On-device AI | `[ ]` deferred |
 | 9 | Polish & v2.0.0 release | `[x]` docs, screenshots, budgets, cancellation lifecycle and v2.0.0 shipped; offline badges and a formal a11y audit deferred |
+| 10 | Production website (v2.1.0) | `[x]` All For One Tool rebrand, info pages, static SEO routes, sitemap/robots, hashed JSON-LD CSP, storage/cache migration, screenshots; social sharing cards deferred |

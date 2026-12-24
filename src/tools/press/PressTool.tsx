@@ -144,7 +144,7 @@ export default function PressTool() {
       addFiles([file]);
     } catch (error) {
       if (isRunCancelled(error) || run.cancelled) return;
-      console.error("Pulp: could not render the sample photo", error);
+      console.error("All For One Tool: could not render the sample photo", error);
       reportProblem(
         "Sample photo",
         "Couldn't be rendered in this browser — try choosing a photo instead.",

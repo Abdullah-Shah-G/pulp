@@ -33,11 +33,11 @@ describe("buildZip", () => {
     const encoder = new TextEncoder();
     const zip = await buildZip([
       {
-        name: "one-pulp.jpg",
+        name: "one-allforone.jpg",
         blob: new Blob([encoder.encode("first image bytes")], { type: "image/jpeg" }),
       },
       {
-        name: "two-pulp.png",
+        name: "two-allforone.png",
         blob: new Blob([encoder.encode("second image bytes")], { type: "image/png" }),
       },
     ]);
@@ -49,18 +49,18 @@ describe("buildZip", () => {
 
     const unzipped = unzipSync(bytes);
     const decoder = new TextDecoder();
-    expect(Object.keys(unzipped).sort()).toEqual(["one-pulp.jpg", "two-pulp.png"]);
-    expect(decoder.decode(unzipped["one-pulp.jpg"])).toBe("first image bytes");
-    expect(decoder.decode(unzipped["two-pulp.png"])).toBe("second image bytes");
+    expect(Object.keys(unzipped).sort()).toEqual(["one-allforone.jpg", "two-allforone.png"]);
+    expect(decoder.decode(unzipped["one-allforone.jpg"])).toBe("first image bytes");
+    expect(decoder.decode(unzipped["two-allforone.png"])).toBe("second image bytes");
   });
 
   it("renames duplicate entries inside the archive", async () => {
     const blob = new Blob(["same name"]);
     const zip = await buildZip([
-      { name: "shot-pulp.jpg", blob },
-      { name: "shot-pulp.jpg", blob },
+      { name: "shot-allforone.jpg", blob },
+      { name: "shot-allforone.jpg", blob },
     ]);
     const unzipped = unzipSync(new Uint8Array(await zip.arrayBuffer()));
-    expect(Object.keys(unzipped).sort()).toEqual(["shot-pulp (2).jpg", "shot-pulp.jpg"]);
+    expect(Object.keys(unzipped).sort()).toEqual(["shot-allforone (2).jpg", "shot-allforone.jpg"]);
   });
 });
