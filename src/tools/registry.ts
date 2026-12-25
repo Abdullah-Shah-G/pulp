@@ -10,6 +10,7 @@ import {
   CaseSensitive,
   Clock,
   Combine,
+  Contrast,
   Crop,
   FileDiff,
   FileOutput,
@@ -143,6 +144,15 @@ export const TOOLS: ToolMeta[] = [
     icon: SlidersHorizontal,
     keywords: ["edit", "filter", "brightness", "contrast", "saturation", "exposure", "grayscale", "sepia", "adjust"],
     load: () => import("./editor/EditorTool"),
+  },
+  {
+    slug: "image-gray",
+    title: "Image to grayscale",
+    tagline: "Grayscale, sepia, invert, threshold, cool and warm presets with brightness, contrast, vignette and a before/after split.",
+    category: "image",
+    icon: Contrast,
+    keywords: ["grayscale", "greyscale", "black and white", "b&w", "sepia", "invert", "negative", "threshold", "monochrome", "desaturate", "photo"],
+    load: () => import("./image-gray/GrayTool"),
   },
   {
     slug: "image-converter",

@@ -71,6 +71,7 @@ describe("drop-anywhere file router", () => {
       "image-press",
       "crop-rotate",
       "photo-editor",
+      "image-gray",
       "image-converter",
       "image-collage",
       "image-watermark",
