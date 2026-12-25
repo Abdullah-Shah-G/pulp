@@ -538,8 +538,21 @@ Fast wins — pure JS, no files, all run instantly and offline in the shell.
       JSON. (Non-HMAC tokens decode but are not verified; no standalone
       generic HMAC tool.) S/T.
 - [~] **Base64 / URL / HTML-entity / hex / binary encoders**. S/T.
-- [ ] **Regex tester** — JS flavour, highlighting, match groups, common presets;
-      guard against catastrophic backtracking on long input (soft cap). S/T.
+- [x] **Regex tester** — shipped in v2.2.0 as **Regex tester**
+      (`src/lib/regex.ts`, `src/tools/regex/RegexTool.tsx`): live JavaScript
+      regex testing with flags g/i/m/s/u toggles, pattern and test-text
+      inputs, highlighted matches, a matches table with zero-based indices,
+      matched text and numbered capture groups (including named and optional
+      groups), a replace preview with `$1`/`$&`/`$$` token expansion and
+      replacement count, copyable matches JSON and replaced text, seven
+      one-click presets (email, URL, ISO date, IPv4, hex colour, repeated
+      word, UK phone), a quick-reference cheat sheet, friendly compile errors,
+      and a backtracking heuristic that warns on nested quantifiers/repeated
+      alternations while documenting that it cannot interrupt JS's engine.
+      Caps: 500 matches, first 100,000 characters scanned. 20 unit tests cover
+      flags, compilation, matches, groups, zero-length matches, caps, highlight
+      segments, replacement token expansion, lookarounds, hints and presets.
+      S/T.
 - [x] **Timestamp & timezone tools** — Unix ↔ ISO ↔ local, timezone converter
       via `Intl`, date difference, duration math. S/T.
 - [~] **Unit & base converters** — length/mass/temperature/area/volume/speed/

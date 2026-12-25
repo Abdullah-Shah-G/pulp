@@ -36,6 +36,7 @@ import {
   Ruler,
   ScanSearch,
   Scissors,
+  Search,
   Shapes,
   Share2,
   ShieldCheck,
@@ -491,6 +492,15 @@ export const TOOLS: ToolMeta[] = [
     icon: FileDiff,
     keywords: ["diff", "compare", "patch", "unified", "changes", "text", "side by side"],
     load: () => import("./text-diff/DiffTool"),
+  },
+  {
+    slug: "regex-tester",
+    title: "Regex tester",
+    tagline: "Test JavaScript regular expressions live with match highlighting, capture groups, flags and replace preview.",
+    category: "dev",
+    icon: Search,
+    keywords: ["regex", "regexp", "regular expression", "tester", "match", "capture", "groups", "flags", "replace", "pattern"],
+    load: () => import("./regex/RegexTool"),
   },
 
   // --- Everyday ----------------------------------------------------------
