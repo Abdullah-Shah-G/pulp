@@ -21,9 +21,9 @@ function needsYamlQuote(value: string): boolean {
   if (/^[\d]{4}-\d{2}-\d{2}/.test(value)) return true;
   // Plain scalars can contain spaces, but not start with an indicator or
   // contain a colon/hash followed by a space (which would read as a comment/key).
-  if (/^[-?:,\[\]{}#&*!|>'"%@`]/.test(value)) return true;
+  if (/^[-?:,[\]{}#&*!|>'"%@`]/.test(value)) return true;
   if (/[:#](\s|$)/.test(value)) return true;
-  if (/[\[\]{},]/.test(value)) return true;
+  if (/[[\]{},]/.test(value)) return true;
   return false;
 }
 
