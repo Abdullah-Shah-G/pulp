@@ -331,6 +331,15 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["pdf", "crop", "trim", "resize", "scale", "rotate", "paper", "a4", "letter", "margins", "pages"],
     load: () => import("./pdf-pages/ResizePdfTool"),
   },
+  {
+    slug: "pdf-extract-images",
+    title: "Extract images from PDF",
+    tagline: "Pull embedded JPEGs and decoded bitmaps out of a PDF into a ZIP with a manifest.",
+    category: "pdf",
+    icon: Images,
+    keywords: ["pdf", "extract", "images", "pictures", "photos", "jpeg", "png", "zip", "xobject", "media"],
+    load: () => import("./pdf-images/ExtractPdfImagesTool"),
+  },
 
   // --- Documents & sheets ------------------------------------------------
   {

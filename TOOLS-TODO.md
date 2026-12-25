@@ -327,8 +327,17 @@ font via fontkit for watermarks/numbers so non-Latin input works.
       clear fields, preserves unknown Info entries and writes a copy with page
       content untouched. Warns that XMP streams and digital signatures are not
       rewritten. M/T.
-- [ ] **Extract images from PDF** — pull embedded image XObjects (JPEG/Flate)
-      into a ZIP; note masks/smask handling is best-effort. M/T.
+- [x] **Extract images from PDF** — shipped in v2.2.0 as **Extract images from
+      PDF** (`src/lib/pdfImages.ts`, `src/tools/pdf-images/ExtractPdfImagesTool.tsx`):
+      scans each selected page's XObject resources (and nested Form XObjects),
+      de-duplicates shared images by indirect reference, copies plain
+      DCTDecode JPEGs byte-for-byte, inflates 8-bit Flate/unfiltered gray and
+      RGB bitmaps (via fflate + pdf-lib's decoder) and saves them as PNGs at
+      native pixel size, shows per-image previews and notes, and downloads a
+      ZIP of images plus `images.json`. Unsupported filters (JPX/CCITT),
+      CMYK, 16-bit and indexed images are listed as skipped; masks are noted
+      but not applied. Caps: 200 images, 150 MB per PDF. 9 unit tests cover
+      BMP output, dedupe, Form XObjects, unsupported cases and masks. M/T.
 - [ ] **Protect / unlock PDF** — `qpdf-wasm` (lazy WASM) for open-password
       encrypt (AES-256) and decrypt when the password is known; state that
       permissions are advisory. M/L.

@@ -50,6 +50,7 @@ const KIND_TOOLS: Record<FileKind, string[]> = {
     "pdf-page-numbers",
     "pdf-metadata",
     "pdf-page-crop",
+    "pdf-extract-images",
   ],
   image: [
     "image-press",
