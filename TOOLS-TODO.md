@@ -208,7 +208,7 @@ network (planned for this release):**
 | A29 | **Markdown editor & preview** | IT-Tools, clean.tools | Own GFM-subset renderer (headings, lists, tables, task lists, code fences, blockquotes, links with `rel`, raw HTML escaped), live preview, export `.md`/`.html`; no dependency. |
 | A30 | **Invoice generator** | clean.tools, TinyWow (templates) | Sender/client, line items, tax, discount, currency, notes → clean PDF via pdf-lib (lazy); print + PDF download. |
 | A31 | **Diff / compare text — word & character mode** | clean.tools | Extend Text diff with word- and character-level diff built on the existing `pdfCompare` word LCS. |
-| A32 | **Regex / date / number formatting helpers** | IT-Tools | Strftime-ish date formatter preview (token → sample), UUID/ULID already done. |
+| A32 | **Regex / date / number formatting helpers** | IT-Tools | Strftime-ish date formatter preview (token → sample), UUID/ULID already done. — **shipped in v2.3.0** as **Date, number & size formatters** |
 
 **B — Deferred: needs WASM, network, server, or an AI model (recorded so the
 sweep is complete):** OCR / OCR PDF / OCR language packs (Tesseract WASM);

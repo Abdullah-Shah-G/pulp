@@ -43,6 +43,7 @@ import {
   Shapes,
   Share2,
   ShieldCheck,
+  Sigma,
   Spline,
   SlidersHorizontal,
   Stamp,
@@ -560,6 +561,15 @@ export const TOOLS: ToolMeta[] = [
     icon: Binary,
     keywords: ["base", "binary", "hex", "octal", "decimal", "radix", "roman", "numeral", "aspect", "ratio", "scale", "bit"],
     load: () => import("./bases/BasesTool"),
+  },
+  {
+    slug: "formatters",
+    title: "Date, number & size formatters",
+    tagline: "Format dates with strftime-style tokens, numbers and locales, round decimal strings exactly, and convert byte sizes.",
+    category: "everyday",
+    icon: Sigma,
+    keywords: ["date", "strftime", "format", "number", "locale", "thousands", "round", "decimal", "bytes", "size", "timezone", "iso"],
+    load: () => import("./formatters/FormattersTool"),
   },
   {
     slug: "color-tools",
