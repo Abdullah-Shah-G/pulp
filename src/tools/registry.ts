@@ -18,6 +18,7 @@ import {
   FolderArchive,
   FormInput,
   GitCompareArrows,
+  Globe,
   Grid2x2,
   Hash,
   IdCard,
@@ -561,6 +562,15 @@ export const TOOLS: ToolMeta[] = [
     icon: Binary,
     keywords: ["base", "binary", "hex", "octal", "decimal", "radix", "roman", "numeral", "aspect", "ratio", "scale", "bit"],
     load: () => import("./bases/BasesTool"),
+  },
+  {
+    slug: "network-tools",
+    title: "Subnet, chmod & HTTP status",
+    tagline: "IPv4 CIDR subnet calculator, Unix chmod permission calculator, and a searchable HTTP status code reference.",
+    category: "dev",
+    icon: Globe,
+    keywords: ["subnet", "cidr", "ipv4", "netmask", "network", "broadcast", "chmod", "permissions", "unix", "octal", "http", "status code", "404", "502"],
+    load: () => import("./network/NetworkTool"),
   },
   {
     slug: "formatters",

@@ -200,9 +200,9 @@ network (planned for this release):**
 | A21 | **JSON ↔ XML** | TinyWow, IT-Tools | XML builder with attribute prefixes/escaping; XML → JSON with `@attr`, `#text`, array rules; invalid XML error line. |
 | A22 | **CSV ↔ JSON / XML / SQL** | TinyWow, 11zon | CSV → JSON (header-derived objects, pretty/minified), CSV → XML, CSV → SQL INSERTs (table name, quote identifiers), JSON → CSV. |
 | A23 | **Split CSV / Excel** | TinyWow | Split a CSV by row count or chosen key into multiple CSVs inside a ZIP. |
-| A24 | **Subnet calculator** | IT-Tools, clean.tools | IPv4 CIDR: network/broadcast/first/last/host count, mask/wildcard, class, private; IPv4-in-CIDR membership check. |
-| A25 | **Chmod calculator** | IT-Tools | rwx checkboxes for owner/group/other ↔ octal ↔ symbolic (`u=rwx,g=rx,o=x`); sticky/setuid/setgid display. |
-| A26 | **HTTP status lookup** | clean.tools, IT-Tools | Searchable 1xx–5xx reference with names, meanings, common causes, RFC links (text only). |
+| A24 | **Subnet calculator** | IT-Tools, clean.tools | IPv4 CIDR: network/broadcast/first/last/host count, mask/wildcard, class, private; IPv4-in-CIDR membership check. — **shipped in v2.3.0** in **Subnet, chmod & HTTP status** |
+| A25 | **Chmod calculator** | IT-Tools | rwx checkboxes for owner/group/other ↔ octal ↔ symbolic (`u=rwx,g=rx,o=x`); sticky/setuid/setgid display. — **shipped in v2.3.0** in **Subnet, chmod & HTTP status** |
+| A26 | **HTTP status lookup** | clean.tools, IT-Tools | Searchable 1xx–5xx reference with names, meanings, common causes, RFC links (text only). — **shipped in v2.3.0** in **Subnet, chmod & HTTP status** |
 | A27 | **HTML entity encoder** | clean.tools | Named + numeric entity encode/decode, only special characters or all non-ASCII, live table. — **shipped in v2.3.0** in Base64 & URL encoder (Entities / hex tab) |
 | A28 | **Number formatter / hex–binary–text converter** | IT-Tools | Hex ↔ decimal ↔ binary ↔ text bytes, endianness toggle, UTF-8 inspector (codepoints, bytes, grapheme count). — **hex/binary/text shipped in v2.3.0** in Base64 & URL encoder; number formatter shipped as **Date, number & size formatters** |
 | A29 | **Markdown editor & preview** | IT-Tools, clean.tools | Own GFM-subset renderer (headings, lists, tables, task lists, code fences, blockquotes, links with `rel`, raw HTML escaped), live preview, export `.md`/`.html`; no dependency. |
@@ -707,7 +707,20 @@ Fast wins — pure JS, no files, all run instantly and offline in the shell.
       steps and unknown names. 17 unit tests cover parsing, errors, natural
       language, presets, next-run maths (weekends, leap days, quarters,
       seconds, 31 February) and duration formatting. S/T.
-- [ ] **Subnet & chmod calculators**, **HTTP status lookup**. S/T.
+- [x] **Subnet & chmod calculators**, **HTTP status lookup** — shipped in
+      v2.3.0 as **Subnet, chmod & HTTP status** (`src/lib/networkTools.ts`,
+      `src/tools/network/NetworkTool.tsx`): (1) IPv4 subnet calculator with
+      IP/CIDR input (prefix 0–32 or a dotted netmask), network, broadcast,
+      netmask, wildcard, first/last host, total addresses and usable hosts,
+      class A–E, scope (private/loopback/link-local/multicast/reserved/public),
+      binary views, copyable summary, /31 and /32 handling, a common-prefix
+      table and an "is this IP inside the block?" checker; (2) Unix chmod
+      calculator with owner/group/others r/w/x checkboxes, setuid/setgid/sticky
+      bits, octal ↔ symbolic ↔ `chmod` command sync, plain-English
+      explanations and 9 presets; (3) searchable HTTP status reference (53
+      codes 1xx–5xx with name, summary and common causes, class filter chips).
+      14 unit tests cover IPv4 parsing, subnet maths/errors/membership, chmod
+      round-trips incl. special bits, and status search/filtering. S/T.
 - [x] **ZIP tools** — shipped in v2.1.1 as **ZIP toolkit**: create a ZIP from
       chosen files (stored/deflate), list an existing ZIP, extract selected
       entries as one ZIP or save each separately. Powered by bundled `fflate`;
