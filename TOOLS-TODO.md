@@ -222,8 +222,14 @@ Weight: **T** < 30 KB gz · **S** < 150 KB · **M** < 1 MB · **L** WASM 1–10 
       pixel-share percentages (transparent pixels skipped), CSS gradient
       generator (linear angle or radial, optional 50% middle stop, live preview
       + copyable CSS), tints/shades and the WCAG contrast checker. S/T.
-- [ ] **Passport / ID photo sheet** — preset sizes, face-position guide, print
-      sheet (4×6, A4) at 300 dpi with cut guides. M/T.
+- [x] **Passport / ID photo sheet** — shipped in v2.2.0 as **Passport photo
+      sheet**: four common presets (EU/UK/Schengen 35×45 mm, US/India 2×2 in,
+      China visa 33×48 mm, Canada/Brazil 50×70 mm) plus a custom mm size; drag
+      and zoom crop with a visual head/shoulder guide (no face detection); 300
+      dpi 4×6 in and A4 print sheets with light-grey cut guides and corner
+      ticks, or a single photo at exact 300 dpi pixels (PNG/JPEG). Shows the
+      grid count before saving and warns to check authority rules and print at
+      100%. Locally drawn sample portrait. M/T.
 - [ ] **GIF maker** — images → animated GIF (gifenc), frame delay, loop, size. M/S.
 - [ ] **GIF / WebP / APNG → frames** — extract frames to PNG ZIP. S/T.
 - [x] **Image → Base64** and **Base64 → image** — completed in v2.2.0 inside

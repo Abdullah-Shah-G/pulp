@@ -61,6 +61,7 @@ const KIND_TOOLS: Record<FileKind, string[]> = {
     "social-card",
     "meme",
     "exif-meta",
+    "id-photo",
     "base64-encoder",
   ],
   svg: ["svg-to-png"],

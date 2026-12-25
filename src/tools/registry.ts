@@ -15,6 +15,7 @@ import {
   FolderArchive,
   Grid2x2,
   Hash,
+  IdCard,
   ImageDown,
   Images,
   ImagePlus,
@@ -180,6 +181,15 @@ export const TOOLS: ToolMeta[] = [
     icon: ScanSearch,
     keywords: ["exif", "metadata", "gps", "camera", "privacy", "strip", "remove", "xmp", "iptc", "photo"],
     load: () => import("./exif/ExifTool"),
+  },
+  {
+    slug: "id-photo",
+    title: "Passport photo sheet",
+    tagline: "Crop a portrait to common ID sizes and print a 300 dpi sheet with cut guides and a face-position guide.",
+    category: "image",
+    icon: IdCard,
+    keywords: ["passport", "id", "photo", "visa", "print", "sheet", "4x6", "a4", "300 dpi", "portrait"],
+    load: () => import("./id-photo/IdPhotoTool"),
   },
   {
     slug: "favicon-generator",
