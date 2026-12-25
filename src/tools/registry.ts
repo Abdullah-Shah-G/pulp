@@ -29,6 +29,7 @@ import {
   Scissors,
   Shapes,
   ShieldCheck,
+  Spline,
   SlidersHorizontal,
   Stamp,
   Table2,
@@ -140,6 +141,15 @@ export const TOOLS: ToolMeta[] = [
     icon: Shapes,
     keywords: ["svg", "png", "rasterize", "convert", "vector", "export", "scale"],
     load: () => import("./svg/SvgToPngTool"),
+  },
+  {
+    slug: "image-trace",
+    title: "Image to SVG",
+    tagline: "Trace a photo, logo or icon into flat-colour SVG shapes — a best-effort vector trace.",
+    category: "image",
+    icon: Spline,
+    keywords: ["trace", "vectorize", "vectorise", "svg", "png", "jpg", "logo", "outline", "imagetracer"],
+    load: () => import("./trace/TraceTool"),
   },
   {
     slug: "favicon-generator",

@@ -176,8 +176,12 @@ Weight: **T** < 30 KB gz · **S** < 150 KB · **M** < 1 MB · **L** WASM 1–10 
       transparency → matte picker; reuses the press queue. S/T.
 - [x] **SVG → PNG** — rasterise at 1×–8×, transparent or solid background,
       multiple sizes in a ZIP. Canvas + Image. S/T.
-- [ ] **PNG/JPG → SVG (trace)** — `imagetracerjs` best-effort vectorisation;
-      label "traced, not magic". S/S.
+- [x] **PNG/JPG → SVG (trace)** — shipped in v2.2.0 as **Image to SVG**: a
+      self-contained tracer (`src/lib/trace.ts`, no dependency) quantises the
+      image with median cut (2–24 colours) on a trace grid of up to 256 px,
+      traces each colour's pixel boundaries into closed paths with an
+      even-odd hole rule, and exports a crisp SVG. Labelled "a trace, not
+      magic" — flat pixel shapes, not smooth curves or fonts. S/T.
 - [x] **Favicon & app-icon generator** — 16/32/48/180/192/512 + maskable,
       `favicon.ico` (pack ICO in JS), manifest snippet, ZIP. S/T.
 - [ ] **Social & OG image maker** — exact presets (IG post/story, X, YouTube

@@ -73,10 +73,18 @@ describe("site metadata", () => {
     expect(meta.canonical).toBe("https://abdullah-shah-g.github.io/pulp/");
   });
 
-  it("ships 32 tools including the v2.1.1 batch", () => {
-    expect(TOOLS).toHaveLength(32);
-    expect(new Set(TOOLS.map((tool) => tool.slug)).size).toBe(32);
-    for (const slug of ["image-collage", "image-watermark", "zip-tools", "uuid-generator", "jwt-decoder", "text-diff"]) {
+  it("ships 33 tools including the v2.1.1 and v2.2.0 batches", () => {
+    expect(TOOLS).toHaveLength(33);
+    expect(new Set(TOOLS.map((tool) => tool.slug)).size).toBe(33);
+    for (const slug of [
+      "image-collage",
+      "image-watermark",
+      "zip-tools",
+      "uuid-generator",
+      "jwt-decoder",
+      "text-diff",
+      "image-trace",
+    ]) {
       expect(TOOLS.some((tool) => tool.slug === slug)).toBe(true);
     }
   });
