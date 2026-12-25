@@ -325,9 +325,20 @@ font via fontkit for watermarks/numbers so non-Latin input works.
       box and content is shifted so the result sticks; rotation-only leaves
       existing boxes alone. Honest notes that crop is not redaction and
       annotations/forms are not moved or scaled. M/T.
-- [ ] **Sign PDF** — draw with pointer, type (cursive font), or upload a
-      signature image; place/drag on pages, flatten; explicit note: visual
-      signature, not a certificate-based digital signature. M/T.
+- [x] **Sign PDF** — shipped in v2.2.0 as **Sign PDF** (`src/lib/pdfSign.ts`,
+      `src/tools/pdf-sign/SignPdfTool.tsx`): draw on a pointer pad (mouse,
+      pen or touch; pointer capture, transparent padding auto-trimmed), type a
+      name in four system script/serif/sans/marker styles rendered to a PNG,
+      or upload a PNG/JPEG signature (up to 10 MB / 1600 px). Live page-1
+      preview via the pdf.js worker with a draggable dashed signature overlay,
+      sliders for horizontal/vertical position, width (% of page width, aspect
+      ratio kept, clamped inside the page) and opacity, page range selection,
+      and flattening the signature into page content with correct handling of
+      existing 90/180/270° page rotation. Explicit notes that this is a visual
+      signature, not a certificate-based digital signature, that existing
+      digital signatures become invalid, and that form fields are untouched.
+      Caps: 150 MB, 100 pages. 8 unit tests cover box maths, aspect/clamping,
+      selected pages, rotation, opacity and error cases. M/T.
 - [ ] **Fill PDF forms** — detect AcroForm fields, fill text/checkbox/radio/
       dropdown, flatten option. M/S.
 - [x] **PDF metadata editor** — shipped in v2.2.0 as **PDF metadata editor**

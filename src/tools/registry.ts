@@ -29,6 +29,7 @@ import {
   ListOrdered,
   Paintbrush,
   Palette,
+  PenLine,
   QrCode,
   RefreshCw,
   Ruler,
@@ -359,6 +360,15 @@ export const TOOLS: ToolMeta[] = [
     icon: Minimize2,
     keywords: ["pdf", "compress", "shrink", "reduce", "size", "optimise", "optimize", "jpeg", "rasterise", "scan"],
     load: () => import("./compress/CompressPdfTool"),
+  },
+  {
+    slug: "sign-pdf",
+    title: "Sign PDF",
+    tagline: "Draw, type or upload a signature and flatten it onto the pages you choose — a visual signature, not a digital certificate.",
+    category: "pdf",
+    icon: PenLine,
+    keywords: ["pdf", "sign", "signature", "esign", "initial", "draw", "type", "upload", "flatten"],
+    load: () => import("./pdf-sign/SignPdfTool"),
   },
 
   // --- Documents & sheets ------------------------------------------------
