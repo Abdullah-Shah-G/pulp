@@ -19,6 +19,7 @@ import {
   Images,
   ImagePlus,
   KeyRound,
+  Laugh,
   LayoutGrid,
   ListOrdered,
   Paintbrush,
@@ -160,6 +161,15 @@ export const TOOLS: ToolMeta[] = [
     icon: Share2,
     keywords: ["social", "og", "open graph", "twitter", "instagram", "youtube", "thumbnail", "linkedin", "card", "title", "share"],
     load: () => import("./social/SocialCardTool"),
+  },
+  {
+    slug: "meme",
+    title: "Meme maker",
+    tagline: "Caption a photo or a locally drawn template with draggable impact text and export PNG, JPEG or WebP.",
+    category: "image",
+    icon: Laugh,
+    keywords: ["meme", "caption", "impact", "laugh", "funny", "text", "template", "image", "share"],
+    load: () => import("./meme/MemeTool"),
   },
   {
     slug: "favicon-generator",

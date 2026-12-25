@@ -123,7 +123,7 @@ check(
     jsonLdData?.name === APP_NAME &&
     jsonLdData?.url === SITE_URL &&
     Array.isArray(jsonLdData?.featureList) &&
-    jsonLdData.featureList.length === 34,
+    jsonLdData.featureList.length === 35,
   `${jsonLdData?.["@type"] ?? "missing"} / ${jsonLdData?.featureList?.length ?? 0} features`,
 );
 check(
@@ -231,11 +231,11 @@ const registryTools = [
 ].map((match) => ({ slug: match[1], title: match[2], tagline: match[3] }));
 const lazyLoaders = [...registry.matchAll(/load:\s*\(\)\s*=>\s*import\("\.\/([^"]+)"\)/g)].map((match) => match[1]);
 check(
-  "registry lists 34 unique tools, each with a lazy loader",
-  registrySlugs.length === 34 && new Set(registrySlugs).size === 34 && lazyLoaders.length === 34,
+  "registry lists 35 unique tools, each with a lazy loader",
+  registrySlugs.length === 35 && new Set(registrySlugs).size === 35 && lazyLoaders.length === 35,
   `${registrySlugs.length} slugs, ${lazyLoaders.length} loaders`,
 );
-check("registry tool metadata parsed for SEO pages", registryTools.length === 34, `${registryTools.length} entries`);
+check("registry tool metadata parsed for SEO pages", registryTools.length === 35, `${registryTools.length} entries`);
 
 const pagesData = JSON.parse(await readFile(path.join(root, "src", "content", "pages.json"), "utf8"));
 const infoPages = pagesData.pages ?? [];
@@ -311,8 +311,8 @@ const sitemapLocs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) =>
 check(
   "sitemap.xml lists every public URL once",
   sitemap.startsWith('<?xml version="1.0" encoding="UTF-8"?>') &&
-    sitemapLocs.length === 40 &&
-    new Set(sitemapLocs).size === 40 &&
+    sitemapLocs.length === 41 &&
+    new Set(sitemapLocs).size === 41 &&
     expectedUrls.every((url) => sitemapLocs.includes(url)),
   `${sitemapLocs.length} URLs`,
 );

@@ -55,7 +55,7 @@ export interface MemeTypeLayout {
 export function memeTypeLayout(width: number, height: number, scale = 1, outline = 8): MemeTypeLayout {
   const shorter = Math.max(1, Math.min(width, height));
   const safeScale = Number.isFinite(scale) ? Math.min(1.8, Math.max(0.4, scale)) : 1;
-  const fontSize = Math.max(16, Math.round(Math.min(shorter * 0.115, 240) * safeScale));
+  const fontSize = Math.max(16, Math.min(240, Math.round(shorter * 0.115 * safeScale)));
   const safeOutline = Number.isFinite(outline) ? Math.min(40, Math.max(0, outline)) : 8;
   const outlineWidth = Math.max(0, Math.round((safeOutline / 1080) * shorter * 2.2));
   return {
