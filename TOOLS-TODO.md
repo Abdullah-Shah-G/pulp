@@ -206,8 +206,15 @@ Weight: **T** < 30 KB gz · **S** < 150 KB · **M** < 1 MB · **L** WASM 1–10 
       PNG/JPEG/WebP export at the photo's own size capped at 4096 px (templates
       export 1080×1080). Uses system Impact where installed, bundled Bricolage
       Grotesque otherwise. S/T.
-- [ ] **EXIF viewer & metadata remover** — `exifr` to read camera/GPS/date; any
-      re-encode strips metadata (show before/after). S/T.
+- [x] **EXIF viewer & metadata remover** — shipped in v2.2.0 as **EXIF &
+      metadata**: a self-contained reader/writer (`src/lib/exifMeta.ts`, no
+      dependency) parses JPEG EXIF/XMP/IPTC/APP12/COM, PNG tEXt/iTXt/zTXt/eXIf/
+      tIME and WebP EXIF/XMP. Shows camera, lens, exposure, dates and GPS
+      (with a coordinates warning). Stripping is lossless — metadata segments
+      or chunks are removed from the bytes, image data is copied untouched and
+      ICC profiles are kept; other formats fall back to re-encoding as PNG.
+      Shows before/after size and entry counts. Sample photo carries a
+      synthetic EXIF block (clearly fake values). S/T.
 - [~] **Image colour tools** — eyedropper/colour picker, dominant palette
       extraction, gradient generator, HEX/RGB/HSL/OKLCH converter, WCAG contrast
       checker. S/T.

@@ -60,6 +60,7 @@ const KIND_TOOLS: Record<FileKind, string[]> = {
     "image-trace",
     "social-card",
     "meme",
+    "exif-meta",
   ],
   svg: ["svg-to-png"],
   spreadsheet: ["excel-to-pdf", "spreadsheet-converter"],

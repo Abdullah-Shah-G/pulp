@@ -27,6 +27,7 @@ import {
   QrCode,
   RefreshCw,
   Ruler,
+  ScanSearch,
   Scissors,
   Shapes,
   Share2,
@@ -170,6 +171,15 @@ export const TOOLS: ToolMeta[] = [
     icon: Laugh,
     keywords: ["meme", "caption", "impact", "laugh", "funny", "text", "template", "image", "share"],
     load: () => import("./meme/MemeTool"),
+  },
+  {
+    slug: "exif-meta",
+    title: "EXIF & metadata",
+    tagline: "Read camera, exposure, date and GPS metadata, then strip it losslessly without re-encoding.",
+    category: "image",
+    icon: ScanSearch,
+    keywords: ["exif", "metadata", "gps", "camera", "privacy", "strip", "remove", "xmp", "iptc", "photo"],
+    load: () => import("./exif/ExifTool"),
   },
   {
     slug: "favicon-generator",

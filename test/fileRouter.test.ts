@@ -52,6 +52,7 @@ describe("drop-anywhere file router", () => {
       "image-trace",
       "social-card",
       "meme",
+      "exif-meta",
     ];
     expect(route.slugs).toEqual(expected);
   });
