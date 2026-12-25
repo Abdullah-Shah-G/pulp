@@ -226,7 +226,12 @@ Weight: **T** < 30 KB gz · **S** < 150 KB · **M** < 1 MB · **L** WASM 1–10 
       sheet (4×6, A4) at 300 dpi with cut guides. M/T.
 - [ ] **GIF maker** — images → animated GIF (gifenc), frame delay, loop, size. M/S.
 - [ ] **GIF / WebP / APNG → frames** — extract frames to PNG ZIP. S/T.
-- [~] **Image → Base64** and **Base64 → image**. S/T.
+- [x] **Image → Base64** and **Base64 → image** — completed in v2.2.0 inside
+      **Base64 & URL encoder**: the File tab previews dropped images and encodes
+      any file as Base64 or a Data URL; pasting Base64 or a Data URL of a PNG,
+      JPEG, GIF, WebP, BMP, AVIF/HEIC or SVG in the Base64 decoder shows an image
+      preview and a Save image button that restores the original bytes. Magic-byte
+      sniffing lives in `src/lib/encoding.ts`. S/T.
 - [ ] *(stretch)* **Image upscaler** — bicubic/Lanczos sharpen in canvas first;
       AI upscale only if a small model is viable. M.
 

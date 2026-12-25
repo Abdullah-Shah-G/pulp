@@ -117,3 +117,93 @@ export function decodeUrlText(text: string, mode: UrlMode = "component", plusAsS
 export function utf8ByteLength(text: string): number {
   return new TextEncoder().encode(text).length;
 }
+
+/* ------------------------------------------------------------------ */
+/* Image payloads in Base64 / Data URLs (for the preview + download).  */
+/* ------------------------------------------------------------------ */
+
+/** Identify common image containers from their magic bytes. */
+export function sniffImageMime(bytes: Uint8Array): string | null {
+  const starts = (...signature: number[]) => signature.every((value, index) => bytes[index] === value);
+  if (starts(0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a)) return "image/png";
+  if (starts(0xff, 0xd8, 0xff)) return "image/jpeg";
+  if (bytes.length >= 6) {
+    const gif = String.fromCharCode(...bytes.subarray(0, 6));
+    if (gif === "GIF87a" || gif === "GIF89a") return "image/gif";
+  }
+  if (bytes.length >= 12) {
+    const riff = String.fromCharCode(...bytes.subarray(0, 4));
+    const webp = String.fromCharCode(...bytes.subarray(8, 12));
+    if (riff === "RIFF" && webp === "WEBP") return "image/webp";
+  }
+  if (starts(0x42, 0x4d)) return "image/bmp";
+  if (starts(0x00, 0x00, 0x01, 0x00)) return "image/x-icon";
+  if (bytes.length >= 12) {
+    const ftyp = String.fromCharCode(...bytes.subarray(4, 8));
+    const brand = String.fromCharCode(...bytes.subarray(8, 12));
+    if (ftyp === "ftyp" && ["avif", "avis", "mif1", "heic", "heix"].includes(brand)) {
+      return brand.startsWith("av") || brand === "mif1" ? "image/avif" : "image/heic";
+    }
+  }
+  const head = new TextDecoder("utf-8", { fatal: false }).decode(bytes.subarray(0, 512)).trimStart().toLowerCase();
+  if (head.startsWith("<svg") || (head.startsWith("<?xml") && head.includes("<svg"))) return "image/svg+xml";
+  return null;
+}
+
+export function imageExtensionForMime(mime: string): string {
+  const map: Record<string, string> = {
+    "image/png": "png",
+    "image/jpeg": "jpg",
+    "image/jpg": "jpg",
+    "image/gif": "gif",
+    "image/webp": "webp",
+    "image/bmp": "bmp",
+    "image/x-icon": "ico",
+    "image/vnd.microsoft.icon": "ico",
+    "image/avif": "avif",
+    "image/heic": "heic",
+    "image/svg+xml": "svg",
+  };
+  return map[mime.toLowerCase()] ?? "bin";
+}
+
+export interface Base64ImagePayload {
+  bytes: Uint8Array;
+  mime: string;
+  /** Standard file extension for the detected type. */
+  extension: string;
+}
+
+/**
+ * Interpret pasted Base64 or a Data URL as an image, returning its bytes and
+ * MIME type when the payload really looks like an image. Returns null for
+ * plain text or unrecognised binary data.
+ */
+export function decodeBase64Image(input: string, maxBytes = 25 * 1024 * 1024): Base64ImagePayload | null {
+  const trimmed = input.trim();
+  if (trimmed.length === 0) return null;
+  let bytes: Uint8Array;
+  let declared: string | null = null;
+  try {
+    if (/^data:/i.test(trimmed)) {
+      const parsed = parseDataUrl(trimmed);
+      if (!parsed) return null;
+      bytes = parsed.bytes;
+      declared = parsed.mime.toLowerCase();
+      if (!declared.startsWith("image/")) return null;
+    } else {
+      if (trimmed.length > Math.ceil((maxBytes * 4) / 3) + 1024) return null;
+      bytes = base64ToBytes(trimmed);
+    }
+  } catch {
+    return null;
+  }
+  if (bytes.length === 0 || bytes.length > maxBytes) return null;
+  const sniffed = sniffImageMime(bytes);
+  if (declared && declared.startsWith("image/")) {
+    const mime = sniffed ?? declared;
+    return { bytes, mime, extension: imageExtensionForMime(mime) };
+  }
+  if (!sniffed) return null;
+  return { bytes, mime: sniffed, extension: imageExtensionForMime(sniffed) };
+}

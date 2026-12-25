@@ -3,8 +3,11 @@ import {
   base64ToBytes,
   bytesToBase64,
   bytesToDataUrl,
+  decodeBase64Image,
   decodeBase64Text,
   decodeUrlText,
+  imageExtensionForMime,
+  sniffImageMime,
   encodeBase64Text,
   encodeUrlText,
   parseDataUrl,
@@ -104,5 +107,32 @@ describe("URL encoding", () => {
     expect(utf8ByteLength("abc")).toBe(3);
     expect(utf8ByteLength("é")).toBe(2);
     expect(utf8ByteLength("✓")).toBe(3);
+  });
+
+  it("sniffs image payloads from Base64 and Data URLs for preview/download", () => {
+    const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3]);
+    const jpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 16]);
+    const gif = new TextEncoder().encode("GIF89a....");
+    const webp = new TextEncoder().encode("RIFF\0\0\0\0WEBPVP8 ");
+    expect(sniffImageMime(png)).toBe("image/png");
+    expect(sniffImageMime(jpeg)).toBe("image/jpeg");
+    expect(sniffImageMime(gif)).toBe("image/gif");
+    expect(sniffImageMime(webp)).toBe("image/webp");
+    expect(sniffImageMime(new TextEncoder().encode("<svg xmlns='http://www.w3.org/2000/svg'></svg>"))).toBe("image/svg+xml");
+    expect(sniffImageMime(new TextEncoder().encode("hello"))).toBeNull();
+
+    const raw = decodeBase64Image(bytesToBase64(png));
+    expect(raw).not.toBeNull();
+    expect(raw!.mime).toBe("image/png");
+    expect(raw!.extension).toBe("png");
+    expect(Array.from(raw!.bytes)).toEqual(Array.from(png));
+
+    const dataUrl = decodeBase64Image(`data:image/jpeg;base64,${bytesToBase64(jpeg)}`);
+    expect(dataUrl?.mime).toBe("image/jpeg");
+    expect(imageExtensionForMime("image/webp")).toBe("webp");
+    expect(decodeBase64Image("data:text/plain;base64,aGVsbG8=")).toBeNull();
+    expect(decodeBase64Image(bytesToBase64(new TextEncoder().encode("not an image")))).toBeNull();
+    expect(decodeBase64Image("")).toBeNull();
+    expect(decodeBase64Image("data:image/png;base64,!!!")).toBeNull();
   });
 });

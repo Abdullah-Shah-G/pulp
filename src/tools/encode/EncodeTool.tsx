@@ -7,6 +7,8 @@ import ToolFrame from "../../components/ToolFrame";
 import {
   base64ToBytes,
   bytesToBase64,
+  bytesToDataUrl,
+  decodeBase64Image,
   decodeBase64Text,
   decodeUrlText,
   encodeBase64Text,
@@ -15,7 +17,7 @@ import {
   wrapBase64,
   type UrlMode,
 } from "../../lib/encoding";
-import { downloadText, readBytes, safeStem } from "../../lib/files";
+import { downloadBlob, downloadText, readBytes, safeStem } from "../../lib/files";
 import { formatBytes } from "../../lib/format";
 import { isRunCancelled, startToolRun } from "../../lib/toolRuntime";
 import { getTool } from "../registry";
@@ -99,6 +101,22 @@ export default function EncodeTool() {
     if (!file) return "";
     return fileFormat === "base64" ? (wrap ? wrapBase64(file.base64, 76) : file.base64) : `data:${file.type};base64,${file.base64}`;
   }, [file, fileFormat, wrap]);
+
+  // When pasted Base64 / a Data URL decodes to an image, offer a preview + download.
+  const decodedImage = useMemo(() => {
+    if (tab !== "base64" || direction !== "decode" || input.length === 0) return null;
+    const payload = decodeBase64Image(input);
+    if (!payload) return null;
+    return {
+      mime: payload.mime,
+      extension: payload.extension,
+      size: payload.bytes.length,
+      previewUrl: bytesToDataUrl(payload.bytes, payload.mime),
+      bytes: payload.bytes,
+    };
+  }, [direction, input, tab]);
+
+  const fileIsImage = tab === "file" && file !== null && file.type.startsWith("image/") && file.size <= 15 * 1024 * 1024;
 
   const output = tab === "base64" ? base64State.output : tab === "url" ? urlState.output : fileOutput;
   const error = tab === "base64" ? base64State.error : tab === "url" ? urlState.error : null;
@@ -378,6 +396,15 @@ export default function EncodeTool() {
                         Remove
                       </button>
                     </div>
+                    {fileIsImage && file && (
+                      <div className="overflow-hidden rounded-[3px] border border-rule bg-[#050807]" data-testid="encode-image-preview">
+                        <img
+                          src={`data:${file.type};base64,${file.base64}`}
+                          alt={`Preview of ${file.name}`}
+                          className="mx-auto block max-h-56 w-auto max-w-full object-contain"
+                        />
+                      </div>
+                    )}
                     <ToolDrop
                       accept="*/*"
                       onFiles={(files) => {
@@ -476,8 +503,37 @@ export default function EncodeTool() {
                     ? "The encoded result appears here as you type."
                     : "The decoded result appears here as you type."
               }
-              className="min-h-[19rem] w-full flex-1 resize-y border-0 bg-transparent px-4 py-4 font-mono text-[12.5px] leading-relaxed text-paper outline-none placeholder:text-mute/70"
+              className={`${decodedImage ? "min-h-[9rem]" : "min-h-[19rem]"} w-full flex-1 resize-y border-0 bg-transparent px-4 py-4 font-mono text-[12.5px] leading-relaxed text-paper outline-none placeholder:text-mute/70`}
             />
+            {decodedImage && (
+              <div className="border-t border-rule-soft bg-ink px-4 py-3.5" data-testid="base64-image-preview">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-mute">
+                    Image preview · {decodedImage.mime} · {formatBytes(decodedImage.size)}
+                  </p>
+                  <button
+                    type="button"
+                    className="btn btn-primary px-2.5 py-1.5 text-[12px]"
+                    data-testid="base64-image-save"
+                    onClick={() => {
+                      const copy = new Uint8Array(decodedImage.bytes.length);
+                      copy.set(decodedImage.bytes);
+                      downloadBlob(new Blob([copy], { type: decodedImage.mime }), `decoded-image.${decodedImage.extension}`);
+                    }}
+                  >
+                    <Download size={13} aria-hidden="true" />
+                    Save image
+                  </button>
+                </div>
+                <div className="mt-2.5 overflow-hidden rounded-[3px] border border-rule bg-[#050807]">
+                  <img
+                    src={decodedImage.previewUrl}
+                    alt="Decoded image preview"
+                    className="mx-auto block max-h-64 w-auto max-w-full object-contain"
+                  />
+                </div>
+              </div>
+            )}
             <div className="flex flex-wrap items-center justify-between gap-2 border-t border-rule-soft px-4 py-2.5 font-mono text-[10.5px] uppercase tracking-[0.12em] text-mute">
               <span>{output.length.toLocaleString("en-US")} chars</span>
               <span>{totalBytes > 0 ? formatBytes(totalBytes) : "—"}</span>
@@ -489,8 +545,9 @@ export default function EncodeTool() {
           <Notice tone="warn">
             <p className="font-medium">The decoded bytes aren&apos;t valid UTF-8</p>
             <p className="mt-1 text-paper-dim">
-              This looks like Base64 of a binary file such as an image or PDF, so some characters show up as �. To get the
-              original file back, decoding it to a download isn&apos;t supported yet — for now this tool decodes text.
+              {decodedImage
+                ? "This Base64 is an image. Use the preview above to check it and Save image to get the original bytes back."
+                : "This looks like Base64 of a binary file such as a PDF or ZIP, so the text view shows replacement characters. Image payloads get a preview and Save image button; other binaries aren't downloadable here yet."}
             </p>
           </Notice>
         )}
@@ -502,7 +559,9 @@ export default function EncodeTool() {
             <>
               Base64 text is encoded as UTF-8 before conversion, so accents, emoji and non-Latin scripts survive the
               round trip. When decoding, whitespace is ignored and both standard and URL-safe alphabets are accepted.
-              Use the <span className="text-paper">File</span> tab for arbitrary files.
+              Paste Base64 or a Data URL of a PNG, JPEG, GIF, WebP, BMP, AVIF or SVG and a preview with a{" "}
+              <span className="text-paper">Save image</span> button appears. Use the{" "}
+              <span className="text-paper">File</span> tab to encode any file (images get a preview there too).
             </>
           )}
           {tab === "url" && (
