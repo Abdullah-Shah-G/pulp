@@ -31,6 +31,7 @@ import {
   KeyRound,
   Laugh,
   Layers,
+  Maximize2,
   Minimize2,
   LayoutGrid,
   ListOrdered,
@@ -153,6 +154,15 @@ export const TOOLS: ToolMeta[] = [
     icon: Contrast,
     keywords: ["grayscale", "greyscale", "black and white", "b&w", "sepia", "invert", "negative", "threshold", "monochrome", "desaturate", "photo"],
     load: () => import("./image-gray/GrayTool"),
+  },
+  {
+    slug: "image-upscale",
+    title: "Image upscaler",
+    tagline: "Enlarge photos 1.5×–8× with stepped bicubic scaling, an optional unsharp mask or nearest-neighbour pixel scaling — no AI.",
+    category: "image",
+    icon: Maximize2,
+    keywords: ["upscale", "enlarge", "resize", "scale", "bigger", "sharpen", "2x", "4x", "interpolation", "photo"],
+    load: () => import("./image-upscale/UpscaleTool"),
   },
   {
     slug: "image-converter",

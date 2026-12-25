@@ -35,20 +35,20 @@ linked under [Research](#research-landscape); re-check versions before building.
 > image/utility catalog items, and the polish items below. See
 > [Shipped in v2.1.1](#shipped-in-v211) at the bottom.
 >
-> **v2.3.0 status (December 2026, in progress on local `main`): 59 tools.**
+> **v2.3.0 status (December 2026, in progress on local `main`): 60 tools.**
 > Competitor sweep of iLovePDF, Smallpdf, TinyWow, iLoveIMG and 11zon recorded
 > under [Competitor tool sweep](#competitor-tool-sweep-december-2026--for-v230-1).
-> 30 of 32 buildable gaps shipped so far: **Barcode generator**, **Date, number
+> 31 of 32 buildable gaps shipped so far: **Barcode generator**, **Date, number
 > & size formatters**, HTML-entity / hex / binary / decimal encoders (Entities /
 > hex tab in Base64 & URL encoder), **Subnet, chmod & HTTP status**, **JSON,
 > YAML, XML & CSV converter** (with CSV split), **PDF ↔ Word, Markdown, HTML,
-> CSV & PowerPoint**, **Merge PDF and images**, **PPTX, ODP & EPUB to PDF**, and
-> **Image to grayscale** (6 presets, brightness/contrast/vignette, before/after
-> split, full-resolution PNG/JPEG/WebP). 69 Vitest files / 784 tests; static SEO
-> 59 tool pages, sitemap 65 URLs; shell 23 files / ~748 KB. Still queued: image
-> upscaler, circle crop, border/frame, image splitter, pixelate, flip & rotate,
-> signature resize, Markdown editor, invoice generator, word/char diff
-> (A12–A17, A19, A29–A31).
+> CSV & PowerPoint**, **Merge PDF and images**, **PPTX, ODP & EPUB to PDF**,
+> **Image to grayscale**, and **Image upscaler** (1.5–8× stepped bicubic /
+> unsharp mask / nearest neighbour, 40 MP output cap). 70 Vitest files / 793
+> tests; static SEO 60 tool pages, sitemap 66 URLs; shell 23 files / ~748 KB.
+> Still queued: circle crop, border/frame, image splitter, pixelate, flip &
+> rotate, signature resize, Markdown editor, invoice generator, word/char diff
+> (A13–A17, A19, A29–A31).
 >
 > **v2.2.0 status (December 2026): 51 tools.** Fourteen new tools and two
 > extended tools shipped on-device, lazy and without WASM: **Image to SVG**,
@@ -203,7 +203,7 @@ network (planned for this release):**
 | A9 | **PPTX / ODP → PDF** | iLovePDF, Smallpdf, 11zon | PPTX/ODP are ZIP + XML: read slide titles, body paragraphs and PowerPoint speaker notes in shape order, one heading + paragraphs section per slide → text-laid-out PDF with standard fonts (beta: geometry/themes/images/charts not recreated; dropped-character count reported). — **shipped in v2.3.0** as **PPTX, ODP & EPUB to PDF** |
 | A10 | **EPUB → PDF** | Smallpdf, 11zon, TinyWow | EPUB is ZIP + XHTML: read the container → OPF manifest/spine, strip tags/scripts/styles, turn headings, paragraphs and lists into chapters → PDF; no DRM files; falls back to alphabetical XHTML when the spine is empty. — **shipped in v2.3.0** as **PPTX, ODP & EPUB to PDF** |
 | A11 | **Barcode generator** | 11zon, TinyWow | Code 128, EAN-13, UPC-A, Code 39, ITF-14 with check digits; SVG + PNG; bulk from CSV. |
-| A12 | **Image upscaler (canvas)** | TinyWow, iLoveIMG | Bicubic/Lanczos-style multi-step resize + unsharp/sharpen, 1×–4×, cap output pixels; honest that it's interpolation, not AI. |
+| A12 | **Image upscaler (canvas)** | TinyWow, iLoveIMG | 1.5×/2×/3×/4× presets plus a 1–8× custom slider; stepped bicubic scaling in ≤2× passes, optional 0–200% unsharp mask, or nearest-neighbour for pixel art; live capped preview; output capped at 40 MP with an amber “capped” warning; honest that it is interpolation, not AI. — **shipped in v2.3.0** as **Image upscaler** |
 | A13 | **Circle crop / round image** | 11zon, iLoveIMG (profile) | Crop to circle / rounded square / squircle, transparent PNG or background colour, 16–2048 px presets. |
 | A14 | **Image border / frame** | TinyWow, iLoveIMG | Border width, colour, radius, shadow, optional inner stroke; PNG/JPEG/WebP. |
 | A15 | **Image splitter** | TinyWow, 11zon (grid) | Split into N×M tiles (or fixed px), overlap option, preview grid, ZIP of PNGs. |
@@ -943,4 +943,4 @@ noted in [Shipped in v2.1.1](#shipped-in-v211-32-tools) and
 | 10 | Production website (v2.1.0) | `[x]` All For One rebrand, info pages, static SEO routes, sitemap/robots, hashed JSON-LD CSP, storage/cache migration, screenshots |
 | 11 | Brand polish (v2.1.1) | `[x]` new mark + icons, social sharing cards (OG/Twitter + `og-image.png`), 6 new tools → 32, refreshed docs + screenshots |
 | 12 | v2.2.0 tool batch | `[x]` 14 new + 2 extended tools → 51 across five shelves; drop-anywhere router; 60 Vitest files / 651 tests; static SEO 51 pages / sitemap 57 URLs; refreshed screenshots + docs; pushed, Pages deployed and `v2.2.0` released |
-| 13 | v2.3.0 competitor sweep batch (in progress on local `main`) | `[~]` competitor sweep added to this file (iLovePDF, Smallpdf, TinyWow, iLoveIMG, 11zon - 32 on-device buildable gaps, 30 shipped so far): **Barcode generator**, **Date, number & size formatters**, HTML-entity/hex/binary/decimal encoders (inside Base64 & URL encoder), **Subnet, chmod & HTTP status**, **JSON, YAML, XML & CSV converter** (+ CSV split), **PDF ↔ Word, Markdown, HTML, CSV & PowerPoint**, **Merge PDF and images**, **PPTX, ODP & EPUB to PDF**, **Image to grayscale**; 69 Vitest files / 784 tests; static SEO 59 pages / sitemap 65 URLs; still queued: A12 image upscaler, A13 circle crop, A14 border/frame, A15 image splitter, A16 pixelate, A17 flip & rotate, A19 signature resize, A29 Markdown editor, A30 invoice generator, A31 word/char diff; docs/screenshots still to update before release |
+| 13 | v2.3.0 competitor sweep batch (in progress on local `main`) | `[~]` competitor sweep added to this file (iLovePDF, Smallpdf, TinyWow, iLoveIMG, 11zon - 32 on-device buildable gaps, 31 shipped so far): **Barcode generator**, **Date, number & size formatters**, HTML-entity/hex/binary/decimal encoders (inside Base64 & URL encoder), **Subnet, chmod & HTTP status**, **JSON, YAML, XML & CSV converter** (+ CSV split), **PDF ↔ Word, Markdown, HTML, CSV & PowerPoint**, **Merge PDF and images**, **PPTX, ODP & EPUB to PDF**, **Image to grayscale**, **Image upscaler**; 70 Vitest files / 793 tests; static SEO 60 pages / sitemap 66 URLs; still queued: A13 circle crop, A14 border/frame, A15 image splitter, A16 pixelate, A17 flip & rotate, A19 signature resize, A29 Markdown editor, A30 invoice generator, A31 word/char diff; docs/screenshots still to update before release |

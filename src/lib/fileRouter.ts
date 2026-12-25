@@ -69,6 +69,7 @@ const KIND_TOOLS: Record<FileKind, string[]> = {
     "crop-rotate",
     "photo-editor",
     "image-gray",
+    "image-upscale",
     "image-converter",
     "image-collage",
     "image-watermark",
