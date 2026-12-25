@@ -1,7 +1,7 @@
 {
   "name": "all-for-one-tool",
-  "version": "2.1.0",
-  "description": "All For One Tool — a local toolbox for images, PDFs, documents, text and everyday files. Everything runs in your browser; nothing is uploaded.",
+  "version": "2.1.1",
+  "description": "All For One — a local toolbox for images, PDFs, documents, text and everyday files. Everything runs in your browser; nothing is uploaded.",
   "license": "MIT",
   "private": true,
   "type": "module",
@@ -17,7 +17,8 @@
     "verify": "node scripts/verify-build.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
-    "icons": "node scripts/build-icons.mjs"
+    "icons": "node scripts/build-icons.mjs",
+    "og": "node scripts/build-og.mjs"
   },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "^5.3.2",

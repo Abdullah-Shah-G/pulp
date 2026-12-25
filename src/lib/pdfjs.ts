@@ -3,7 +3,7 @@ import type { PDFDocumentProxy, PDFPageProxy } from "pdfjs-dist";
 import workerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import { RunCancelledError, type ToolRun } from "./toolRuntime";
 
-// The worker ships with All For One Tool as a same-origin asset (and is cached by the
+// The worker ships with All For One as a same-origin asset (and is cached by the
 // service worker after the first PDF render), so no CDN is involved.
 pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
 

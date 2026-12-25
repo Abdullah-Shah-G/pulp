@@ -21,7 +21,7 @@ describe("Base64", () => {
   });
 
   it("round-trips emoji and non-Latin scripts", () => {
-    const sample = "All For One Tool keeps files on your device — café, 東京, ✓ 🖼";
+    const sample = "All For One keeps files on your device — café, 東京, ✓ 🖼";
     const encoded = encodeBase64Text(sample);
     const decoded = decodeBase64Text(encoded);
     expect(decoded.text).toBe(sample);

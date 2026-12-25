@@ -145,7 +145,7 @@ export default function ConvertTool() {
         context.fillRect(0, 0, 640, 640);
         context.fillStyle = "#0c100f";
         context.font = "800 56px 'Instrument Sans', Arial, sans-serif";
-        context.fillText("ALL FOR ONE TOOL", 64, 340);
+        context.fillText("ALL FOR ONE", 64, 340);
         context.font = "500 30px 'DM Mono', monospace";
         context.fillText("TRANSPARENT PNG", 64, 400);
         context.globalCompositeOperation = "destination-out";

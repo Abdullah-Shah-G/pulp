@@ -1,5 +1,5 @@
 // Post-build guard: check that dist/ is a working, installable PWA and a
-// crawlable public website for All For One Tool.
+// crawlable public website for All For One.
 // Usage: node scripts/verify-build.mjs [expectedBase]   (e.g. / or /pulp/)
 import { createHash } from "node:crypto";
 import { access, readFile, readdir, stat } from "node:fs/promises";
@@ -14,8 +14,8 @@ if (!base.startsWith("/")) base = `/${base}`;
 if (!base.endsWith("/")) base = `${base}/`;
 
 const SHELL_BUDGET_BYTES = 1.5 * 1024 * 1024;
-const APP_NAME = "All For One Tool";
-const HOME_TITLE = "All For One Tool — local toolbox";
+const APP_NAME = "All For One";
+const HOME_TITLE = "All For One — local toolbox";
 const SITE_URL = "https://abdullah-shah-g.github.io/pulp/";
 
 const failures = [];
@@ -48,13 +48,33 @@ const escapeHtml = (value) =>
   value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 const escapeAttr = (value) => escapeHtml(value).replaceAll('"', "&quot;");
 
-// Metadata that legitimately names the public production URL (canonical link
-// and JSON-LD block). Everything else in the shell must stay same-origin.
+// Metadata that legitimately names the public production URL (canonical link,
+// JSON-LD block and the Open Graph / Twitter card tags). Everything else in
+// the shell, worker and manifest must stay same-origin.
 function stripMetadata(html) {
   return html
     .replace(/<link rel="canonical" href="[^"]*" \/>/, "")
-    .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, "");
+    .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, "")
+    .replace(/<meta\s+property="og:[^"]*"\s+content="[^"]*"\s*\/>/g, "")
+    .replace(/<meta\s+name="twitter:[^"]*"\s+content="[^"]*"\s*\/>/g, "");
 }
+
+const SHARE_IMAGE_URL = `${SITE_URL}og-image.png`;
+const SHARE_IMAGE_ALT = HOME_TITLE;
+const metaTag = (attr, key, value) => `<meta ${attr}="${key}" content="${escapeAttr(value)}" />`;
+const sharedSocialTags = [
+  metaTag("property", "og:type", "website"),
+  metaTag("property", "og:site_name", APP_NAME),
+  metaTag("property", "og:locale", "en_GB"),
+  metaTag("property", "og:image", SHARE_IMAGE_URL),
+  metaTag("property", "og:image:type", "image/png"),
+  metaTag("property", "og:image:width", "1200"),
+  metaTag("property", "og:image:height", "630"),
+  metaTag("property", "og:image:alt", SHARE_IMAGE_ALT),
+  metaTag("name", "twitter:card", "summary_large_image"),
+  metaTag("name", "twitter:image", SHARE_IMAGE_URL),
+  metaTag("name", "twitter:image:alt", SHARE_IMAGE_ALT),
+];
 
 // --- index.html ---------------------------------------------------------
 const indexPath = path.join(dist, "index.html");
@@ -103,7 +123,7 @@ check(
     jsonLdData?.name === APP_NAME &&
     jsonLdData?.url === SITE_URL &&
     Array.isArray(jsonLdData?.featureList) &&
-    jsonLdData.featureList.length === 26,
+    jsonLdData.featureList.length === 32,
   `${jsonLdData?.["@type"] ?? "missing"} / ${jsonLdData?.featureList?.length ?? 0} features`,
 );
 check(
@@ -115,6 +135,7 @@ check("no unreplaced Vite placeholders", !leftover, leftover?.[0] ?? "");
 for (const [label, href] of [
   ["manifest link", `${base}manifest.webmanifest`],
   ["favicon link", `${base}icons/favicon.svg`],
+  ["favicon ICO link", `${base}icons/favicon.ico`],
   ["apple-touch-icon link", `${base}icons/apple-touch-icon.png`],
 ]) {
   check(`index.html ${label} uses base ${base}`, indexHtml.includes(`href="${href}"`), href);
@@ -129,6 +150,31 @@ check("index.html apple title is the brand", indexHtml.includes(`<meta name="app
 const canonicalLink = `<link rel="canonical" href="${SITE_URL}" />`;
 check("index.html canonical points at the production home page", indexHtml.includes(canonicalLink), SITE_URL);
 check("index.html no longer uses the old brand name", !/\bPulp\b/.test(indexHtml));
+
+// Social sharing card metadata on the home shell (per-route pages are checked below).
+const homeDescription = indexHtml.match(/<meta\s+name="description"\s+content="([^"]*)"/)?.[1] ?? "";
+const expectedHomeSocial = [
+  ...sharedSocialTags,
+  metaTag("property", "og:title", HOME_TITLE),
+  metaTag("property", "og:description", homeDescription),
+  metaTag("property", "og:url", SITE_URL),
+  metaTag("name", "twitter:title", HOME_TITLE),
+  metaTag("name", "twitter:description", homeDescription),
+];
+const missingHomeSocial = expectedHomeSocial.filter((tag) => !indexHtml.includes(tag));
+check(
+  "index.html carries the full Open Graph + Twitter card metadata",
+  homeDescription.length > 0 && missingHomeSocial.length === 0,
+  missingHomeSocial.join(" "),
+);
+const ogImagePath = distFile("og-image.png");
+const ogImageBytes = await readFile(ogImagePath).catch(() => null);
+const ogDims = ogImageBytes ? pngDimensions(ogImageBytes) : null;
+check(
+  "dist/og-image.png is a 1200x630 PNG share card under 1 MB",
+  Boolean(ogDims && ogDims.width === 1200 && ogDims.height === 630 && ogImageBytes.length <= 1024 * 1024),
+  ogDims && ogImageBytes ? `${ogDims.width}x${ogDims.height}, ${(ogImageBytes.length / 1024).toFixed(0)} KB` : "missing",
+);
 
 // --- manifest + icons ---------------------------------------------------
 const manifestPath = path.join(dist, "manifest.webmanifest");
@@ -171,7 +217,7 @@ for (const [size, purpose] of [
 const appleIcon = await readFile(path.join(dist, "icons", "apple-touch-icon.png")).catch(() => null);
 const appleDims = appleIcon ? pngDimensions(appleIcon) : null;
 check("apple-touch-icon is 180x180", Boolean(appleDims && appleDims.width === 180 && appleDims.height === 180));
-for (const file of ["icons/icon.svg", "icons/favicon.svg", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png"]) {
+for (const file of ["icons/icon.svg", "icons/favicon.svg", "icons/favicon.ico", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png"]) {
   check(`dist/${file} exists`, await exists(path.join(dist, file)));
 }
 
@@ -185,11 +231,11 @@ const registryTools = [
 ].map((match) => ({ slug: match[1], title: match[2], tagline: match[3] }));
 const lazyLoaders = [...registry.matchAll(/load:\s*\(\)\s*=>\s*import\("\.\/([^"]+)"\)/g)].map((match) => match[1]);
 check(
-  "registry lists 26 unique tools, each with a lazy loader",
-  registrySlugs.length === 26 && new Set(registrySlugs).size === 26 && lazyLoaders.length === 26,
+  "registry lists 32 unique tools, each with a lazy loader",
+  registrySlugs.length === 32 && new Set(registrySlugs).size === 32 && lazyLoaders.length === 32,
   `${registrySlugs.length} slugs, ${lazyLoaders.length} loaders`,
 );
-check("registry tool metadata parsed for SEO pages", registryTools.length === 26, `${registryTools.length} entries`);
+check("registry tool metadata parsed for SEO pages", registryTools.length === 32, `${registryTools.length} entries`);
 
 const pagesData = JSON.parse(await readFile(path.join(root, "src", "content", "pages.json"), "utf8"));
 const infoPages = pagesData.pages ?? [];
@@ -210,17 +256,30 @@ async function verifyRoutePage(relativeDir, expected, lastmod = null) {
   const descriptionTag = `<meta name="description" content="${escapeAttr(expected.description)}" />`;
   const canonicalTag = `<link rel="canonical" href="${escapeAttr(expected.canonical)}" />`;
   const robotsTag = '<meta name="robots" content="index, follow" />';
+  const expectedSocial = [
+    ...sharedSocialTags,
+    metaTag("property", "og:title", expected.title),
+    metaTag("property", "og:description", expected.description),
+    metaTag("property", "og:url", expected.canonical),
+    metaTag("name", "twitter:title", expected.title),
+    metaTag("name", "twitter:description", expected.description),
+  ];
   const ok =
     html.includes(titleTag) &&
     html.includes(descriptionTag) &&
     html.includes(canonicalTag) &&
     html.includes(robotsTag) &&
+    expectedSocial.every((tag) => html.includes(tag)) &&
     html.includes(scriptSrc) &&
     html.includes(`href="${base}manifest.webmanifest"`) &&
     !/\bPulp\b/.test(html) &&
     !/https?:\/\//i.test(stripMetadata(html)) &&
     (lastmod === null || html.length > 0);
-  check(`route page ${relativeDir}/ has title, description, canonical and robots`, ok, expected.canonical);
+  check(
+    `route page ${relativeDir}/ has title, description, canonical, robots and share cards`,
+    ok,
+    expected.canonical,
+  );
 }
 
 const expectedUrls = [SITE_URL];
@@ -252,8 +311,8 @@ const sitemapLocs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) =>
 check(
   "sitemap.xml lists every public URL once",
   sitemap.startsWith('<?xml version="1.0" encoding="UTF-8"?>') &&
-    sitemapLocs.length === 32 &&
-    new Set(sitemapLocs).size === 32 &&
+    sitemapLocs.length === 38 &&
+    new Set(sitemapLocs).size === 38 &&
     expectedUrls.every((url) => sitemapLocs.includes(url)),
   `${sitemapLocs.length} URLs`,
 );

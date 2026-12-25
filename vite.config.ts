@@ -19,7 +19,7 @@ function cspHashFor(html: string): string | null {
   return `'sha256-${createHash("sha256").update(match[1], "utf8").digest("base64")}'`;
 }
 
-// All For One Tool makes no network requests at runtime, so production ships a
+// All For One makes no network requests at runtime, so production ships a
 // strict CSP. It is injected at build time only, leaving Vite's dev HMR
 // connection alone. The single inline <script> is the static JSON-LD data
 // block, allowed by its content hash rather than 'unsafe-inline'.

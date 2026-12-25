@@ -1,5 +1,16 @@
 import { getTool } from "../tools/registry";
-import { APP_NAME, HOME_DESCRIPTION, HOME_TITLE, INFO_PAGES, SITE_URL, canonicalUrl } from "./site";
+import {
+  APP_NAME,
+  HOME_DESCRIPTION,
+  HOME_TITLE,
+  INFO_PAGES,
+  SHARE_IMAGE_ALT,
+  SHARE_IMAGE_HEIGHT,
+  SHARE_IMAGE_URL,
+  SHARE_IMAGE_WIDTH,
+  SITE_URL,
+  canonicalUrl,
+} from "./site";
 
 export interface DocumentMeta {
   title: string;
@@ -54,6 +65,32 @@ export function resolveDocumentMeta(pathname: string): DocumentMeta {
   };
 }
 
+/**
+ * Open Graph (property="…") and Twitter (name="…") card fields for a route.
+ * The preview image is the same 1200×630 card on every page; the title,
+ * description and URL follow the route being shared.
+ */
+export function resolveSocialMeta(meta: Pick<DocumentMeta, "title" | "description" | "canonical">): Record<string, string> {
+  return {
+    "og:type": "website",
+    "og:site_name": APP_NAME,
+    "og:locale": "en_GB",
+    "og:title": meta.title,
+    "og:description": meta.description,
+    "og:url": meta.canonical,
+    "og:image": SHARE_IMAGE_URL,
+    "og:image:type": "image/png",
+    "og:image:width": String(SHARE_IMAGE_WIDTH),
+    "og:image:height": String(SHARE_IMAGE_HEIGHT),
+    "og:image:alt": SHARE_IMAGE_ALT,
+    "twitter:card": "summary_large_image",
+    "twitter:title": meta.title,
+    "twitter:description": meta.description,
+    "twitter:image": SHARE_IMAGE_URL,
+    "twitter:image:alt": SHARE_IMAGE_ALT,
+  };
+}
+
 function setNamedMeta(name: string, content: string): void {
   let element = document.head.querySelector<HTMLMetaElement>(`meta[name="${name}"]`);
   if (!element) {
@@ -64,7 +101,17 @@ function setNamedMeta(name: string, content: string): void {
   element.content = content;
 }
 
-/** Apply route metadata to the live document (title, description, canonical, robots). */
+function setPropertyMeta(property: string, content: string): void {
+  let element = document.head.querySelector<HTMLMetaElement>(`meta[property="${property}"]`);
+  if (!element) {
+    element = document.createElement("meta");
+    element.setAttribute("property", property);
+    document.head.appendChild(element);
+  }
+  element.content = content;
+}
+
+/** Apply route metadata to the live document (title, description, canonical, robots and share cards). */
 export function applyDocumentMeta(meta: DocumentMeta): void {
   document.title = meta.title;
   setNamedMeta("description", meta.description);
@@ -77,4 +124,9 @@ export function applyDocumentMeta(meta: DocumentMeta): void {
     document.head.appendChild(canonical);
   }
   canonical.href = meta.canonical;
+
+  for (const [key, value] of Object.entries(resolveSocialMeta(meta))) {
+    if (key.startsWith("og:")) setPropertyMeta(key, value);
+    else setNamedMeta(key, value);
+  }
 }

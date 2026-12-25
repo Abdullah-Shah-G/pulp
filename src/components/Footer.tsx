@@ -12,7 +12,7 @@ export default function Footer() {
           <p className="flex items-start gap-2 sm:items-center">
             <Lock size={12} className="mt-0.5 shrink-0 sm:mt-0" aria-hidden="true" />
             <span>
-              All For One Tool v{__APP_VERSION__} · files are processed on this device and never uploaded.
+              All For One v{__APP_VERSION__} · files are processed on this device and never uploaded.
             </span>
           </p>
           <nav aria-label="Site information" className="flex flex-wrap items-center gap-x-3 gap-y-1">

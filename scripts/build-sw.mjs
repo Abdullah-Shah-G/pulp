@@ -1,6 +1,6 @@
 // Generate dist/sw.js after `vite build`.
 //
-// All For One Tool's shell (index.html, the entry bundle, the stylesheet, fonts
+// All For One's shell (index.html, the entry bundle, the stylesheet, fonts
 // is small enough to precache up front, so the home screen and every tool's
 // UI open offline. Heavy engines (PDF.js, pdf-lib, the QR encoder, the XLSX
 // reader/writer, per-tool chunks) are lazy-loaded: the worker caches them at

@@ -9,7 +9,7 @@ import "./index.css";
 import App from "./App";
 
 const container = document.getElementById("root");
-if (!container) throw new Error("All For One Tool: #root element is missing.");
+if (!container) throw new Error("All For One: #root element is missing.");
 
 // BASE_URL is "/" locally and "/pulp/" on GitHub Pages; the router basename
 // drops the trailing slash so deep links resolve in both places.

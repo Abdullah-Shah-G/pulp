@@ -1,4 +1,4 @@
-/* All For One Tool service worker. Generated into dist/sw.js by scripts/build-sw.mjs — edit the template, not dist. */
+/* All For One service worker. Generated into dist/sw.js by scripts/build-sw.mjs — edit the template, not dist. */
 const CACHE_NAME = "__CACHE_NAME__";
 const RUNTIME_CACHE = "__RUNTIME_CACHE__";
 const PRECACHE = __PRECACHE__;
@@ -17,7 +17,7 @@ self.addEventListener("install", (event) => {
           const url = new URL(path, self.location.href).href;
           const response = await fetch(new Request(url, { cache: "reload" }));
           if (!response.ok) {
-            throw new Error("All For One Tool precache failed for " + path + ": " + response.status);
+            throw new Error("All For One precache failed for " + path + ": " + response.status);
           }
           await cache.put(url, response);
         }),

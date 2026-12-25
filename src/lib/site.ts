@@ -1,11 +1,11 @@
 import pagesData from "../content/pages.json";
 
 /** Brand and site-wide constants shared by UI, metadata and tests. */
-export const APP_NAME = "All For One Tool";
+export const APP_NAME = "All For One";
 export const APP_DESCRIPTOR = "local toolbox";
 export const HOME_TITLE = `${APP_NAME} — ${APP_DESCRIPTOR}`;
 export const HOME_DESCRIPTION =
-  "All For One Tool is a local toolbox for images, PDFs, documents, text and everyday files. Everything runs in your browser: nothing is uploaded, and it works offline.";
+  "All For One is a local toolbox for images, PDFs, documents, text and everyday files. Everything runs in your browser: nothing is uploaded, and it works offline.";
 
 /** Production origin and base path of the public GitHub Pages site. */
 export const SITE_ORIGIN = "https://abdullah-shah-g.github.io";
@@ -14,6 +14,12 @@ export const SITE_URL = `${SITE_ORIGIN}${SITE_BASE}`;
 
 export const REPO_URL = "https://github.com/Abdullah-Shah-G/pulp";
 export const ISSUES_URL = `${REPO_URL}/issues`;
+
+/** Social sharing card shown when a link is pasted into chat or social apps. */
+export const SHARE_IMAGE_URL = `${SITE_URL}og-image.png`;
+export const SHARE_IMAGE_WIDTH = 1200;
+export const SHARE_IMAGE_HEIGHT = 630;
+export const SHARE_IMAGE_ALT = `${APP_NAME} — ${APP_DESCRIPTOR}`;
 
 export type InfoPageSlug = "about" | "contact" | "privacy" | "terms" | "accessibility";
 

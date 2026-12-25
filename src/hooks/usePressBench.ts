@@ -330,7 +330,7 @@ export function usePressBench(tool: string) {
       window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
     } catch (error) {
       if (isRunCancelled(error) || run.cancelled) return;
-      console.error("All For One Tool: could not build the ZIP", error);
+      console.error("All For One: could not build the ZIP", error);
     } finally {
       run.finish();
       if (!run.cancelled) setZipping(false);

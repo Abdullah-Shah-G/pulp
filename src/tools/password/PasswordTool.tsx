@@ -195,7 +195,7 @@ export default function PasswordTool() {
           </section>
 
           <Notice tone="warn">
-            <p className="font-medium">All For One Tool never stores this password</p>
+            <p className="font-medium">All For One never stores this password</p>
             <p className="mt-1 text-paper-dim">
               Copy it into a password manager before closing or reloading the tab — it can&apos;t be recovered. Nothing is
               logged or uploaded, and this page makes no network requests.
@@ -314,7 +314,7 @@ export default function PasswordTool() {
           </section>
 
           <Notice tone="info">
-            A long password made of random words or a password-manager-generated string beats a short clever one. All For One Tool
+            A long password made of random words or a password-manager-generated string beats a short clever one. All For One
             shows entropy but doesn&apos;t check breach lists or save anything — paste the result into your password
             manager.
           </Notice>

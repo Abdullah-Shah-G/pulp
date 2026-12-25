@@ -9,8 +9,8 @@ describe("sample PDFs", () => {
     expect(file.type).toBe("application/pdf");
     const doc = await PDFDocument.load(new Uint8Array(await file.arrayBuffer()));
     expect(doc.getPageCount()).toBe(4);
-    expect(doc.getTitle()).toBe("All For One Tool sample field report");
-    expect(doc.getAuthor()).toBe("All For One Tool");
+    expect(doc.getTitle()).toBe("All For One sample field report");
+    expect(doc.getAuthor()).toBe("All For One");
     const sizes = doc.getPages().map((page) => page.getSize());
     expect(sizes[0]).toEqual({ width: 595.28, height: 841.89 });
     expect(sizes[1]).toEqual({ width: 595.28, height: 841.89 });

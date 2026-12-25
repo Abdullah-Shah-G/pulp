@@ -33,7 +33,7 @@ export default function EmptyState({
             <span className="text-flame">light</span> files.
           </h1>
           <p className="mt-6 max-w-xl text-[17px] leading-relaxed text-paper-dim">
-            Drop a pile of JPEGs, PNGs or WebPs. All For One Tool presses them down right inside your browser — no
+            Drop a pile of JPEGs, PNGs or WebPs. All For One presses them down right inside your browser — no
             uploads, no queue, no account. Close the tab and your photos never went anywhere.
           </p>
 

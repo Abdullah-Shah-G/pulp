@@ -66,7 +66,7 @@ export default function FaviconTool() {
   const [fit, setFit] = useState<"fill" | "pad">("fill");
   const [paddingColor, setPaddingColor] = useState("#0c100f");
   const [themeColor, setThemeColor] = useState("#0c100f");
-  const [appName, setAppName] = useState("My All For One Tool app");
+  const [appName, setAppName] = useState("My All For One app");
   const [busy, setBusy] = useState(false);
   const [sampleBusy, setSampleBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -254,7 +254,7 @@ export default function FaviconTool() {
 `;
       entries.push({ name: "head-snippet.html", blob: new Blob([snippet], { type: "text/html;charset=utf-8" }) });
 
-      const readme = `All For One Tool favicon pack for "${name}"
+      const readme = `All For One favicon pack for "${name}"
 ==============================================
 
 favicon-16x16.png, favicon-32x32.png, favicon-48x48.png   Browser tabs & bookmarks
@@ -443,7 +443,7 @@ Everything was rendered in your browser. Nothing was uploaded.
                 value={appName}
                 onChange={(event) => setAppName(event.target.value)}
                 maxLength={40}
-                placeholder="My All For One Tool app"
+                placeholder="My All For One app"
                 className="input-dark mt-2"
                 aria-label="App name for the manifest"
               />

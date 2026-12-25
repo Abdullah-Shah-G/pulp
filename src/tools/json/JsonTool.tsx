@@ -11,7 +11,7 @@ import { getTool } from "../registry";
 const meta = getTool("json-formatter")!;
 
 const SAMPLE_JSON =
-  '{"project":"All For One Tool","version":2,"localOnly":true,"tools":["image-press","merge-pdf","json-formatter"],"limits":{"maxUploadMb":null,"retries":2},"tags":[{"name":"offline","votes":128},{"name":"private","votes":94}],"note":"Runs entirely in your browser — no uploads."}';
+  '{"project":"All For One","version":2,"localOnly":true,"tools":["image-press","merge-pdf","json-formatter"],"limits":{"maxUploadMb":null,"retries":2},"tags":[{"name":"offline","votes":128},{"name":"private","votes":94}],"note":"Runs entirely in your browser — no uploads."}';
 
 type IndentOption = "2" | "4" | "tab";
 type OutputView = "formatted" | "minified";

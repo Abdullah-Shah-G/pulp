@@ -27,9 +27,9 @@ type Tab = "base64" | "url" | "file";
 type Direction = "encode" | "decode";
 type FileFormat = "base64" | "dataurl";
 
-const SAMPLE_BASE64 = "All For One Tool keeps files on your device — café, 東京, ✓";
+const SAMPLE_BASE64 = "All For One keeps files on your device — café, 東京, ✓";
 const SAMPLE_URL = "hello world & café — 50% off / 東京?next=/tools";
-const SAMPLE_FILE_TEXT = "All For One Tool sample note\nKept on this device — never uploaded. ✓\n";
+const SAMPLE_FILE_TEXT = "All For One sample note\nKept on this device — never uploaded. ✓\n";
 
 interface FileInfo {
   name: string;

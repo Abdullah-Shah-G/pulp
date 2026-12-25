@@ -70,16 +70,16 @@ export async function createSampleCoverPdf(): Promise<File> {
  */
 export async function createSamplePdf(): Promise<File> {
   const doc = await PDFDocument.create();
-  doc.setTitle("All For One Tool sample field report");
-  doc.setAuthor("All For One Tool");
-  doc.setSubject("Sample PDF for trying All For One Tool's PDF tools");
+  doc.setTitle("All For One sample field report");
+  doc.setAuthor("All For One");
+  doc.setSubject("Sample PDF for trying All For One's PDF tools");
   const regular = await doc.embedFont(StandardFonts.Helvetica);
   const bold = await doc.embedFont(StandardFonts.HelveticaBold);
 
   // ---- Page 1: cover + prose -------------------------------------------
   const page1 = doc.addPage([595.28, 841.89]);
   page1.drawRectangle({ x: 0, y: 799, width: 595.28, height: 43, color: INK });
-  page1.drawText("ALL FOR ONE TOOL PRESS  /  SAMPLE DOCUMENT", { x: 48, y: 815, size: 10, font: bold, color: rgb(0.96, 0.95, 0.9) });
+  page1.drawText("ALL FOR ONE PRESS  /  SAMPLE DOCUMENT", { x: 48, y: 815, size: 10, font: bold, color: rgb(0.96, 0.95, 0.9) });
   page1.drawText("Quarterly Field Report", { x: 48, y: 700, size: 34, font: bold, color: INK });
   page1.drawRectangle({ x: 48, y: 676, width: 64, height: 4, color: FLAME });
   page1.drawText("Spring season  ·  Prepared for the trail crew  ·  4 pages", {
@@ -92,7 +92,7 @@ export async function createSamplePdf(): Promise<File> {
 
   let y = drawParagraph(
     page1,
-    "This sample document was generated inside your browser so you can try All For One Tool's PDF tools without uploading a real file. It contains scrolling text, a table and a landscape chart page, which makes it useful for splitting, merging, stamping and converting.",
+    "This sample document was generated inside your browser so you can try All For One's PDF tools without uploading a real file. It contains scrolling text, a table and a landscape chart page, which makes it useful for splitting, merging, stamping and converting.",
     regular,
     12,
     48,

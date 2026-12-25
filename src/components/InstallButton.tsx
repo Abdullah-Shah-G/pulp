@@ -86,10 +86,10 @@ export default function InstallButton() {
       {helpOpen && (
         <div
           role="dialog"
-          aria-label="How to install All For One Tool"
+          aria-label="How to install All For One"
           className="panel absolute right-0 top-[calc(100%+10px)] z-50 w-[min(20rem,calc(100vw-2rem))] p-4 text-[13px] leading-relaxed text-paper-dim shadow-[0_24px_60px_-20px_rgba(0,0,0,0.9)]"
         >
-          <p className="font-display text-[17px] font-bold tracking-[-0.02em] text-paper">Install All For One Tool</p>
+          <p className="font-display text-[17px] font-bold tracking-[-0.02em] text-paper">Install All For One</p>
           <p className="mt-1 text-mute">It lives in its own window and works without a connection.</p>
           <ul className="mt-3 space-y-2.5">
             <li>

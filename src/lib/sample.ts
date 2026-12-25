@@ -195,9 +195,155 @@ export async function createSamplePhoto(): Promise<File> {
   context.fillRect(112, height - 132, 420, 6);
   context.fillStyle = "rgba(244, 241, 230, 0.72)";
   context.font = "500 38px 'DM Mono', ui-monospace, 'Courier New', monospace";
-  context.fillText("3000 × 2250  ·  ALL FOR ONE TOOL SAMPLE", 112, height - 76);
+  context.fillText("3000 × 2250  ·  ALL FOR ONE SAMPLE", 112, height - 76);
 
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.93));
   if (!blob) throw new Error("The browser could not render the sample photo.");
   return new File([blob], "dusk-sample.jpg", { type: "image/jpeg", lastModified: Date.now() });
+}
+
+/**
+ * Four lightweight local pictures (960 × 640 JPEGs) for the collage tool's
+ * "try it" button. Each is a different palette and composition so the layout
+ * choice is obvious without downloading stock photos.
+ */
+export async function createSampleCollageImages(): Promise<File[]> {
+  const width = 960;
+  const height = 640;
+  const cards: Array<{ name: string; draw: (context: CanvasRenderingContext2D, random: () => number) => void }> = [
+    {
+      name: "allforone-sample-collage-1.jpg",
+      draw: (context, random) => {
+        const sky = context.createLinearGradient(0, 0, 0, height);
+        sky.addColorStop(0, "#1a2c4f");
+        sky.addColorStop(0.55, "#b84f6a");
+        sky.addColorStop(1, "#ffb45c");
+        context.fillStyle = sky;
+        context.fillRect(0, 0, width, height);
+        context.fillStyle = "#ffe7b8";
+        context.beginPath();
+        context.arc(width * 0.68, height * 0.58, 112, 0, Math.PI * 2);
+        context.fill();
+        for (let layer = 0; layer < 3; layer += 1) {
+          const base = height * (0.68 + layer * 0.1);
+          context.fillStyle = ["#4c3550", "#2d2640", "#14182a"][layer] as string;
+          context.beginPath();
+          context.moveTo(0, height);
+          for (let step = 0; step <= 12; step += 1) {
+            const x = (width * step) / 12;
+            const y = base - Math.abs(Math.sin(step * 0.9 + layer * 1.7)) * (70 - layer * 14) - random() * 14;
+            context.lineTo(x, y);
+          }
+          context.lineTo(width, height);
+          context.closePath();
+          context.fill();
+        }
+      },
+    },
+    {
+      name: "allforone-sample-collage-2.jpg",
+      draw: (context, random) => {
+        const sky = context.createLinearGradient(0, 0, width, height);
+        sky.addColorStop(0, "#071a2a");
+        sky.addColorStop(0.6, "#0f3d4a");
+        sky.addColorStop(1, "#1d7a72");
+        context.fillStyle = sky;
+        context.fillRect(0, 0, width, height);
+        for (let index = 0; index < 90; index += 1) {
+          context.fillStyle = `rgba(244, 241, 230, ${0.2 + random() * 0.6})`;
+          context.beginPath();
+          context.arc(random() * width, random() * height * 0.62, 1 + random() * 2.2, 0, Math.PI * 2);
+          context.fill();
+        }
+        context.fillStyle = "#dff7ee";
+        context.beginPath();
+        context.arc(width * 0.26, height * 0.32, 74, 0, Math.PI * 2);
+        context.fill();
+        for (let index = 0; index < 7; index += 1) {
+          const y = height * (0.64 + index * 0.05);
+          context.strokeStyle = `rgba(110, 231, 200, ${0.32 - index * 0.03})`;
+          context.lineWidth = 4;
+          context.beginPath();
+          for (let x = 0; x <= width; x += 24) {
+            const wave = Math.sin((x + index * 70) / 80) * (6 + index * 1.5);
+            if (x === 0) context.moveTo(x, y + wave);
+            else context.lineTo(x, y + wave);
+          }
+          context.stroke();
+        }
+      },
+    },
+    {
+      name: "allforone-sample-collage-3.jpg",
+      draw: (context, random) => {
+        const sky = context.createLinearGradient(0, 0, 0, height);
+        sky.addColorStop(0, "#0d2c1f");
+        sky.addColorStop(0.55, "#3e8f5b");
+        sky.addColorStop(1, "#f2c66d");
+        context.fillStyle = sky;
+        context.fillRect(0, 0, width, height);
+        context.fillStyle = "rgba(255, 249, 214, 0.85)";
+        context.beginPath();
+        context.arc(width * 0.78, height * 0.22, 86, 0, Math.PI * 2);
+        context.fill();
+        for (let layer = 0; layer < 4; layer += 1) {
+          context.fillStyle = ["#2f6b45", "#225138", "#173b2b", "#0d251e"][layer] as string;
+          context.beginPath();
+          const base = height * (0.5 + layer * 0.13);
+          context.moveTo(0, height);
+          for (let step = 0; step <= 14; step += 1) {
+            const x = (width * step) / 14;
+            const y = base - Math.sin((step / 14) * Math.PI * (1.5 + layer * 0.4) + random() * 0.3) * (110 - layer * 18);
+            context.lineTo(x, y);
+          }
+          context.lineTo(width, height);
+          context.closePath();
+          context.fill();
+        }
+      },
+    },
+    {
+      name: "allforone-sample-collage-4.jpg",
+      draw: (context, random) => {
+        const sea = context.createLinearGradient(0, 0, width, height);
+        sea.addColorStop(0, "#0d1b2a");
+        sea.addColorStop(0.5, "#1b3a5c");
+        sea.addColorStop(1, "#4a8fa8");
+        context.fillStyle = sea;
+        context.fillRect(0, 0, width, height);
+        const palettes = ["#ff5a36", "#f4f1e6", "#6ee7c8", "#ffb454"];
+        for (let index = 0; index < 9; index += 1) {
+          const radius = 48 + random() * 110;
+          const x = width * (0.12 + random() * 0.76);
+          const y = height * (0.14 + random() * 0.72);
+          context.strokeStyle = palettes[index % palettes.length] as string;
+          context.globalAlpha = 0.45 + random() * 0.45;
+          context.lineWidth = 8 + random() * 10;
+          context.beginPath();
+          context.arc(x, y, radius, 0, Math.PI * 2);
+          context.stroke();
+        }
+        context.globalAlpha = 1;
+        context.fillStyle = "rgba(12, 16, 15, 0.35)";
+        context.fillRect(0, height - 86, width, 86);
+        context.fillStyle = "#f4f1e6";
+        context.font = "700 34px 'Instrument Sans', 'Helvetica Neue', Arial, sans-serif";
+        context.fillText("COLLAGE SAMPLE 04", 34, height - 32);
+      },
+    },
+  ];
+
+  const files: File[] = [];
+  for (const [index, card] of cards.entries()) {
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("Canvas is not available in this browser.");
+    card.draw(context, mulberry32(20261224 + index * 97));
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.88));
+    if (!blob) throw new Error("The browser could not render a sample collage image.");
+    files.push(new File([blob], card.name, { type: "image/jpeg", lastModified: Date.now() }));
+  }
+  return files;
 }

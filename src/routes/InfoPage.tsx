@@ -17,14 +17,14 @@ function AboutBody() {
   return (
     <>
       <p>
-        <strong className="text-paper">All For One Tool</strong> is a free, open-source local toolbox for everyday
+        <strong className="text-paper">All For One</strong> is a free, open-source local toolbox for everyday
         file jobs. It brings {TOOLS.length} focused tools for images, PDFs, spreadsheets, text and quick utilities
         together in one place — without an upload box, a queue on someone else&apos;s server, an account or a paywall.
       </p>
 
       <h2>What &ldquo;local&rdquo; means here</h2>
       <p>
-        Every tool reads, edits and writes files in this browser tab&apos;s memory. There is no All For One Tool
+        Every tool reads, edits and writes files in this browser tab&apos;s memory. There is no All For One
         server, no analytics and no third-party script. The production build ships a strict Content-Security-Policy
         that blocks network connections other than the app&apos;s own static files, so even a bug could not quietly
         phone home.
@@ -98,7 +98,7 @@ function ContactBody() {
   return (
     <>
       <p>
-        All For One Tool has no contact form, mailbox or help desk because there is no backend. Support happens in
+        All For One has no contact form, mailbox or help desk because there is no backend. Support happens in
         the open on the project&apos;s public GitHub issue tracker.
       </p>
 
@@ -139,7 +139,7 @@ function ContactBody() {
 
       <h2>What to expect</h2>
       <p>
-        All For One Tool is a small open-source project, so replies are best-effort and there is no service-level
+        All For One is a small open-source project, so replies are best-effort and there is no service-level
         promise. Support cannot recover files: nothing is uploaded and nothing survives a tab reload, so there is no
         copy to restore.
       </p>
@@ -155,8 +155,8 @@ function PrivacyBody() {
   return (
     <>
       <p>
-        <strong className="text-paper">All For One Tool processes your files on your device. Nothing is uploaded.</strong>{" "}
-        It is a client-only web toolbox ({TOOLS.length} tools, installable as a PWA). There is no All For One Tool
+        <strong className="text-paper">All For One processes your files on your device. Nothing is uploaded.</strong>{" "}
+        It is a client-only web toolbox ({TOOLS.length} tools, installable as a PWA). There is no All For One
         server, no account, no analytics and no third-party script. This page explains exactly what happens to your
         files and what is stored on your device.
       </p>
@@ -173,7 +173,7 @@ function PrivacyBody() {
         <li>
           <strong className="text-paper">No file data is sent over a network.</strong> The app contains no upload code
           and no runtime requests to any external origin. The only fetch handler is the service worker, and it only
-          answers same-origin requests for All For One Tool&apos;s own static files. Tools load their code lazily from
+          answers same-origin requests for All For One&apos;s own static files. Tools load their code lazily from
           the same origin when you first open them.
         </li>
         <li>
@@ -194,7 +194,7 @@ function PrivacyBody() {
         </li>
         <li>
           <strong className="text-paper">The &ldquo;returning home&rdquo; cleanup is local.</strong> When you leave a
-          tool while it is working, All For One Tool stops that work in the tab and closes its pdf.js worker and
+          tool while it is working, All For One stops that work in the tab and closes its pdf.js worker and
           documents; nothing is transmitted.
         </li>
         <li>
@@ -252,7 +252,7 @@ function PrivacyBody() {
               <td>Cache Storage (service worker)</td>
               <td>
                 Tool code chunks, libraries and the pdf.js worker fetched the first time you open a tool, so visited
-                tools keep working offline. Contains only All For One Tool&apos;s own static assets — never your
+                tools keep working offline. Contains only All For One&apos;s own static assets — never your
                 files.
               </td>
               <td>Clear site data; old caches are deleted automatically when a new version activates.</td>
@@ -269,7 +269,7 @@ function PrivacyBody() {
 
       <h2>Permissions and inputs</h2>
       <p>
-        All For One Tool requests no camera, microphone, location, notification or clipboard-read permission. Pasting
+        All For One requests no camera, microphone, location, notification or clipboard-read permission. Pasting
         into the image press uses the browser&apos;s normal paste event when you press Ctrl/⌘ V. The password generator
         uses Web Crypto&apos;s secure random source locally; it does not check breach databases because that would
         require a network call, so it shows an entropy estimate instead.
@@ -287,8 +287,8 @@ function PrivacyBody() {
             abdullah-shah-g.github.io/pulp/
           </a>{" "}
           is served by GitHub Pages. When you are online, GitHub receives the usual request details (IP address, user
-          agent) for any website, including when All For One Tool fetches its own shell or a lazily loaded tool chunk.
-          That is the host, not All For One Tool code; self-host the <code>dist/</code> folder if you do not want to
+          agent) for any website, including when All For One fetches its own shell or a lazily loaded tool chunk.
+          That is the host, not All For One code; self-host the <code>dist/</code> folder if you do not want to
           use GitHub Pages.
         </li>
         <li>
@@ -302,7 +302,7 @@ function PrivacyBody() {
       <ol>
         <li>
           Open DevTools → <strong className="text-paper">Network</strong>, turn on <em>Preserve log</em> (and disable
-          the cache), then use one or two tools. Only same-origin requests for All For One Tool&apos;s own static files
+          the cache), then use one or two tools. Only same-origin requests for All For One&apos;s own static files
           appear; file contents never do.
         </li>
         <li>
@@ -332,13 +332,13 @@ function TermsBody() {
   return (
     <>
       <p>
-        These are plain-language terms for using All For One Tool (the &ldquo;toolbox&rdquo;). By opening the site or
+        These are plain-language terms for using All For One (the &ldquo;toolbox&rdquo;). By opening the site or
         using a tool, you agree to them. If you do not agree, please do not use the site.
       </p>
 
       <h2>Free and open source</h2>
       <p>
-        All For One Tool is free to use and its source code is released under the{" "}
+        All For One is free to use and its source code is released under the{" "}
         <a href={`${REPO_URL}/blob/main/LICENSE`} {...EXTERNAL}>
           MIT licence
         </a>
@@ -406,7 +406,7 @@ function AccessibilityBody() {
   return (
     <>
       <p>
-        All For One Tool is meant to be usable by as many people as possible, including keyboard, screen reader,
+        All For One is meant to be usable by as many people as possible, including keyboard, screen reader,
         low-vision and motion-sensitive visitors. We aim to follow the{" "}
         <a href="https://www.w3.org/TR/WCAG22/" {...EXTERNAL}>
           Web Content Accessibility Guidelines (WCAG) 2.2, Level AA
@@ -506,7 +506,7 @@ export default function InfoPage({ slug }: { slug: InfoPageSlug }) {
       <div className="max-w-3xl">
         <p className="eyebrow flex items-center gap-3">
           <span aria-hidden="true" className="h-px w-8 bg-flame" />
-          All For One Tool · information
+          All For One · information
         </p>
         <h1 className="mt-5 font-display text-[clamp(2.4rem,5vw,4rem)] font-extrabold leading-[0.95] tracking-[-0.045em] text-paper">
           {meta?.title ?? "Information"}

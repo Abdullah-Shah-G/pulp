@@ -12,12 +12,12 @@ export default function Header() {
         <Link
           to="/"
           className="flex min-w-0 items-center gap-2 rounded-[3px] text-left sm:gap-3"
-          aria-label="All For One Tool — all tools"
+          aria-label="All For One — all tools"
         >
           <LogoMark size={30} />
           <span className="flex items-baseline gap-2.5">
             <span className="whitespace-nowrap font-display text-[clamp(15px,4.3vw,23px)] font-extrabold leading-none tracking-[-0.035em] text-paper">
-              All For One Tool
+              All For One
             </span>
             <span className="hidden font-mono text-[10px] uppercase tracking-[0.18em] text-mute lg:inline">
               local toolbox

@@ -8,7 +8,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const APP_NAME = "All For One Tool";
+const APP_NAME = "All For One";
 const SITE_ORIGIN = "https://abdullah-shah-g.github.io";
 const SITE_BASE = "/pulp/";
 const SITE_URL = `${SITE_ORIGIN}${SITE_BASE}`;
@@ -27,30 +27,44 @@ const tools = [...registry.matchAll(toolPattern)].map((match) => ({
   title: match[2],
   tagline: match[3],
 }));
-if (tools.length !== 26) {
-  throw new Error(`Expected 26 tools in src/tools/registry.ts, parsed ${tools.length}.`);
+if (tools.length !== 32) {
+  throw new Error(`Expected 32 tools in src/tools/registry.ts, parsed ${tools.length}.`);
 }
 
 const escapeHtml = (value) =>
   value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 const escapeAttr = (value) => escapeHtml(value).replaceAll('"', "&quot;");
 
-/** Rewrite the three per-route metadata fields and prove each replacement landed. */
+/** Rewrite the per-route text metadata fields and prove each replacement landed. */
 function renderRoutePage(meta) {
   const title = escapeHtml(meta.title);
   const description = escapeAttr(meta.description);
   const canonical = escapeAttr(meta.canonical);
   let html = indexHtml;
 
-  html = html.replace(/<title>[\s\S]*?<\/title>/, `<title>${title}</title>`);
+  html = html.replace(/<title>[\s\S]*?<\/title>/, () => `<title>${title}</title>`);
   html = html.replace(
     /<meta\s+name="description"\s+content="[^"]*"\s*\/>/,
-    `<meta name="description" content="${description}" />`,
+    () => `<meta name="description" content="${description}" />`,
   );
   html = html.replace(
     /<link rel="canonical" href="[^"]*" \/>/,
-    `<link rel="canonical" href="${canonical}" />`,
+    () => `<link rel="canonical" href="${canonical}" />`,
   );
+
+  // Open Graph / Twitter cards follow the route; the preview image stays the
+  // same site-wide 1200x630 card.
+  const social = [
+    [`<meta property="og:title" content="${title}" />`, /<meta property="og:title" content="[^"]*" \/>/],
+    [`<meta property="og:description" content="${description}" />`, /<meta property="og:description" content="[^"]*" \/>/],
+    [`<meta property="og:url" content="${canonical}" />`, /<meta property="og:url" content="[^"]*" \/>/],
+    [`<meta name="twitter:title" content="${title}" />`, /<meta name="twitter:title" content="[^"]*" \/>/],
+    [`<meta name="twitter:description" content="${description}" />`, /<meta name="twitter:description" content="[^"]*" \/>/],
+  ];
+  for (const [tag, pattern] of social) {
+    html = html.replace(pattern, () => tag);
+    if (!html.includes(tag)) throw new Error(`Social metadata replacement failed for ${meta.canonical}: ${tag}`);
+  }
 
   if (
     !html.includes(`<title>${title}</title>`) ||

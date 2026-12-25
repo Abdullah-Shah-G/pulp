@@ -196,7 +196,7 @@ export default function PdfToTextTool() {
             sampleBusy={sampleBusy}
           />
           <p className="mt-4 text-center font-mono text-[11px] leading-relaxed text-mute">
-            All For One Tool reads the selectable text layer — no scanning and no OCR. If nothing comes out, the PDF is probably a
+            All For One reads the selectable text layer — no scanning and no OCR. If nothing comes out, the PDF is probably a
             scan or photos.
           </p>
           {loadError && (
@@ -344,7 +344,7 @@ export default function PdfToTextTool() {
               <p className="mt-1 text-paper-dim">
                 Pages {formatPageList(result.pages.map((page) => page.pageNumber))}{" "}
                 {result.pages.length === 1 ? "has" : "have"} no text layer. This is usually a scanned document or a
-                photo saved as PDF. All For One Tool has no OCR — try <span className="text-paper">PDF to images</span> instead.
+                photo saved as PDF. All For One has no OCR — try <span className="text-paper">PDF to images</span> instead.
               </p>
             </Notice>
           )}
