@@ -397,6 +397,15 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["pdf", "word", "docx", "markdown", "html", "csv", "powerpoint", "pptx", "text to pdf", "convert", "export"],
     load: () => import("./pdf-convert/PdfConvertTool"),
   },
+  {
+    slug: "merge-pdf-images",
+    title: "Merge PDF and images",
+    tagline: "Combine PDFs and photos into one PDF — images become pages placed before, after or inside the PDFs.",
+    category: "pdf",
+    icon: Combine,
+    keywords: ["pdf", "merge", "combine", "images", "photos", "jpeg", "png", "join", "append", "cover"],
+    load: () => import("./pdf-images-merge/MergePdfImagesTool"),
+  },
 
   // --- Documents & sheets ------------------------------------------------
   {

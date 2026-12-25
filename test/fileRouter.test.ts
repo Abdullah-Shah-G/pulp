@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+﻿import { describe, expect, it } from "vitest";
 import { clearOfferedFiles, offerFilesToTool, takeOfferedFiles } from "../src/lib/fileHandoff";
 import { detectFileKind, kindLabel, knownSlugs, routeFiles } from "../src/lib/fileRouter";
 
@@ -45,6 +45,7 @@ describe("drop-anywhere file router", () => {
     expect(route.slugs).toContain("sign-pdf");
     expect(route.slugs).toContain("fill-pdf-form");
     expect(route.slugs).toContain("pdf-convert");
+    expect(route.slugs).toContain("merge-pdf-images");
     expect(route.notes).toEqual([]);
   });
 

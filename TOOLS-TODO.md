@@ -35,16 +35,17 @@ linked under [Research](#research-landscape); re-check versions before building.
 > image/utility catalog items, and the polish items below. See
 > [Shipped in v2.1.1](#shipped-in-v211) at the bottom.
 >
-> **v2.3.0 status (December 2026, in progress on local `main`): 56 tools.**
+> **v2.3.0 status (December 2026, in progress on local `main`): 57 tools.**
 > Competitor sweep of iLovePDF, Smallpdf, TinyWow, iLoveIMG and 11zon recorded
 > under [Competitor tool sweep](#competitor-tool-sweep-december-2026--for-v230-1).
-> 26 of 32 buildable gaps shipped so far: **Barcode generator**, **Date, number
+> 27 of 32 buildable gaps shipped so far: **Barcode generator**, **Date, number
 > & size formatters**, HTML-entity / hex / binary / decimal encoders (Entities /
 > hex tab in Base64 & URL encoder), **Subnet, chmod & HTTP status**, **JSON,
 > YAML, XML & CSV converter** (with CSV split), **PDF ↔ Word, Markdown, HTML,
 > CSV & PowerPoint** (PDF → DOCX/MD/HTML/CSV/PPTX; text/Markdown/HTML/CSV →
-> PDF). 66 Vitest files / 750 tests; static SEO 56 tool pages, sitemap 62 URLs;
-> shell 23 files / ~746 KB. Still queued: merge PDF+image, PPTX/ODP→PDF,
+> PDF), **Merge PDF and images** (PDFs + photos into one PDF, images before /
+> after / after page N). 67 Vitest files / 762 tests; static SEO 57 tool pages,
+> sitemap 63 URLs; shell 23 files / ~747 KB. Still queued: PPTX/ODP→PDF,
 > EPUB→PDF, image upscaler, circle crop, border/frame, image splitter, pixelate,
 > flip & rotate, grayscale, signature resize, Markdown editor, invoice generator,
 > word/char diff.
@@ -198,7 +199,7 @@ network (planned for this release):**
 | A5 | **PDF to HTML** | 11zon, TinyWow (html) | Text-based PDF → standalone escaped HTML (headings, paragraphs, lists, print page breaks); no scripts. — **shipped in v2.3.0** in **PDF ↔ Word, Markdown, HTML, CSV & PowerPoint** |
 | A6 | **PDF to CSV** | iLovePDF (listed) | Reuse `itemsToTable` → CSV/TSV download with delimiter option; states when no tables were found. — **shipped in v2.3.0** in **PDF ↔ Word, Markdown, HTML, CSV & PowerPoint** |
 | A7 | **PDF to PowerPoint (.pptx)** | iLovePDF, 11zon, Smallpdf | Beta: each page rendered to JPEG (pdf.js) → minimal OOXML `.pptx` via fflate; one full-slide picture per page. — **shipped in v2.3.0** in **PDF ↔ Word, Markdown, HTML, CSV & PowerPoint** |
-| A8 | **Merge PDF and image** | 11zon, TinyWow | Append image pages (JPEG/PNG/WebP) to an existing PDF; reuses Images→PDF + merge helpers. |
+| A8 | **Merge PDF and image** | 11zon, TinyWow | Combine multiple PDFs and images: PDF pages copied losslessly, each image becomes a page (fit / A4 / Letter, margin, JPEG quality); images placed after the PDFs, before them, or after a chosen page of the first PDF. — **shipped in v2.3.0** as **Merge PDF and images** |
 | A9 | **PPTX / ODP → PDF** | iLovePDF, Smallpdf, 11zon | PPTX/ODP are ZIP + XML: parse slide text runs/shapes → text-laid-out PDF pages (beta; geometry approximated), print-only option. |
 | A10 | **EPUB → PDF** | Smallpdf, 11zon, TinyWow | EPUB is ZIP + XHTML: read spine order, strip tags, render chapters with headings/paragraphs to PDF; no DRM files. |
 | A11 | **Barcode generator** | 11zon, TinyWow | Code 128, EAN-13, UPC-A, Code 39, ITF-14 with check digits; SVG + PNG; bulk from CSV. |
@@ -942,4 +943,4 @@ noted in [Shipped in v2.1.1](#shipped-in-v211-32-tools) and
 | 10 | Production website (v2.1.0) | `[x]` All For One rebrand, info pages, static SEO routes, sitemap/robots, hashed JSON-LD CSP, storage/cache migration, screenshots |
 | 11 | Brand polish (v2.1.1) | `[x]` new mark + icons, social sharing cards (OG/Twitter + `og-image.png`), 6 new tools → 32, refreshed docs + screenshots |
 | 12 | v2.2.0 tool batch | `[x]` 14 new + 2 extended tools → 51 across five shelves; drop-anywhere router; 60 Vitest files / 651 tests; static SEO 51 pages / sitemap 57 URLs; refreshed screenshots + docs; pushed, Pages deployed and `v2.2.0` released |
-| 13 | v2.3.0 competitor sweep batch (in progress on local `main`) | `[~]` competitor sweep added to this file (iLovePDF, Smallpdf, TinyWow, iLoveIMG, 11zon — 32 on-device buildable gaps, 26 shipped so far): **Barcode generator**, **Date, number & size formatters**, HTML-entity/hex/binary/decimal encoders (inside Base64 & URL encoder), **Subnet, chmod & HTTP status**, **JSON, YAML, XML & CSV converter** (+ CSV split), **PDF ↔ Word, Markdown, HTML, CSV & PowerPoint**; 66 Vitest files / 750 tests; static SEO 56 pages / sitemap 62 URLs; still queued: A8 merge PDF+image, A9 PPTX/ODP→PDF, A10 EPUB→PDF, A12 image upscaler, A13 circle crop, A14 border/frame, A15 image splitter, A16 pixelate, A17 flip & rotate, A18 grayscale, A19 signature resize, A29 Markdown editor, A30 invoice generator, A31 word/char diff; docs/screenshots/version bump still to update before release |
+| 13 | v2.3.0 competitor sweep batch (in progress on local `main`) | `[~]` competitor sweep added to this file (iLovePDF, Smallpdf, TinyWow, iLoveIMG, 11zon - 32 on-device buildable gaps, 27 shipped so far): **Barcode generator**, **Date, number & size formatters**, HTML-entity/hex/binary/decimal encoders (inside Base64 & URL encoder), **Subnet, chmod & HTTP status**, **JSON, YAML, XML & CSV converter** (+ CSV split), **PDF ↔ Word, Markdown, HTML, CSV & PowerPoint**, **Merge PDF and images**; 67 Vitest files / 762 tests; static SEO 57 pages / sitemap 63 URLs; still queued: A9 PPTX/ODP→PDF, A10 EPUB→PDF, A12 image upscaler, A13 circle crop, A14 border/frame, A15 image splitter, A16 pixelate, A17 flip & rotate, A18 grayscale, A19 signature resize, A29 Markdown editor, A30 invoice generator, A31 word/char diff; docs/screenshots still to update before release |
