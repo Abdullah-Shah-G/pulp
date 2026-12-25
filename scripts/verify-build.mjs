@@ -1,4 +1,4 @@
-// Post-build guard: check that dist/ is a working, installable PWA and a
+﻿// Post-build guard: check that dist/ is a working, installable PWA and a
 // crawlable public website for All For One.
 // Usage: node scripts/verify-build.mjs [expectedBase]   (e.g. / or /pulp/)
 import { createHash } from "node:crypto";
@@ -123,7 +123,7 @@ check(
     jsonLdData?.name === APP_NAME &&
     jsonLdData?.url === SITE_URL &&
     Array.isArray(jsonLdData?.featureList) &&
-    jsonLdData.featureList.length === 57,
+    jsonLdData.featureList.length === 58,
   `${jsonLdData?.["@type"] ?? "missing"} / ${jsonLdData?.featureList?.length ?? 0} features`,
 );
 check(
@@ -231,11 +231,11 @@ const registryTools = [
 ].map((match) => ({ slug: match[1], title: match[2], tagline: match[3] }));
 const lazyLoaders = [...registry.matchAll(/load:\s*\(\)\s*=>\s*import\("\.\/([^"]+)"\)/g)].map((match) => match[1]);
 check(
-  "registry lists 57 unique tools, each with a lazy loader",
-  registrySlugs.length === 57 && new Set(registrySlugs).size === 57 && lazyLoaders.length === 57,
+  "registry lists 58 unique tools, each with a lazy loader",
+  registrySlugs.length === 58 && new Set(registrySlugs).size === 58 && lazyLoaders.length === 58,
   `${registrySlugs.length} slugs, ${lazyLoaders.length} loaders`,
 );
-check("registry tool metadata parsed for SEO pages", registryTools.length === 57, `${registryTools.length} entries`);
+check("registry tool metadata parsed for SEO pages", registryTools.length === 58, `${registryTools.length} entries`);
 
 const pagesData = JSON.parse(await readFile(path.join(root, "src", "content", "pages.json"), "utf8"));
 const infoPages = pagesData.pages ?? [];
@@ -311,8 +311,8 @@ const sitemapLocs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) =>
 check(
   "sitemap.xml lists every public URL once",
   sitemap.startsWith('<?xml version="1.0" encoding="UTF-8"?>') &&
-    sitemapLocs.length === 63 &&
-    new Set(sitemapLocs).size === 63 &&
+    sitemapLocs.length === 64 &&
+    new Set(sitemapLocs).size === 64 &&
     expectedUrls.every((url) => sitemapLocs.includes(url)),
   `${sitemapLocs.length} URLs`,
 );

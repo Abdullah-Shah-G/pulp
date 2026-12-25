@@ -1,4 +1,4 @@
-// Emit static HTML entry points and crawler files for every public route.
+﻿// Emit static HTML entry points and crawler files for every public route.
 //
 // Each tool and information page gets a real directory index.html carrying its
 // own title, description and canonical URL, so a direct visit or crawler sees
@@ -27,8 +27,8 @@ const tools = [...registry.matchAll(toolPattern)].map((match) => ({
   title: match[2],
   tagline: match[3],
 }));
-if (tools.length !== 57) {
-  throw new Error(`Expected 57 tools in src/tools/registry.ts, parsed ${tools.length}.`);
+if (tools.length !== 58) {
+  throw new Error(`Expected 58 tools in src/tools/registry.ts, parsed ${tools.length}.`);
 }
 
 const escapeHtml = (value) =>

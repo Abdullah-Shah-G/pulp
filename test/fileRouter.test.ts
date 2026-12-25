@@ -12,6 +12,9 @@ describe("drop-anywhere file router", () => {
     expect(detectFileKind({ name: "budget.xlsx", type: "" })).toBe("spreadsheet");
     expect(detectFileKind({ name: "rows.csv", type: "" })).toBe("csv");
     expect(detectFileKind({ name: "bundle.zip", type: "" })).toBe("archive");
+    expect(detectFileKind({ name: "deck.pptx", type: "" })).toBe("office");
+    expect(detectFileKind({ name: "talk.odp", type: "" })).toBe("office");
+    expect(detectFileKind({ name: "book.epub", type: "application/epub+zip" })).toBe("epub");
     expect(detectFileKind({ name: "data.json", type: "" })).toBe("json");
     expect(detectFileKind({ name: "notes.md", type: "text/markdown" })).toBe("text");
     expect(detectFileKind({ name: "index.tsx", type: "" })).toBe("code");
@@ -29,6 +32,15 @@ describe("drop-anywhere file router", () => {
   it("suggests the CSV viewer for a dropped CSV or TSV file", () => {
     const route = routeFiles([{ name: "sales.csv", type: "text/csv" }]);
     expect(route.slugs).toContain("csv-viewer");
+  });
+
+  it("routes PPTX, ODP and EPUB files to the Office & EPUB to PDF tool", () => {
+    expect(routeFiles([{ name: "deck.pptx", type: "" }]).slugs).toEqual(["office-to-pdf"]);
+    expect(routeFiles([{ name: "talk.odp", type: "" }]).kinds).toEqual(["office"]);
+    expect(routeFiles([{ name: "book.epub", type: "" }]).kinds).toEqual(["epub"]);
+    expect(routeFiles([{ name: "book.epub", type: "" }]).slugs).toEqual(["office-to-pdf"]);
+    expect(kindLabel("office")).toBe("Presentation (PPTX / ODP)");
+    expect(kindLabel("epub")).toBe("EPUB book");
   });
 
   it("suggests PDF tools first for a dropped PDF", () => {

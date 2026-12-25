@@ -328,7 +328,7 @@ export default function MergePdfImagesTool() {
                 <div className="min-w-0">
                   <p className="field-label">PDFs &amp; images</p>
                   <p className="mt-0.5 font-mono text-[10px] uppercase tracking-[0.12em] text-mute">
-                    {items.length === 0 ? `Add up to ${MAX_FILES} files Â· ${MAX_PAGES} pages` : `${pdfs.length} PDF${pdfs.length === 1 ? "" : "s"} Â· ${images.length} image${images.length === 1 ? "" : "s"} Â· ${totalPages} pages`}
+                    {items.length === 0 ? `Add up to ${MAX_FILES} files · ${MAX_PAGES} pages` : `${pdfs.length} PDF${pdfs.length === 1 ? "" : "s"} · ${images.length} image${images.length === 1 ? "" : "s"} · ${totalPages} pages`}
                   </p>
                 </div>
               </div>
@@ -424,7 +424,7 @@ export default function MergePdfImagesTool() {
                             </p>
                             <p className="mt-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-mute">
                               {formatBytes(item.size)}
-                              {item.kind === "pdf" ? ` Â· ${item.pageCount} ${item.pageCount === 1 ? "page" : "pages"}` : item.width && item.height ? ` Â· ${item.width} × ${item.height} px` : " Â· image page"}
+                              {item.kind === "pdf" ? ` · ${item.pageCount} ${item.pageCount === 1 ? "page" : "pages"}` : item.width && item.height ? ` · ${item.width} × ${item.height} px` : " · image page"}
                             </p>
                           </div>
                         </div>
@@ -469,7 +469,7 @@ export default function MergePdfImagesTool() {
               {outcome && (
                 <div className="rounded-[3px] border border-mint/35 bg-mint/5 px-3 py-2.5" data-testid="merge-saved">
                   <p className="flex flex-wrap items-center gap-2 text-[12.5px] font-semibold text-mint">
-                    <Download size={14} aria-hidden="true" /> Saved {outcome.name} Â· {formatBytes(outcome.size)}
+                    <Download size={14} aria-hidden="true" /> Saved {outcome.name} · {formatBytes(outcome.size)}
                   </p>
                   <p className="mt-1 text-[11.5px] leading-relaxed text-paper-dim" data-testid="merge-summary">
                     {outcome.summary}
@@ -497,7 +497,7 @@ export default function MergePdfImagesTool() {
             <p className="mt-1 text-paper-dim">
               Each PDF is read with pdf-lib and its pages are copied byte-for-byte into a fresh document (rotation, links, bookmarks
               inside a PDF and form fields are preserved where pdf-lib copies them; AcroForm fields aren&apos;t carried across from
-              different files). Every image is laid out as its own PDF page using the image â†’ PDF engine: JPEG/PNG are embedded
+              different files). Every image is laid out as its own PDF page using the image → PDF engine: JPEG/PNG are embedded
               untouched when possible, WebP/GIF/BMP/AVIF and EXIF-rotated JPEGs are re-encoded through the canvas. The image pages
               are inserted before the PDFs, after them, or after a chosen page of the first PDF. Everything runs in this tab — nothing
               is uploaded.
@@ -672,7 +672,7 @@ export default function MergePdfImagesTool() {
 
           <div className="flex items-center justify-center gap-2 font-mono text-[10px] uppercase tracking-[0.14em] text-mute">
             <Sparkles size={12} aria-hidden="true" />
-            Merged on this device Â· nothing uploaded
+            Merged on this device · nothing uploaded
           </div>
         </aside>
       </div>

@@ -1,4 +1,4 @@
-import type { ComponentType } from "react";
+﻿import type { ComponentType } from "react";
 import {
   AppWindow,
   ArrowLeftRight,
@@ -36,6 +36,7 @@ import {
   Paintbrush,
   Palette,
   PenLine,
+  Presentation,
   QrCode,
   RefreshCw,
   ScanBarcode,
@@ -405,6 +406,15 @@ export const TOOLS: ToolMeta[] = [
     icon: Combine,
     keywords: ["pdf", "merge", "combine", "images", "photos", "jpeg", "png", "join", "append", "cover"],
     load: () => import("./pdf-images-merge/MergePdfImagesTool"),
+  },
+  {
+    slug: "office-to-pdf",
+    title: "PPTX, ODP & EPUB to PDF",
+    tagline: "Convert PowerPoint, OpenDocument presentations and EPUB books into PDFs from their text — slides become headings and paragraphs, chapters become sections.",
+    category: "docs",
+    icon: Presentation,
+    keywords: ["pptx", "powerpoint", "odp", "opendocument", "epub", "ebook", "pdf", "convert", "book", "slides"],
+    load: () => import("./office-to-pdf/OfficeToPdfTool"),
   },
 
   // --- Documents & sheets ------------------------------------------------

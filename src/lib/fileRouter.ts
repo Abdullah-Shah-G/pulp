@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Drop-anywhere file routing: work out what a file is from its name/type and
  * suggest the on-device tools that can open it. Nothing is read or uploaded —
  * this only looks at the name and MIME type.
@@ -11,6 +11,8 @@ export type FileKind =
   | "spreadsheet"
   | "csv"
   | "archive"
+  | "office"
+  | "epub"
   | "json"
   | "text"
   | "code"
@@ -30,6 +32,8 @@ const KIND_LABELS: Record<FileKind, string> = {
   spreadsheet: "Excel workbook",
   csv: "CSV / TSV table",
   archive: "ZIP archive",
+  office: "Presentation (PPTX / ODP)",
+  epub: "EPUB book",
   json: "JSON data",
   text: "Text",
   code: "Code / markup",
@@ -58,6 +62,8 @@ const KIND_TOOLS: Record<FileKind, string[]> = {
     "pdf-convert",
     "merge-pdf-images",
   ],
+  office: ["office-to-pdf"],
+  epub: ["office-to-pdf"],
   image: [
     "image-press",
     "crop-rotate",
@@ -102,6 +108,8 @@ export function detectFileKind(file: FileLike): FileKind {
   if (type.startsWith("image/")) return "image";
   if (ext === "xlsx" || type.includes("spreadsheetml")) return "spreadsheet";
   if (["csv", "tsv"].includes(ext) || type === "text/csv" || type === "text/tab-separated-values") return "csv";
+  if (ext === "pptx" || ext === "odp" || type.includes("presentationml") || type === "application/vnd.oasis.opendocument.presentation") return "office";
+  if (ext === "epub" || type === "application/epub+zip") return "epub";
   if (ext === "zip" || type === "application/zip" || type === "application/x-zip-compressed") return "archive";
   if (ext === "json" || type === "application/json") return "json";
   if (["mp3", "wav", "ogg", "m4a", "flac", "aac", "opus"].includes(ext) || type.startsWith("audio/")) return "audio";
@@ -142,7 +150,7 @@ export function routeFiles(files: FileLike[]): FileRouteResult {
     }
   }
   const sortedKinds = kinds.sort((a, b) => {
-    const order: FileKind[] = ["pdf", "image", "svg", "spreadsheet", "csv", "archive", "json", "text", "code", "audio", "video", "other"];
+    const order: FileKind[] = ["pdf", "image", "svg", "spreadsheet", "office", "epub", "csv", "archive", "json", "text", "code", "audio", "video", "other"];
     return order.indexOf(a) - order.indexOf(b);
   });
   if (kinds.includes("audio") || kinds.includes("video")) {
