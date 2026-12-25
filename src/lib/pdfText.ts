@@ -105,6 +105,191 @@ export function joinLine(items: PositionedText[]): string {
 }
 
 /** Rebuild readable plain text, one string per visual line, top to bottom. */
+/* ------------------------------------------------------------------ */
+/* Markdown / Word / HTML outlines from positioned text                */
+/* ------------------------------------------------------------------ */
+
+export interface OutlineMarkdownOptions {
+  /** Largest glyph height treated as body text; lines taller than this become headings. */
+  headingThreshold?: number;
+  /** Insert "---" page separators between pages. */
+  pageBreaks?: boolean;
+}
+
+interface OutlineLine {
+  text: string;
+  height: number;
+  /** Average x position of the items (left edge for indentation decisions). */
+  x: number;
+  /** Right edge of the last item. */
+  right: number;
+  /** Items on this line, for table reconstruction. */
+  items: PositionedText[];
+  /** Baseline y (PDF points, grows upward). */
+  y: number;
+}
+
+function outlineLines(items: PositionedText[]): OutlineLine[] {
+  const groups = groupLines(items);
+  return groups.map((group) => {
+    const sorted = [...group].sort((a, b) => a.x - b.x);
+    const text = joinLine(sorted);
+    const height = Math.max(...sorted.map((item) => item.height), 1);
+    const x = Math.min(...sorted.map((item) => item.x));
+    const right = Math.max(...sorted.map((item) => item.x + item.width));
+    const y = Math.max(...sorted.map((item) => item.y));
+    return { text, height, x, right, items: sorted, y };
+  });
+}
+
+function looksLikeListItem(text: string): { ordered: boolean; marker: string } | null {
+  if (/^\s*[-*•·▪◦]\s+/.test(text)) return { ordered: false, marker: "" };
+  const ordered = /^\s*(\d{1,3})[.)]\s+/.exec(text);
+  if (ordered) return { ordered: true, marker: ordered[1]! };
+  return null;
+}
+
+function markdownTableFromItems(items: PositionedText[]): string[] | null {
+  const table = itemsToTable(items);
+  if (table.rows.length < 2 || table.columnCount < 2) return null;
+  const clean = (cell: string | null | undefined): string => String(cell ?? "").replace(/\|/g, "\\|").replace(/\s+/g, " ").trim();
+  const rows = table.rows.filter((row) => row.some((cell) => cell.trim().length > 0));
+  if (rows.length < 2) return null;
+  const columnCount = Math.max(...rows.map((row) => row.length));
+  const cellAt = (row: string[], index: number) => clean(row[index] ?? "");
+  const header = `| ${Array.from({ length: columnCount }, (_, index) => cellAt(rows[0]!, index)).join(" | ")} |`;
+  const divider = `| ${Array.from({ length: columnCount }, () => "---").join(" | ")} |`;
+  const body = rows.slice(1).map((row) => `| ${Array.from({ length: columnCount }, (_, index) => cellAt(row, index)).join(" | ")} |`);
+  return [header, divider, ...body];
+}
+
+function headingLevel(height: number, bodyHeight: number): number {
+  const ratio = height / bodyHeight;
+  if (ratio >= 2.1) return 1;
+  if (ratio >= 1.65) return 2;
+  if (ratio >= 1.28) return 3;
+  return 4;
+}
+
+/** Convert one page's positioned text into Markdown using font size for headings and x-gaps for tables. */
+export function pageToMarkdown(items: PositionedText[], options: OutlineMarkdownOptions = {}): string {
+  const lines = outlineLines(items).filter((line) => line.text.length > 0);
+  if (lines.length === 0) return "";
+  const heights = lines.map((line) => line.height).sort((a, b) => a - b);
+  const median = heights[Math.floor(heights.length / 2)] ?? 10;
+  const bodyHeight = Math.max(options.headingThreshold ?? 0, median * 1.06);
+  const out: string[] = [];
+  let index = 0;
+  while (index < lines.length) {
+    const line = lines[index]!;
+    // Table detection: consecutive multi-cell lines with similar vertical spacing between fragments.
+    if (line.items.length >= 2) {
+      const cluster: OutlineLine[] = [line];
+      let next = index + 1;
+      while (next < lines.length) {
+        const candidate = lines[next]!;
+        if (candidate.items.length < 2) break;
+        const previous = cluster[cluster.length - 1]!;
+        const verticalGap = previous.y - candidate.y;
+        if (verticalGap <= 0 || verticalGap > Math.max(previous.height, candidate.height) * 2.6) break;
+        const sameShape = Math.abs(candidate.items.length - previous.items.length) <= 1;
+        const sameBands = Math.abs(candidate.x - line.x) < 30 && Math.abs(candidate.right - line.right) < 50;
+        if (!sameShape || !sameBands) break;
+        cluster.push(candidate);
+        next += 1;
+      }
+      if (cluster.length >= 2) {
+        const tableMarkdown = markdownTableFromItems(cluster.flatMap((entry) => entry.items));
+        if (tableMarkdown) {
+          out.push(tableMarkdown.join("\n"));
+          index = next;
+          continue;
+        }
+      }
+    }
+    if (line.height > bodyHeight * 1.22) {
+      const level = headingLevel(line.height, bodyHeight);
+      out.push(`${"#".repeat(level)} ${line.text.replace(/\s+/g, " ").trim()}`);
+      index += 1;
+      continue;
+    }
+    const bullet = looksLikeListItem(line.text);
+    if (bullet) {
+      const content = line.text.replace(/^\s*(?:[-*•·▪◦]|\d{1,3}[.)])\s+/, "").trim();
+      out.push(bullet.ordered ? `1. ${content}` : `- ${content}`);
+      index += 1;
+      continue;
+    }
+    // Join consecutive body lines into a paragraph unless the previous line was a heading/list/table.
+    const paragraph: string[] = [line.text.trim()];
+    let cursor = index + 1;
+    while (cursor < lines.length) {
+      const probe = lines[cursor]!;
+      if (probe.height > bodyHeight * 1.22 || looksLikeListItem(probe.text)) break;
+      if (probe.items.length >= 2 && lines[cursor + 1]?.items.length >= 2) break;
+      paragraph.push(probe.text.trim());
+      cursor += 1;
+    }
+    out.push(paragraph.join(" ").replace(/\s+/g, " "));
+    index = cursor;
+  }
+  return out.join("\n\n");
+}
+
+/** Convert every page to a Markdown document with heading levels, lists, tables and page breaks. */
+export function pdfTextToMarkdown(pages: PositionedText[][], options: OutlineMarkdownOptions = {}): string {
+  const parts: string[] = [];
+  pages.forEach((items, pageIndex) => {
+    const markdown = pageToMarkdown(items, options);
+    if (markdown.length > 0) parts.push(markdown);
+    if (options.pageBreaks !== false && pageIndex < pages.length - 1 && markdown.length > 0) parts.push("---");
+  });
+  return `${parts.join("\n\n").replace(/\n{3,}/g, "\n\n").trim()}\n`;
+}
+
+/* ------------------------------------------------------------------ */
+/* DOCX writer (minimal OOXML) and PPTX writer (image slides) helpers  */
+/* ------------------------------------------------------------------ */
+
+export interface OutlineBlock {
+  kind: "heading" | "paragraph" | "listItem";
+  text: string;
+  /** Heading level 1–4 when kind is heading. */
+  level?: number;
+  ordered?: boolean;
+}
+
+/** Turn positioned text lines into simple blocks for DOCX/HTML output. */
+export function itemsToBlocks(items: PositionedText[]): OutlineBlock[] {
+  const lines = outlineLines(items).filter((line) => line.text.length > 0);
+  if (lines.length === 0) return [];
+  const heights = lines.map((line) => line.height).sort((a, b) => a - b);
+  const median = heights[Math.floor(heights.length / 2)] ?? 10;
+  const bodyHeight = median * 1.06;
+  const blocks: OutlineBlock[] = [];
+  for (const line of lines) {
+    const text = line.text.replace(/\s+/g, " ").trim();
+    if (line.height > bodyHeight * 1.22) {
+      blocks.push({ kind: "heading", text, level: headingLevel(line.height, bodyHeight) });
+      continue;
+    }
+    const bullet = /^\s*[-*•·▪◦]\s+/.exec(line.text);
+    const ordered = /^\s*\d{1,3}[.)]\s+/.exec(line.text);
+    if (bullet || ordered) {
+      blocks.push({ kind: "listItem", text: line.text.replace(/^\s*(?:[-*•·▪◦]|\d{1,3}[.)])\s+/, "").trim(), ordered: Boolean(ordered) });
+      continue;
+    }
+    const previous = blocks[blocks.length - 1];
+    if (previous && previous.kind === "paragraph" && Math.abs(line.x - (lines[0]?.x ?? line.x)) < 20) {
+      // Merge wrapped lines into the previous paragraph when the spacing suggests a wrap.
+      previous.text = `${previous.text} ${text}`;
+    } else {
+      blocks.push({ kind: "paragraph", text });
+    }
+  }
+  return blocks;
+}
+
 export function itemsToLines(items: PositionedText[]): string[] {
   return groupLines(items)
     .map(joinLine)

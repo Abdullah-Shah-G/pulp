@@ -12,6 +12,7 @@ import {
   Combine,
   Crop,
   FileDiff,
+  FileOutput,
   FileSpreadsheet,
   FileText,
   Film,
@@ -386,6 +387,15 @@ export const TOOLS: ToolMeta[] = [
     icon: FormInput,
     keywords: ["pdf", "form", "fill", "acroform", "fields", "checkbox", "dropdown", "radio", "flatten"],
     load: () => import("./pdf-forms/FillPdfFormTool"),
+  },
+  {
+    slug: "pdf-convert",
+    title: "PDF ↔ Word, Markdown, HTML, CSV & PowerPoint",
+    tagline: "Convert PDFs to Word, Markdown, HTML, CSV or PowerPoint, and turn text, Markdown, HTML or CSV into clean PDFs.",
+    category: "pdf",
+    icon: FileOutput,
+    keywords: ["pdf", "word", "docx", "markdown", "html", "csv", "powerpoint", "pptx", "text to pdf", "convert", "export"],
+    load: () => import("./pdf-convert/PdfConvertTool"),
   },
 
   // --- Documents & sheets ------------------------------------------------

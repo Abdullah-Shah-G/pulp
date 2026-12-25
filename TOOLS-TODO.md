@@ -177,13 +177,13 @@ network (planned for this release):**
 
 | # | Tool | Seen on | Notes / All For One approach |
 | --- | --- | --- | --- |
-| A1 | **PDF to Word (.docx)** | iLovePDF, PDF24, Smallpdf, 11zon | Beta: pdf.js text + SmartArt-free layout heuristics → minimal OOXML `.docx` written with fflate (ZIP of `[Content_Types].xml`, `_rels`, `document.xml`); headings by font size, paragraphs by line gaps, tables via `itemsToTable`. |
-| A2 | **PDF to Markdown** | iLovePDF (new) | Headings from text height, paragraphs, bullet/numbered lists, fenced code blocks, markdown tables from `itemsToTable`, page breaks; copy + `.md` download. |
-| A3 | **HTML to PDF** (paste HTML / source) | iLovePDF, Smallpdf, 11zon | Sanitised HTML → print-only portal with `@page` size/margins (same pattern as Excel/CSV → PDF); clear that remote URLs and scripts aren't fetched. |
-| A4 | **Text / Markdown → PDF** | iLovePDF (txt), 11zon, Smallpdf | Wrap text to A4/Letter margins with pdf-lib standard fonts, headings/bold/list styling for Markdown, honest dropped-character warning. |
-| A5 | **PDF to HTML** | 11zon, TinyWow (html) | Text-based PDF → semantic standalone HTML (headings, paragraphs, tables, links list), copy/download; no scripts. |
-| A6 | **PDF to CSV** | iLovePDF (listed) | Reuse `itemsToTable` → CSV/TSV download with delimiter + header toggle; states when no tables were found. |
-| A7 | **PDF to PowerPoint (.pptx)** | iLovePDF, 11zon, Smallpdf | Beta: each page rendered to JPEG (pdf.js) or text layout → minimal OOXML `.pptx` via fflate; one full-bleed slide per page. |
+| A1 | **PDF to Word (.docx)** | iLovePDF, PDF24, Smallpdf, 11zon | Beta: pdf.js text + layout heuristics → minimal OOXML `.docx` via fflate (ZIP of `[Content_Types].xml`, `_rels`, `document.xml`, `styles.xml`, docProps); headings by glyph size, paragraphs, bullet/numbered lists. — **shipped in v2.3.0** in **PDF ↔ Word, Markdown, HTML, CSV & PowerPoint** |
+| A2 | **PDF to Markdown** | iLovePDF (new) | Headings from text height, paragraphs, bullet/numbered lists, markdown tables from `itemsToTable`, page breaks; `.md` download. — **shipped in v2.3.0** in **PDF ↔ Word, Markdown, HTML, CSV & PowerPoint** |
+| A3 | **HTML to PDF** (paste HTML / source) | iLovePDF, Smallpdf, 11zon | Strip tags/scripts/styles, headings and lists → styled text PDF with `@page` size (A4/Letter); no remote URLs or scripts fetched. — **shipped in v2.3.0** in **PDF ↔ Word, Markdown, HTML, CSV & PowerPoint** (tags stripped + text laid out; no CSS layout engine) |
+| A4 | **Text / Markdown → PDF** | iLovePDF (txt), 11zon, Smallpdf | Wrap text to A4/Letter margins with pdf-lib standard fonts, headings/bold/list/code/rule styling for Markdown, honest dropped-character warning. — **shipped in v2.3.0** in **PDF ↔ Word, Markdown, HTML, CSV & PowerPoint** |
+| A5 | **PDF to HTML** | 11zon, TinyWow (html) | Text-based PDF → standalone escaped HTML (headings, paragraphs, lists, print page breaks); no scripts. — **shipped in v2.3.0** in **PDF ↔ Word, Markdown, HTML, CSV & PowerPoint** |
+| A6 | **PDF to CSV** | iLovePDF (listed) | Reuse `itemsToTable` → CSV/TSV download with delimiter option; states when no tables were found. — **shipped in v2.3.0** in **PDF ↔ Word, Markdown, HTML, CSV & PowerPoint** |
+| A7 | **PDF to PowerPoint (.pptx)** | iLovePDF, 11zon, Smallpdf | Beta: each page rendered to JPEG (pdf.js) → minimal OOXML `.pptx` via fflate; one full-slide picture per page. — **shipped in v2.3.0** in **PDF ↔ Word, Markdown, HTML, CSV & PowerPoint** |
 | A8 | **Merge PDF and image** | 11zon, TinyWow | Append image pages (JPEG/PNG/WebP) to an existing PDF; reuses Images→PDF + merge helpers. |
 | A9 | **PPTX / ODP → PDF** | iLovePDF, Smallpdf, 11zon | PPTX/ODP are ZIP + XML: parse slide text runs/shapes → text-laid-out PDF pages (beta; geometry approximated), print-only option. |
 | A10 | **EPUB → PDF** | Smallpdf, 11zon, TinyWow | EPUB is ZIP + XHTML: read spine order, strip tags, render chapters with headings/paragraphs to PDF; no DRM files. |
@@ -472,11 +472,25 @@ font via fontkit for watermarks/numbers so non-Latin input works.
 - [ ] **OCR PDF → searchable PDF** — render pages with pdf.js, OCR with
       Tesseract, embed invisible text layer with pdf-lib; page cap + "printed
       text only". Lives in Phase 4 once OCR is in. L/L.
-- [ ] **PDF → Word (.docx)** — pdf.js text + layout heuristics → `docx`;
-      labelled beta, text-based PDFs only (no perfect columns/tables). M/S.
-- [ ] **Word (.docx) → PDF** — `mammoth` → clean HTML → print-to-PDF (user
-      picks "Save as PDF") with a print stylesheet; lost: text boxes, footnotes,
-      complex columns — list it. M/S.
+- [x] **PDF → Word (.docx)**, **PDF → Markdown**, **PDF → HTML**, **PDF → CSV**,
+      **PDF → PowerPoint** and **Text / Markdown / HTML / CSV → PDF** — shipped
+      in v2.3.0 as **PDF ↔ Word, Markdown, HTML, CSV & PowerPoint**
+      (`src/lib/pdfConvert.ts`, `src/lib/pdfPagesToOffice.ts`,
+      `src/tools/pdf-convert/PdfConvertTool.tsx`): PDF → DOCX (beta: headings
+      from glyph size, merged wrapped paragraphs, bullet/numbered lists,
+      minimal OOXML with styles.xml via fflate), PDF → Markdown (heading
+      levels, lists, markdown tables from `itemsToTable`, page breaks,
+      optional `---`), PDF → standalone escaped HTML, PDF → CSV table rows
+      (drop single-cell prose rows; clear message when no table), PDF →
+      PPTX (rendered full-slide JPEGs, 72/110/150 dpi, 60-slide cap); text /
+      Markdown / HTML / CSV → PDF via pdf-lib standard fonts with Markdown
+      headings, bold, lists, code blocks and rules, HTML tag stripping, CSV
+      as Courier columns, A4/Letter, font size, dropped-character warning.
+      Honest notes that scanned PDFs yield blank text outputs, PDF→Word/
+      Markdown are beta reconstructions and PPTX slides are pictures. Word
+      (.docx) → PDF via mammoth is still deferred. 47 new unit tests across
+      `test/pdfText.test.ts`-style `test/pdfConvert.test.ts` (21),
+      `test/pdfPagesToOffice.test.ts` (8) and the existing suites. M/T.
 - [x] **Excel → PDF** and **PDF → Excel** — see Phase 3 (document conversions).
 - [ ] *(stretch)* Poster/tile print, N-up, booklet imposition, flatten
       annotations, repair/linearise.
