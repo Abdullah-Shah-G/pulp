@@ -14,6 +14,7 @@ import {
   Film,
   Fingerprint,
   FolderArchive,
+  GitCompareArrows,
   Grid2x2,
   Hash,
   IdCard,
@@ -339,6 +340,15 @@ export const TOOLS: ToolMeta[] = [
     icon: Images,
     keywords: ["pdf", "extract", "images", "pictures", "photos", "jpeg", "png", "zip", "xobject", "media"],
     load: () => import("./pdf-images/ExtractPdfImagesTool"),
+  },
+  {
+    slug: "compare-pdf",
+    title: "Compare two PDFs",
+    tagline: "Diff two PDFs word by word, page by page, with side-by-side thumbnails and a copyable report.",
+    category: "pdf",
+    icon: GitCompareArrows,
+    keywords: ["pdf", "compare", "diff", "changes", "two", "versions", "word", "text", "review", "report"],
+    load: () => import("./pdf-compare/ComparePdfTool"),
   },
 
   // --- Documents & sheets ------------------------------------------------

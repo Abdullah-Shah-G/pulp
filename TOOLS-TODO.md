@@ -341,8 +341,17 @@ font via fontkit for watermarks/numbers so non-Latin input works.
 - [ ] **Protect / unlock PDF** — `qpdf-wasm` (lazy WASM) for open-password
       encrypt (AES-256) and decrypt when the password is known; state that
       permissions are advisory. M/L.
-- [ ] **Compare two PDFs** — extract text from both, diff word-by-word with
-      `jsdiff`, side-by-side page preview. M/S.
+- [x] **Compare two PDFs** — shipped in v2.2.0 as **Compare two PDFs**
+      (`src/lib/pdfCompare.ts`, `src/tools/pdf-compare/ComparePdfTool.tsx`):
+      extract per-page text from both PDFs with the local pdf.js worker, a
+      self-contained word-level LCS diff (no jsdiff dependency; line wraps and
+      spacing ignored), changed-word runs shown in flame strikethrough and
+      mint, page-by-page cards with side-by-side thumbnails of the changed
+      pages (up to 12), a changed-pages-only toggle, an unchanged-words
+      toggle for full context, summary counts, copyable/downloadable `.txt`
+      report, a sample pair (the sample report plus a revised copy), caps of
+      80 pages / 12,000 words per page / 150 MB each, and honest notes that
+      scanned or curve-text PDFs compare as blank. 15 unit tests. M/T.
 - [ ] **OCR PDF → searchable PDF** — render pages with pdf.js, OCR with
       Tesseract, embed invisible text layer with pdf-lib; page cap + "printed
       text only". Lives in Phase 4 once OCR is in. L/L.
