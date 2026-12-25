@@ -35,6 +35,20 @@ linked under [Research](#research-landscape); re-check versions before building.
 > image/utility catalog items, and the polish items below. See
 > [Shipped in v2.1.1](#shipped-in-v211) at the bottom.
 >
+> **v2.3.0 status (December 2026, in progress on local `main`): 56 tools.**
+> Competitor sweep of iLovePDF, Smallpdf, TinyWow, iLoveIMG and 11zon recorded
+> under [Competitor tool sweep](#competitor-tool-sweep-december-2026--for-v230-1).
+> 26 of 32 buildable gaps shipped so far: **Barcode generator**, **Date, number
+> & size formatters**, HTML-entity / hex / binary / decimal encoders (Entities /
+> hex tab in Base64 & URL encoder), **Subnet, chmod & HTTP status**, **JSON,
+> YAML, XML & CSV converter** (with CSV split), **PDF ↔ Word, Markdown, HTML,
+> CSV & PowerPoint** (PDF → DOCX/MD/HTML/CSV/PPTX; text/Markdown/HTML/CSV →
+> PDF). 66 Vitest files / 750 tests; static SEO 56 tool pages, sitemap 62 URLs;
+> shell 23 files / ~746 KB. Still queued: merge PDF+image, PPTX/ODP→PDF,
+> EPUB→PDF, image upscaler, circle crop, border/frame, image splitter, pixelate,
+> flip & rotate, grayscale, signature resize, Markdown editor, invoice generator,
+> word/char diff.
+>
 > **v2.2.0 status (December 2026): 51 tools.** Fourteen new tools and two
 > extended tools shipped on-device, lazy and without WASM: **Image to SVG**,
 > **Social card maker**, **Meme maker**, **EXIF & metadata**, **Passport photo
@@ -927,4 +941,5 @@ noted in [Shipped in v2.1.1](#shipped-in-v211-32-tools) and
 | 9 | Polish & v2.0.0 release | `[x]` docs, screenshots, budgets, cancellation lifecycle and v2.0.0 shipped; per-tool offline badges, tool search/command palette, shareable presets and a formal a11y audit deferred |
 | 10 | Production website (v2.1.0) | `[x]` All For One rebrand, info pages, static SEO routes, sitemap/robots, hashed JSON-LD CSP, storage/cache migration, screenshots |
 | 11 | Brand polish (v2.1.1) | `[x]` new mark + icons, social sharing cards (OG/Twitter + `og-image.png`), 6 new tools → 32, refreshed docs + screenshots |
-| 12 | v2.2.0 tool batch | `[x]` 14 new + 2 extended tools → 51 across five shelves; drop-anywhere router; 60 Vitest files / 651 tests; static SEO 51 pages / sitemap 57 URLs; refreshed screenshots + docs; unreleased on local `main` until pushed/tagged |
+| 12 | v2.2.0 tool batch | `[x]` 14 new + 2 extended tools → 51 across five shelves; drop-anywhere router; 60 Vitest files / 651 tests; static SEO 51 pages / sitemap 57 URLs; refreshed screenshots + docs; pushed, Pages deployed and `v2.2.0` released |
+| 13 | v2.3.0 competitor sweep batch (in progress on local `main`) | `[~]` competitor sweep added to this file (iLovePDF, Smallpdf, TinyWow, iLoveIMG, 11zon — 32 on-device buildable gaps, 26 shipped so far): **Barcode generator**, **Date, number & size formatters**, HTML-entity/hex/binary/decimal encoders (inside Base64 & URL encoder), **Subnet, chmod & HTTP status**, **JSON, YAML, XML & CSV converter** (+ CSV split), **PDF ↔ Word, Markdown, HTML, CSV & PowerPoint**; 66 Vitest files / 750 tests; static SEO 56 pages / sitemap 62 URLs; still queued: A8 merge PDF+image, A9 PPTX/ODP→PDF, A10 EPUB→PDF, A12 image upscaler, A13 circle crop, A14 border/frame, A15 image splitter, A16 pixelate, A17 flip & rotate, A18 grayscale, A19 signature resize, A29 Markdown editor, A30 invoice generator, A31 word/char diff; docs/screenshots/version bump still to update before release |

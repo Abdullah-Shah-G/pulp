@@ -209,7 +209,18 @@ builds with `VITE_BASE=/pulp/`, copies `index.html` to `404.html` and deploys
 
 ## Current release state
 
-- `v2.2.0` (unreleased in the working tree; commit, push and tag to ship):
+- `v2.3.0` (in progress on local `main`, not yet pushed/tagged): **56 tools**
+  — 5 new tools and 2 extensions since v2.2.0 from the competitor sweep in
+  `TOOLS-TODO.md`: Barcode generator (Code 128, EAN-13/UPC-A/EAN-8, Code 39,
+  ITF-14, SVG/PNG + bulk ZIP), Date/number/size formatters, HTML-entity/hex/
+  binary/decimal text encoders in Base64 & URL encoder, Subnet/chmod/HTTP
+  status, JSON/YAML/XML/CSV converter + CSV split, PDF ↔ Word/Markdown/HTML/
+  CSV/PowerPoint (PDF → DOCX/MD/HTML/CSV/PPTX and text/Markdown/HTML/CSV →
+  PDF). 66 Vitest files / 750 tests; static SEO 56 tool pages, sitemap 62 URLs;
+  shell 23 files / ~746 KB. 14 sweep items still queued (A8–A10, A12–A19,
+  A29–A31 in `TOOLS-TODO.md`); README/PRIVACY/screenshots still describe
+  v2.2.0 and need updating before the v2.3.0 push/release.
+- `v2.2.0` (released, live at https://abdullah-shah-g.github.io/pulp/):
   51 tools — 19 added or extended since v2.1.1: Image to SVG trace, Social card
   maker, Meme maker, EXIF & metadata (with lossless stripping), extended Colour
   tools (OKLCH, image eyedropper/palette, CSS gradient), Base64 image previews
