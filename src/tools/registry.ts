@@ -4,6 +4,7 @@ import {
   ArrowLeftRight,
   Binary,
   Braces,
+  Calculator,
   CaseSensitive,
   Clock,
   Combine,
@@ -557,6 +558,15 @@ export const TOOLS: ToolMeta[] = [
     icon: Palette,
     keywords: ["color", "colour", "hex", "rgb", "hsl", "contrast", "wcag", "accessibility"],
     load: () => import("./color/ColorTool"),
+  },
+  {
+    slug: "calculators",
+    title: "Calculators",
+    tagline: "Percentage, VAT, stacked discounts, loan/EMI, compound interest, salary and tip-split calculators in one place.",
+    category: "everyday",
+    icon: Calculator,
+    keywords: ["calculator", "percentage", "vat", "tax", "discount", "loan", "emi", "mortgage", "compound", "interest", "salary", "hourly", "tip", "split"],
+    load: () => import("./calculators/CalculatorsTool"),
   },
 ];
 

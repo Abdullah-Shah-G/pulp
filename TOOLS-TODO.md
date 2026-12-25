@@ -573,8 +573,23 @@ Fast wins — pure JS, no files, all run instantly and offline in the shell.
       heights. 14 unit tests cover base parsing/formatting, huge integers,
       Roman round-trips 1–3,999, canonical rejection, simplification, labels
       and scaling. S/T.
-- [ ] **Calculators** — percentage, VAT, discount, loan/EMI, compound interest,
-      salary, tip split. S/T.
+- [x] **Calculators** — shipped in v2.2.0 as **Calculators**
+      (`src/lib/calculators.ts`, `src/tools/calculators/CalculatorsTool.tsx`):
+      seven live calculators behind one tab strip — Percentage (X% of Y, X is
+      what % of Y, percentage increase/decrease with absolute change and
+      multiplier), VAT / sales tax (add to net or remove from gross, rate
+      chips, net/VAT/gross breakdown), Discount (one or two stacked
+      discounts applied multiplicatively with effective % and amount saved),
+      Loan / EMI (amortised monthly payment, total paid, total interest,
+      term in years plus extra months), Compound interest (starting lump sum
+      compounded yearly/quarterly/monthly/daily plus monthly contributions,
+      total contributions and interest earned), Salary (hourly → yearly,
+      monthly, weekly, daily with paid weeks and tax set-aside) and Tip split
+      (tip, total, per-person and tip-per-person with optional round-up).
+      Friendly inline errors per field, currency symbol selector (display
+      only), copyable plain-text answer summary, per-tab assumptions notes.
+      26 unit tests cover parsing, money formatting, every formula, edge cases
+      and validation. S/T.
 - [ ] **Cron expression explainer** — parse 5/6-field cron into plain English,
       next-run preview. S/T.
 - [ ] **Subnet & chmod calculators**, **HTTP status lookup**. S/T.
