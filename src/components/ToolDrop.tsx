@@ -1,5 +1,6 @@
-import { useRef, useState, type ChangeEvent, type DragEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ChangeEvent, type DragEvent, type ReactNode } from "react";
 import { LoaderCircle, Sparkles, Upload } from "lucide-react";
+import { takeOfferedFiles, useToolSlug } from "../lib/fileHandoff";
 
 interface ToolDropProps {
   accept: string;
@@ -34,6 +35,14 @@ export default function ToolDrop({
 }: ToolDropProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
+  const toolSlug = useToolSlug();
+
+  // Pick up files routed here by the global drop/paste chooser (in memory only).
+  useEffect(() => {
+    if (disabled) return;
+    const offered = takeOfferedFiles(toolSlug);
+    if (offered && offered.length > 0) onFiles(offered);
+  }, [disabled, onFiles, toolSlug]);
 
   const openPicker = () => {
     if (disabled) return;

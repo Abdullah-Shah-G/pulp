@@ -11,6 +11,7 @@ import {
 import { Link, useParams } from "react-router-dom";
 import { LoaderCircle, WifiOff } from "lucide-react";
 import NotFound from "../components/NotFound";
+import { ToolSlugContext } from "../lib/fileHandoff";
 import { recordRecent } from "../lib/recent";
 import { cancelToolRuns, clearClosureSummary } from "../lib/toolRuntime";
 import { TOOLS, getTool, type ToolMeta } from "../tools/registry";
@@ -103,8 +104,10 @@ export default function ToolRoute() {
   }
 
   return (
-    <ToolLoadBoundary key={meta.slug} meta={meta}>
-      <Suspense fallback={<ToolLoading meta={meta} />}>{createElement(Component, { key: meta.slug })}</Suspense>
-    </ToolLoadBoundary>
+    <ToolSlugContext.Provider value={meta.slug}>
+      <ToolLoadBoundary key={meta.slug} meta={meta}>
+        <Suspense fallback={<ToolLoading meta={meta} />}>{createElement(Component, { key: meta.slug })}</Suspense>
+      </ToolLoadBoundary>
+    </ToolSlugContext.Provider>
   );
 }

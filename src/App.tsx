@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Route, Routes, useLocation } from "react-router-dom";
+import FileRouter from "./components/FileRouter";
 import Footer from "./components/Footer";
 import Header from "./components/Header";
 import NotFound from "./components/NotFound";
@@ -54,6 +55,7 @@ export default function App() {
         </Routes>
       </main>
       <Footer />
+      <FileRouter />
       {updateReady && (
         <UpdateToast
           onReload={() => window.location.reload()}

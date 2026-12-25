@@ -86,10 +86,18 @@ linked under [Research](#research-landscape); re-check versions before building.
       `/` to focus search; show category chips (Image, PDF, Documents, Text,
       Developer, Media, QR & codes, Everyday, On-device AI). Old single-page
       press stays one click away.
-- [ ] **Drop-anywhere file router.** Dropping/pasting a file on any page offers
-      the compatible tools (PDF → merge/split/to image/compress; image → crop/
-      press/convert/OCR; xlsx/csv → to PDF/CSV/JSON; audio/video → trim/convert).
-      Files stay in memory (`DataTransfer`/context), never persisted.
+- [x] **Drop-anywhere file router.** Shipped in v2.2.0: `src/lib/fileRouter.ts`
+      sniffs the file kind from name/MIME, `src/components/FileRouter.tsx` opens
+      a chooser of compatible tools when files are dropped or pasted on the home
+      or information pages, and `src/lib/fileHandoff.ts` passes the files to the
+      chosen tool's own drop zone in memory only (never stored). Tool-level drop
+      zones keep handling their own drops. Suggested routes: PDF → merge, split,
+      organise, images, text, Excel, watermark, page numbers; image → press,
+      crop, editor, converter, collage, watermark, favicon; SVG → SVG to PNG;
+      XLSX/CSV → Excel to PDF or spreadsheet converter; ZIP → ZIP toolkit;
+      JSON/text/code → text, JSON, diff, hash, ZIP; unknown → hash or ZIP.
+      Audio/video drops say honestly that media tools aren't built yet. No OCR,
+      compress or media targets yet.
 - [x] **Lazy tool framework.** `React.lazy` routes with a loading state; a shared
       `ToolFrame` (title, one-line promise, privacy chip, limits, result panel,
       "how it works" note); a shared `useToolJob` hook for queued jobs with
@@ -565,7 +573,7 @@ tools and social sharing cards — are noted in [Shipped in v2.1.1](#shipped-in-
 
 | Phase | Scope | Status |
 | --- | --- | --- |
-| 0 | Router, registry, launcher, SW split, verify, docs | `[x]` shipped in v2.0.0 (drop-anywhere file router deferred) |
+| 0 | Router, registry, launcher, SW split, verify, docs | `[x]` shipped in v2.0.0; drop-anywhere file router shipped in v2.2.0 |
 | 1 | Image studio | `[x]` 8 tools shipped in v2.1.1 (collage + watermark added); trace, social, meme, EXIF, passport, GIF, upscaler deferred |
 | 2 | PDF workshop | `[x]` 8 tools shipped; compress, sign, forms, metadata, extract images, protect, compare, crop, PDF↔Word deferred |
 | 3 | Documents & spreadsheets | `[x]` 4 tools shipped in v2.1.1 (`.xlsx`/`.csv`/`.tsv`/`.json` + ZIP toolkit); CSV cleaner, Markdown, DOCX, invoice deferred |

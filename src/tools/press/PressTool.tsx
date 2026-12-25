@@ -8,6 +8,7 @@ import LogoMark from "../../components/LogoMark";
 import RejectionsNotice from "../../components/RejectionsNotice";
 import ResultCard from "../../components/ResultCard";
 import { usePressBench } from "../../hooks/usePressBench";
+import { takeOfferedFiles, useToolSlug } from "../../lib/fileHandoff";
 import { createSamplePhoto } from "../../lib/sample";
 import { isRunCancelled, startToolRun } from "../../lib/toolRuntime";
 import { ACCEPT_ATTRIBUTE } from "../../lib/types";
@@ -57,6 +58,14 @@ export default function PressTool() {
     reportProblem,
     dismissRejections,
   } = usePressBench(meta.slug);
+
+  const toolSlug = useToolSlug();
+
+  // Pick up files handed over by the global drop/paste chooser.
+  useEffect(() => {
+    const offered = takeOfferedFiles(toolSlug);
+    if (offered && offered.length > 0) addFiles(offered);
+  }, [addFiles, toolSlug]);
 
   const [searchParams, setSearchParams] = useSearchParams();
   const [compareId, setCompareId] = useState<string | null>(null);
