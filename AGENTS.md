@@ -1,6 +1,6 @@
 # All For One — repo guide
 
-**All For One** is a **client-only local toolbox PWA**: 32 tools for images,
+**All For One** is a **client-only local toolbox PWA**: 51 tools for images,
 PDFs, spreadsheets, text and everyday utilities (Vite 8, React 19, React Router,
 TypeScript strict, Tailwind v4, Vitest). Every tool runs on the user's device:
 zero uploads, no backend, no account, no analytics, no remote assets. Live at
@@ -19,7 +19,7 @@ deferred.
   All For One's own same-origin files. No CDN, no remote fonts, no remote
   worker.
 - **Lazy load on click.** The home page is a light shell (eager shell currently
-  23 files / ~708 KB under the 1.5 MB budget in `scripts/verify-build.mjs`).
+  23 files / ~739 KB under the 1.5 MB budget in `scripts/verify-build.mjs`).
   Every tool is a separate `React.lazy` route chunk registered in
   `src/tools/registry.ts`, fetched only when the visitor opens it. Heavy engines
   (`pdfjs-dist` + its worker, `pdf-lib`, `qrcode`, `read-excel-file` /
@@ -101,11 +101,13 @@ deferred.
   `slug`, `title`, `tagline`, `category` in that order) and `pages.json`, then
   writes `dist/tools/<slug>/index.html` and `dist/<info-page>/index.html` with
   each route's own title, description and canonical, plus `dist/sitemap.xml`
-  (38 URLs) and `dist/robots.txt`. It verifies its own replacements and fails
-  the build on drift. When adding/moving a route, update `src/content/pages.json`
-  or the registry and `scripts/verify-build.mjs` expectations.
+  (57 URLs: home, 51 tools, 5 info pages) and `dist/robots.txt`. It verifies its
+  own replacements and fails the build on drift. When adding/moving a route,
+  update `src/content/pages.json` or the registry and `scripts/verify-build.mjs`
+  expectations (the tool count and sitemap URL count are hardcoded in
+  `scripts/build-seo.mjs`, `scripts/verify-build.mjs` and `test/site.test.ts`).
 - **JSON-LD:** `index.html` carries the static `WebApplication` structured-data
-  block (32 `featureList` entries); it is the only inline script and is allowed
+  block (51 `featureList` entries); it is the only inline script and is allowed
   by the CSP hash described above. When a tool is added, add its title to the
   `featureList` and re-run `npm run build` so the CSP hash is recomputed.
 - **Logo and icons:** `public/icons/icon.svg` is the single master mark (ink /
@@ -130,7 +132,11 @@ deferred.
    `dev`, `everyday`), `icon`, `keywords`, and `load: () => import("./...")`.
    Keep the field order (the SEO script's parser depends on it). The registry
    drives the home catalog, search, category chips, recent tools and the build
-   verifier (32 tools must each have a lazy chunk).
+   verifier (51 tools must each have a lazy chunk).
+2b. If the tool should accept dropped files from the global router, add its
+    slug to `KIND_TOOLS` in `src/lib/fileRouter.ts` and update
+    `test/fileRouter.test.ts` (some tests assert exact slug arrays for images
+    and CSVs).
 3. Wrap the page in `ToolFrame` and file input in `ToolDrop`; include a locally
    generated sample input so a stranger can try the tool in one click (like
    "Press a sample photo"). Show limits, a "runs on your device" chip, and an
@@ -180,8 +186,8 @@ deferred.
 - `npm run dev` — Vite dev server (service worker registered only in production builds)
 - `npm run build` — `tsc --noEmit`, Vite production build, `node scripts/build-seo.mjs`, then `node scripts/build-sw.mjs`
 - `npm run preview` — serve the production build (service worker active)
-- `npm run typecheck`, `npm run lint`, `npm test` — `tsc --noEmit`, ESLint, Vitest (40 files / 405 tests, offline, no browser)
-- `npm run verify [base]` — check CSP/JSON-LD hash, manifest + icon sizes, favicon/ICO/apple-touch links + files, OG/Twitter meta + `og-image.png`, exact brand title/description/canonical, 32 tool + 5 info pre-rendered route pages, sitemap (38 URLs) + robots.txt, shell precache closure/budget (1.5 MB), no lazy engine in precache, no external URLs, no WASM/models, 32 registry tools each with a built lazy chunk, largest lazy asset ≤ 2 MB, `allforone-*` cache names with legacy `pulp-*` cleanup, optional `404.html` copy; pass `/pulp/` after a subpath build
+- `npm run typecheck`, `npm run lint`, `npm test` — `tsc --noEmit`, ESLint, Vitest (60 files / 651 tests, offline, no browser)
+- `npm run verify [base]` — check CSP/JSON-LD hash, manifest + icon sizes, favicon/ICO/apple-touch links + files, OG/Twitter meta + `og-image.png`, exact brand title/description/canonical, 51 tool + 5 info pre-rendered route pages, sitemap (57 URLs) + robots.txt, shell precache closure/budget (1.5 MB), no lazy engine in precache, no external URLs, no WASM/models, 51 registry tools each with a built lazy chunk, largest lazy asset ≤ 2 MB, `allforone-*` cache names with legacy `pulp-*` cleanup, optional `404.html` copy; pass `/pulp/` after a subpath build
 - `npm run icons` — re-rasterise `public/icons/icon.svg` → PNGs, `favicon.svg`, `favicon.ico` (headless Chrome; only when the mark changes)
 - `npm run og` — regenerate `public/og-image.png` (1200×630 social card, headless Chrome)
 
@@ -203,6 +209,20 @@ builds with `VITE_BASE=/pulp/`, copies `index.html` to `404.html` and deploys
 
 ## Current release state
 
+- `v2.2.0` (unreleased in the working tree; commit, push and tag to ship):
+  51 tools — 19 added or extended since v2.1.1: Image to SVG trace, Social card
+  maker, Meme maker, EXIF & metadata (with lossless stripping), extended Colour
+  tools (OKLCH, image eyedropper/palette, CSS gradient), Base64 image previews
+  and Base64 → image, Passport photo sheet, GIF maker (own GIF89a codec),
+  Extract animation frames (GIF/APNG/WebP), PDF metadata editor, Crop/rotate/
+  resize PDF pages, Extract images from PDF, Compare two PDFs, Compress PDF,
+  Sign PDF, Fill PDF forms, CSV viewer & cleaner, Regex tester, Number bases/
+  Roman numerals/aspect ratio, Calculators, Cron expression explainer, plus the
+  drop-anywhere file router. 60 Vitest files / 651 tests; static SEO 51 tool
+  pages, sitemap 57 URLs; shell 23 files / ~739 KB. Still no WASM and no remote
+  assets; PDF protect/unlock, OCR/HEIC/scanning, media, PDF↔Word, invoice,
+  Markdown/DOCX tools, QR/barcode scanning, background removers and polish
+  items remain deferred in `TOOLS-TODO.md`.
 - `v2.1.1`: six new tools (Image collage, Image watermark, ZIP toolkit,
   UUID & ULID generator, JWT decoder, Text diff) → **32 tools** across five
   shelves; new brand mark + regenerated icons/favicons, social sharing cards

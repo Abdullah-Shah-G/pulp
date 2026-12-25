@@ -2,7 +2,7 @@
 
 **All For One processes your files on your device. Nothing is uploaded.**
 
-All For One is a client-only local web toolbox (32 tools, installable PWA). There is no All For
+All For One is a client-only local web toolbox (51 tools, installable PWA). There is no All For
 One server, no account, no analytics, and no third-party script. This page explains exactly
 what happens to your files and what is stored on your device.
 
@@ -11,13 +11,18 @@ Last updated: 25 December 2026.
 ## What happens to your files
 
 - **Everything is read and processed in memory in this browser tab.** Photos are decoded with the
-  browser's image decoder and drawn on canvas; PDFs are read with pdf.js and written with pdf-lib;
-  spreadsheets are parsed and generated in the tab; ZIP archives are read and written with bundled
-  `fflate`; text, JSON, encodings, hashes, QR codes, passwords, UUID/ULID identifiers and JWT
-  decoding / HMAC verification (the shared secret stays in tab memory and is never persisted),
-  units, timestamps and colours are computed in JavaScript using Web Crypto or bundled libraries.
-  Results exist only as in-memory blobs / object URLs until you save them through your browser's
-  normal download flow.
+  browser's image decoder and drawn on canvas; PDFs are read with pdf.js and written with pdf-lib
+  (including filling AcroForm fields, flattening, visual signatures, metadata edits, page crops/
+  rotations/resizes, image extraction and compression); GIFs are encoded and decoded by a local
+  JavaScript GIF89a codec; animated WebP/APNG frames are parsed and composited on canvas; EXIF/TIFF
+  metadata is parsed in JavaScript; spreadsheets are parsed and generated in the tab; ZIP archives
+  are read and written with bundled `fflate`; text, CSV tables, JSON, encodings, hashes, QR codes,
+  passwords, UUID/ULID identifiers, JWT decoding / HMAC verification (the shared secret stays in
+  tab memory and is never persisted), regex testing, calculator inputs, cron expressions, unit/
+  base/Roman/aspect conversions, units, timestamps and colours are computed in JavaScript using
+  Web Crypto or bundled libraries. Signatures you draw or upload, and photos you drop, stay in this
+  tab's memory. Results exist only as in-memory blobs / object URLs until you save them through
+  your browser's normal download flow.
 - **No file data is ever sent over a network.** The app source contains no upload code and no
   runtime `fetch`/XHR/WebSocket calls to any external origin; the only `fetch` handler is in the
   service worker (`scripts/sw.template.js`), and it only answers same-origin requests for All For
@@ -38,7 +43,12 @@ Last updated: 25 December 2026.
   stops the background work in that tab and closes its pdf.js worker/documents; nothing is
   transmitted.
 - Re-encoding images strips metadata from the original file, including EXIF such as GPS
-  coordinates (orientation is applied to the pixels first). Hashing files reads them locally.
+  coordinates (orientation is applied to the pixels first). The **EXIF & metadata** tool reads
+  that metadata (camera, exposure, dates, GPS if present) entirely in the tab and can strip it
+  losslessly from JPEG/PNG/WebP without uploading anything. Hashing files reads them locally.
+- No tool requests the camera, microphone, location or notification permissions; no file is
+  written to IndexedDB, localStorage or Cache Storage (form input, drawn signatures, regex
+  test text, calculator values and compare results all live only in page memory).
 
 ## What is stored on your device
 

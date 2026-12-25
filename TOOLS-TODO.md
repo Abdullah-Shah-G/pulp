@@ -34,6 +34,23 @@ linked under [Research](#research-landscape); re-check versions before building.
 > WASM/OCR/HEIC/scanning, media, on-device AI, the remaining PDF/document/
 > image/utility catalog items, and the polish items below. See
 > [Shipped in v2.1.1](#shipped-in-v211) at the bottom.
+>
+> **v2.2.0 status (December 2026): 51 tools.** Fourteen new tools and two
+> extended tools shipped on-device, lazy and without WASM: **Image to SVG**,
+> **Social card maker**, **Meme maker**, **EXIF & metadata**, **Passport photo
+> sheet**, **GIF maker**, **Extract animation frames**, **PDF metadata editor**,
+> **Crop, rotate & resize PDF pages**, **Extract images from PDF**, **Compare
+> two PDFs**, **Compress PDF**, **Sign PDF**, **Fill PDF forms**, **CSV viewer &
+> cleaner**, **Regex tester**, **Number bases/Roman numerals/aspect ratio**,
+> **Calculators**, **Cron expression explainer**, plus extended **Colour
+> converter** (OKLCH, image eyedropper/palette, CSS gradient) and **Base64 &
+> URL encoder** (image previews, Base64 → image). Also shipped: the
+> drop-anywhere file router. 60 Vitest files / 651 tests; static SEO 51 tool
+> pages, sitemap 57 URLs; shell 23 files / ~739 KB. Still deferred: WASM/OCR/
+> HEIC/scanning, media, PDF protect/unlock and PDF↔Word, on-device AI, image
+> upscaler, Markdown/DOCX/invoice tools, barcode generator and scanner, and the
+> polish items. See [Shipped in v2.2.0](#shipped-in-v220-51-tools) at the
+> bottom.
 
 ---
 
@@ -679,6 +696,23 @@ chunks, engines and the pdf.js worker), build verifier additions (no external
 URLs, no WASM, 26 registry tools each with a lazy chunk, largest lazy asset
 budget), 32 Vitest files / 331 tests, README/PRIVACY/screenshots, v2.0.0 release.
 
+## Shipped in v2.2.0 (51 tools)
+
+| Shelf | New or extended in v2.2.0 | Total on shelf |
+| --- | --- | --- |
+| Image studio | Image to SVG, Social card maker, Meme maker, EXIF & metadata, Passport photo sheet, GIF maker, Extract animation frames; Colour converter extended (OKLCH, eyedropper/palette, gradient); Base64 & URL encoder extended (image previews, Base64 → image) | 15 |
+| PDF workshop | PDF metadata editor, Crop/rotate/resize pages (with rotate as a mode), Extract images from PDF, Compare two PDFs, Compress PDF, Sign PDF, Fill PDF forms | 15 |
+| Documents & sheets | CSV viewer & cleaner | 5 |
+| Text & code | Regex tester | 8 |
+| Everyday | Number bases/Roman numerals/aspect ratio, Calculators, Cron expression explainer | 8 |
+
+Platform and polish shipped with v2.2.0: drop-anywhere file router
+(`src/lib/fileRouter.ts`, `src/components/FileRouter.tsx`, `src/lib/fileHandoff.ts`)
+with in-memory tool handoff; 60 Vitest files / 651 tests; static SEO for 51 tool
+pages (sitemap 57 URLs); shell precache 23 files / ~739 KB; 16 refreshed or new
+screenshots in `docs/screenshots/`; refreshed README, PRIVACY, AGENTS and
+screenshots. Still no WASM and no remote assets.
+
 ## Shipped in v2.1.1 (32 tools)
 
 | Shelf | Tools added in v2.1.1 | Total on shelf |
@@ -698,32 +732,27 @@ docs. Still no WASM and no remote assets.
 ## Deferred beyond v2.0.0
 
 Listed here so the research is not lost. Nothing below is broken or half-shipped
-— it simply was not built in this pass. (Items shipped in v2.1.1 — image
-collage, image watermark, text diff, UUID/ULID, JWT decoding/verification, ZIP
-tools and social sharing cards — are noted in [Shipped in v2.1.1](#shipped-in-v211-32-tools).)
+— it simply was not built in this pass. (Items shipped in v2.1.1 and v2.2.0 are
+noted in [Shipped in v2.1.1](#shipped-in-v211-32-tools) and
+[Shipped in v2.2.0](#shipped-in-v220-51-tools).)
 
 - **WASM / models:** OCR (image → text, OCR PDF, language packs), HEIC → JPG,
   scan/camera capture, on-device AI (background removal, speech).
 - **Media:** audio trim/converter, video trim/compress/convert/audio, screen
   recorder, camera booth, voice recorder, tone generator.
-- **PDF:** Compress PDF (honest image re-encode or rasterise modes), Sign PDF,
-  Fill PDF forms, Metadata editor, Extract images, Protect/unlock (`qpdf-wasm`),
-  Compare two PDFs, Crop/resize pages, PDF → Word, Word → PDF, rotate as a
-  standalone tool (Organize rotates pages today).
-- **Images:** PNG/JPG → SVG trace, social/OG image maker, meme maker, EXIF
-  viewer/remover, passport/ID photo sheet, GIF maker, frame extraction, image
-  upscaler, palette/eyedropper/gradient/OKLCH colour tools, Base64 → image
-  preview, image watermark logos and batch processing.
-- **Documents & data:** CSV viewer & cleaner (sort/filter/dedupe), JSON tree /
-  YAML / XML / CSV conversions, Markdown editor, Text/HTML/Markdown/DOCX → PDF,
-  DOCX → text, invoice generator, HTML/ODS spreadsheet targets and UTF-8 BOM
-  toggle, word/char diff and merge.
-- **Codes & utilities:** QR scanner, barcode generator, regex tester,
-  calculators, cron explainer, subnet/chmod/HTTP status, HTML-entity/hex/binary
-  encoders, number bases/roman/aspect ratio, encrypted/ZIP64 archives.
-- **Polish:** drop-anywhere file router, per-tool “ready offline” indicator and
-  pre-download button, full command-palette keyboard navigation, general
-  query-string presets, formal accessibility audit.
+- **PDF:** Protect/unlock (`qpdf-wasm`), PDF → Word, Word → PDF, poster/N-up/
+  booklet imposition, flatten annotations, repair/linearise, standalone rotate
+  (rotate is a mode inside Crop, rotate & resize pages).
+- **Images:** image upscaler, image-watermark logos and batch processing.
+- **Documents & data:** JSON tree view and YAML/XML conversions, Markdown
+  editor & preview, Text/HTML/Markdown/DOCX → PDF, DOCX → text/HTML/Markdown,
+  invoice generator, HTML/ODS spreadsheet targets and UTF-8 BOM toggle,
+  word/char diff and merge, CSV ↔ XLSX extras beyond the spreadsheet converter.
+- **Codes & utilities:** QR/barcode scanner, barcode generator, subnet/chmod/
+  HTTP status lookup, HTML-entity/hex/binary encoders, encrypted/ZIP64 archives.
+- **Polish:** per-tool “ready offline” indicator and pre-download button, full
+  command-palette keyboard navigation, general query-string presets, formal
+  accessibility audit.
 - **Distribution / web presence:** custom domain, and a public social preview
   upload (owner UI action).
 
@@ -766,14 +795,15 @@ tools and social sharing cards — are noted in [Shipped in v2.1.1](#shipped-in-
 | Phase | Scope | Status |
 | --- | --- | --- |
 | 0 | Router, registry, launcher, SW split, verify, docs | `[x]` shipped in v2.0.0; drop-anywhere file router shipped in v2.2.0 |
-| 1 | Image studio | `[x]` 8 tools shipped in v2.1.1 (collage + watermark added); trace, social, meme, EXIF, passport, GIF, upscaler deferred |
-| 2 | PDF workshop | `[x]` 8 tools shipped; compress, sign, forms, metadata, extract images, protect, compare, crop, PDF↔Word deferred |
-| 3 | Documents & spreadsheets | `[x]` 4 tools shipped in v2.1.1 (`.xlsx`/`.csv`/`.tsv`/`.json` + ZIP toolkit); CSV cleaner, Markdown, DOCX, invoice deferred |
+| 1 | Image studio | `[x]` 15 tools shipped in v2.2.0 (trace, social card, meme, EXIF/strip, colour OKLCH/eyedropper/gradient, Base64 image, passport sheet, GIF maker, frame extractor added); image upscaler, watermark logos, batch watermark deferred |
+| 2 | PDF workshop | `[x]` 15 tools shipped in v2.2.0 (metadata editor, crop/rotate/resize, extract images, compare, compress, sign, fill forms added); protect/unlock (`qpdf-wasm`), OCR, PDF↔Word, poster/N-up/booklet deferred |
+| 3 | Documents & spreadsheets | `[x]` 5 tools shipped in v2.2.0 (CSV viewer & cleaner added); JSON tree/YAML/XML, Markdown editor, DOCX tools, invoice generator, HTML/ODS targets deferred |
 | 4 | OCR, HEIC & scanning | `[ ]` deferred — no WASM |
 | 5 | Media | `[ ]` deferred |
-| 6 | QR & barcodes | `[~]` QR generator shipped; scanner and barcode generator deferred |
-| 7 | Text/dev/everyday utilities | `[x]` 11 tools shipped in v2.1.1 (UUID/ULID, JWT decoder, text diff added); regex, calculators, cron, subnet, barcode deferred |
+| 6 | QR & barcodes | `[~]` QR generator shipped; barcode generator and QR/barcode scanner deferred |
+| 7 | Text/dev/everyday utilities | `[x]` 17 tools shipped in v2.2.0 (regex tester, number bases/Roman/aspect, calculators, cron explainer added; Base64/URL extended with image previews); subnet, chmod, HTTP status, HTML-entity/hex/binary encoders deferred |
 | 8 | On-device AI | `[ ]` deferred |
-| 9 | Polish & v2.0.0 release | `[x]` docs, screenshots, budgets, cancellation lifecycle and v2.0.0 shipped; offline badges and a formal a11y audit deferred |
+| 9 | Polish & v2.0.0 release | `[x]` docs, screenshots, budgets, cancellation lifecycle and v2.0.0 shipped; per-tool offline badges, tool search/command palette, shareable presets and a formal a11y audit deferred |
 | 10 | Production website (v2.1.0) | `[x]` All For One rebrand, info pages, static SEO routes, sitemap/robots, hashed JSON-LD CSP, storage/cache migration, screenshots |
 | 11 | Brand polish (v2.1.1) | `[x]` new mark + icons, social sharing cards (OG/Twitter + `og-image.png`), 6 new tools → 32, refreshed docs + screenshots |
+| 12 | v2.2.0 tool batch | `[x]` 14 new + 2 extended tools → 51 across five shelves; drop-anywhere router; 60 Vitest files / 651 tests; static SEO 51 pages / sitemap 57 URLs; refreshed screenshots + docs; unreleased on local `main` until pushed/tagged |
