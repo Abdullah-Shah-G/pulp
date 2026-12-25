@@ -1,12 +1,12 @@
-# All For One Tool — repo guide
+# All For One — repo guide
 
-**All For One Tool** is a **client-only local toolbox PWA**: 26 tools for images,
+**All For One** is a **client-only local toolbox PWA**: 32 tools for images,
 PDFs, spreadsheets, text and everyday utilities (Vite 8, React 19, React Router,
 TypeScript strict, Tailwind v4, Vitest). Every tool runs on the user's device:
 zero uploads, no backend, no account, no analytics, no remote assets. Live at
 <https://abdullah-shah-g.github.io/pulp/> (build base `/pulp/`). The folder, repo
 and URL keep the historical `pulp` name; the product name everywhere users see
-it is **All For One Tool**.
+it is **All For One**.
 
 Read `PRIVACY.md` before touching storage, networking, the service worker or the
 CSP. Read `TOOLS-TODO.md` for the researched roadmap and what was deliberately
@@ -16,10 +16,10 @@ deferred.
 
 - **On-device only.** No tool may send user data anywhere. Runtime app code makes
   no network requests; the only `fetch` handler is the service worker serving
-  All For One Tool's own same-origin files. No CDN, no remote fonts, no remote
+  All For One's own same-origin files. No CDN, no remote fonts, no remote
   worker.
 - **Lazy load on click.** The home page is a light shell (eager shell currently
-  22 files / ~613 KB under the 1.5 MB budget in `scripts/verify-build.mjs`).
+  23 files / ~708 KB under the 1.5 MB budget in `scripts/verify-build.mjs`).
   Every tool is a separate `React.lazy` route chunk registered in
   `src/tools/registry.ts`, fetched only when the visitor opens it. Heavy engines
   (`pdfjs-dist` + its worker, `pdf-lib`, `qrcode`, `read-excel-file` /
@@ -74,8 +74,8 @@ deferred.
 
 ## Branding, metadata and the production website
 
-- **Brand name:** display name, wordmark and tab title use **All For One Tool**
-  (title `All For One Tool — local toolbox`, descriptor "local toolbox"). Repo
+- **Brand name:** display name, wordmark and tab title use **All For One**
+  (title `All For One — local toolbox`, descriptor "local toolbox"). Repo
   folder, GitHub repo, live URL and Vite base remain `pulp` / `/pulp/` — never
   rename those to the product name.
 - **Versioned names:** ZIP/file prefixes are `allforone-…`; press output suffix
@@ -101,15 +101,24 @@ deferred.
   `slug`, `title`, `tagline`, `category` in that order) and `pages.json`, then
   writes `dist/tools/<slug>/index.html` and `dist/<info-page>/index.html` with
   each route's own title, description and canonical, plus `dist/sitemap.xml`
-  (32 URLs) and `dist/robots.txt`. It verifies its own replacements and fails
+  (38 URLs) and `dist/robots.txt`. It verifies its own replacements and fails
   the build on drift. When adding/moving a route, update `src/content/pages.json`
   or the registry and `scripts/verify-build.mjs` expectations.
 - **JSON-LD:** `index.html` carries the static `WebApplication` structured-data
-  block (26 `featureList` entries); it is the only inline script and is allowed
-  by the CSP hash described above.
-- **Social sharing deferred:** Open Graph/Twitter meta tags and a generated
-  preview image are explicitly not in this release (recorded in
-  `TOOLS-TODO.md`); don't add them without being asked.
+  block (32 `featureList` entries); it is the only inline script and is allowed
+  by the CSP hash described above. When a tool is added, add its title to the
+  `featureList` and re-run `npm run build` so the CSP hash is recomputed.
+- **Logo and icons:** `public/icons/icon.svg` is the single master mark (ink /
+  paper / orange / mint tokens); `src/components/LogoMark.tsx` mirrors it for
+  the header. `npm run icons` renders the 192/512 PNGs, the full-bleed maskable
+  512 and apple-touch 180 tiles, `favicon.svg`, and a 16/32/48 `favicon.ico`.
+  `index.html` links `favicon.svg`, `favicon.ico` and `apple-touch-icon.png`.
+  Treat the generated icons as build artifacts to regenerate, not hand-edit.
+- **Social sharing cards:** `index.html` carries Open Graph + Twitter meta
+  (`og:image` / `twitter:image` at `og-image.png`, 1200×630) and
+  `public/og-image.png` is rendered from the brand tokens by `npm run og`
+  (`scripts/build-og.mjs`, local headless Chrome — CI does not run it).
+  `scripts/verify-build.mjs` checks the tags and that `og-image.png` ships.
 
 ## Adding or changing a tool
 
@@ -121,7 +130,7 @@ deferred.
    `dev`, `everyday`), `icon`, `keywords`, and `load: () => import("./...")`.
    Keep the field order (the SEO script's parser depends on it). The registry
    drives the home catalog, search, category chips, recent tools and the build
-   verifier (26 tools must each have a lazy chunk).
+   verifier (32 tools must each have a lazy chunk).
 3. Wrap the page in `ToolFrame` and file input in `ToolDrop`; include a locally
    generated sample input so a stranger can try the tool in one click (like
    "Press a sample photo"). Show limits, a "runs on your device" chip, and an
@@ -171,9 +180,10 @@ deferred.
 - `npm run dev` — Vite dev server (service worker registered only in production builds)
 - `npm run build` — `tsc --noEmit`, Vite production build, `node scripts/build-seo.mjs`, then `node scripts/build-sw.mjs`
 - `npm run preview` — serve the production build (service worker active)
-- `npm run typecheck`, `npm run lint`, `npm test` — `tsc --noEmit`, ESLint, Vitest (34 files / 345 tests, offline, no browser)
-- `npm run verify [base]` — check CSP/JSON-LD hash, manifest + icon sizes, exact brand title/description/canonical, 26 tool + 5 info pre-rendered route pages, sitemap (32 URLs) + robots.txt, shell precache closure/budget (1.5 MB), no lazy engine in precache, no external URLs, no WASM/models, 26 registry tools each with a built lazy chunk, largest lazy asset ≤ 2 MB, `allforone-*` cache names with legacy `pulp-*` cleanup, optional `404.html` copy; pass `/pulp/` after a subpath build
-- `npm run icons` — re-rasterise `public/icons/icon.svg` with headless Chrome (only when the mark changes)
+- `npm run typecheck`, `npm run lint`, `npm test` — `tsc --noEmit`, ESLint, Vitest (40 files / 405 tests, offline, no browser)
+- `npm run verify [base]` — check CSP/JSON-LD hash, manifest + icon sizes, favicon/ICO/apple-touch links + files, OG/Twitter meta + `og-image.png`, exact brand title/description/canonical, 32 tool + 5 info pre-rendered route pages, sitemap (38 URLs) + robots.txt, shell precache closure/budget (1.5 MB), no lazy engine in precache, no external URLs, no WASM/models, 32 registry tools each with a built lazy chunk, largest lazy asset ≤ 2 MB, `allforone-*` cache names with legacy `pulp-*` cleanup, optional `404.html` copy; pass `/pulp/` after a subpath build
+- `npm run icons` — re-rasterise `public/icons/icon.svg` → PNGs, `favicon.svg`, `favicon.ico` (headless Chrome; only when the mark changes)
+- `npm run og` — regenerate `public/og-image.png` (1200×630 social card, headless Chrome)
 
 Subpath build check:
 
@@ -193,7 +203,14 @@ builds with `VITE_BASE=/pulp/`, copies `index.html` to `404.html` and deploys
 
 ## Current release state
 
-- `v2.1.0`: production website rebrand to **All For One Tool** — brand/metadata/
+- `v2.1.1`: six new tools (Image collage, Image watermark, ZIP toolkit,
+  UUID & ULID generator, JWT decoder, Text diff) → **32 tools** across five
+  shelves; new brand mark + regenerated icons/favicons, social sharing cards
+  (`public/og-image.png` + OG/Twitter meta), refreshed screenshots and docs.
+  Tests: 40 Vitest files / 405 tests; E2E harness 200 checks across all 32
+  tools + lifecycle. Static SEO now 32 tool pages, sitemap 38 URLs; shell
+  23 files / ~708 KB.
+- `v2.1.0`: production website rebrand to **All For One** — brand/metadata/
   manifest, 5 trust/info pages with footer links, per-route static SEO pages
   (26 tools + 5 info pages), sitemap + robots, hashed JSON-LD CSP, storage
   migration from legacy `pulp.*` keys, renamed caches with legacy cleanup,

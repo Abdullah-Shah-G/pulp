@@ -1,8 +1,8 @@
-# All For One Tool — browser toolbox expansion TODO
+# All For One — browser toolbox expansion TODO
 
 Status: `[ ]` not started · `[~]` in progress · `[x]` shipped
 
-Goal: grow **All For One Tool** from a single image press into a private, offline-first
+Goal: grow **All For One** from a single image press into a private, offline-first
 toolbox — one place for the everyday jobs people currently bounce between
 iLovePDF, Smallpdf, TinyWow, Squoosh, Photopea, random converter sites and
 developer-tool sites. Every tool runs in the tab: no uploads, no accounts, no
@@ -20,12 +20,20 @@ linked under [Research](#research-landscape); re-check versions before building.
 > [Deferred beyond v2.0.0](#deferred-beyond-v200) at the bottom.
 >
 > **v2.1.0 status (December 2026): production website.** Pulp was renamed to
-> **All For One Tool** (same repo/URL); the site gained static per-route
+> **All For One** (same repo/URL); the site gained static per-route
 > metadata for all 26 tools + 5 information pages, sitemap.xml + robots.txt,
 > a hashed JSON-LD CSP allowance, and a privacy/storage rename with legacy
-> migration. Tool scope is unchanged (still 26 tools, no WASM). Social sharing
-> cards (Open Graph/Twitter meta + generated preview image) are **deferred**
-> — recorded under [Deferred beyond v2.0.0](#deferred-beyond-v200).
+> migration. Tool scope is unchanged (still 26 tools, no WASM).
+>
+> **v2.1.1 status (December 2026): 32 tools + brand polish.** Six on-device
+> tools shipped — **Image collage**, **Image watermark**, **ZIP toolkit**,
+> **UUID & ULID generator**, **JWT decoder** and **Text diff** (all lazy,
+> no WASM). Also shipped: the new brand mark with regenerated PNG/ICO/SVG
+> icons, Open Graph/Twitter social cards with a generated 1200×630 preview
+> (`public/og-image.png`), and refreshed docs + screenshots. Still deferred:
+> WASM/OCR/HEIC/scanning, media, on-device AI, the remaining PDF/document/
+> image/utility catalog items, and the polish items below. See
+> [Shipped in v2.1.1](#shipped-in-v211) at the bottom.
 
 ---
 
@@ -33,7 +41,7 @@ linked under [Research](#research-landscape); re-check versions before building.
 
 - **Zero upload, zero backend, zero account.** Same promise as `PRIVACY.md`:
   files are read, processed and written in memory in the tab. Network is only
-  ever used to fetch All For One Tool's own static assets (code, WASM, workers, models,
+  ever used to fetch All For One's own static assets (code, WASM, workers, models,
   language data) from the same origin.
 - **Keep the shell light.** The installed PWA must stay small. The default
   service-worker precache covers the app shell + core image tools only (budget:
@@ -49,7 +57,7 @@ linked under [Research](#research-landscape); re-check versions before building.
   `script-src` (and keep `worker-src 'self' blob:`); do **not** loosen
   `connect-src 'self'`. Extend `scripts/verify-build.mjs` to fail if a build
   references an external origin, ships a source map, or precaches a WASM/model.
-- **Honest results, like All For One Tool's amber `+N%` stamp.** If a file grew, say so. If
+- **Honest results, like All For One's amber `+N%` stamp.** If a file grew, say so. If
   a conversion is lossy, say what was lost. If a capability is heuristic or
   browser-dependent, label it (e.g. "beta", "text-based PDFs only").
 - **State limits before work starts.** Per-tool size/page/megapixel caps in plain
@@ -100,7 +108,7 @@ linked under [Research](#research-landscape); re-check versions before building.
 - [x] **Docs + release.** Update `README.md` (tool catalog, screenshots),
       `PRIVACY.md` (on-device models, per-tool storage keys, cache names),
       `AGENTS.md` (repo conventions for adding a tool), version → `2.0.0`,
-      GitHub release notes. Add a "All For One Tool is now a toolbox" section to the site.
+      GitHub release notes. Add a "All For One is now a toolbox" section to the site.
 
 ### Conventions for every new tool
 
@@ -119,12 +127,12 @@ linked under [Research](#research-landscape); re-check versions before building.
 
 What already exists and what we borrow / avoid:
 
-| Source | What it is | Takeaway for All For One Tool |
+| Source | What it is | Takeaway for All For One |
 | --- | --- | --- |
 | [IT-Tools](https://it-tools.tech/) | 80+ dev utilities, self-hosted (~29 MB image), GPL-3.0 | Dev/text/converters are tiny and high value; last release Oct 2024 — keep ours fresh. |
 | [Omni-Tools](https://omnitools.app/) | 100+ file tools (image, PDF, video, audio, CSV), MIT, active v0.7 | Good catalog reference; some media tools fetch ffmpeg/Ghostscript from CDNs — avoid that, self-host or skip. |
-| [Stirling PDF](https://stirling.com/tools) | 100+ PDF tools (57 + 48 conversions), self-hosted | Gold-standard PDF list; many tools are server/Java-side — only the browser-doable subset goes in All For One Tool. |
-| [nopa.space](https://nopa.space/apps) | 62 browser apps as a PWA (PDF, image, OCR, audio, QR, notes, kanban); "under 100 MB for the whole desk"; models fetched once | Closest product shape to what All For One Tool can become: file → tool routing, desktop-like launcher, offline after first visit, local AI. |
+| [Stirling PDF](https://stirling.com/tools) | 100+ PDF tools (57 + 48 conversions), self-hosted | Gold-standard PDF list; many tools are server/Java-side — only the browser-doable subset goes in All For One. |
+| [nopa.space](https://nopa.space/apps) | 62 browser apps as a PWA (PDF, image, OCR, audio, QR, notes, kanban); "under 100 MB for the whole desk"; models fetched once | Closest product shape to what All For One can become: file → tool routing, desktop-like launcher, offline after first visit, local AI. |
 | [clean.tools](https://clean.tools/) | Client-side image/PDF/text/dev/finance/time/media tools | Category coverage checklist. |
 | [inyourbrowser.com](https://www.inyourbrowser.com/pdf-tools) | pdf-lib + pdf.js PDF tools | Exact browser PDF scope and honest compression caveats. |
 | [pdf4.dev](https://pdf4.dev/) | 20+ browser PDF tools | Notes on pdf-lib traps (orphan objects, form fields, coordinates). |
@@ -166,10 +174,14 @@ Weight: **T** < 30 KB gz · **S** < 150 KB · **M** < 1 MB · **L** WASM 1–10 
       `favicon.ico` (pack ICO in JS), manifest snippet, ZIP. S/T.
 - [ ] **Social & OG image maker** — exact presets (IG post/story, X, YouTube
       thumb, LinkedIn, OG 1200×630) with smart crop/letterbox and title text. S/T.
-- [ ] **Collage / combine images** — horizontal/vertical join or grid, gap and
-      background colour, per-cell fit; ZIP or single output. S/T.
-- [ ] **Image watermark** — text or logo, position picker, opacity, rotation,
-      tiled pattern, batch. S/T.
+- [x] **Collage / combine images** — shipped in v2.1.1 as **Image collage**:
+      up to 12 images, grid (1–6 columns)/row/column, gap, padding, background
+      colour, cover/contain cell fit, 6000 px longest-side cap, PNG/JPEG/WebP
+      export at exact planned dimensions. (Single output; no multi-collage ZIP.)
+- [x] **Image watermark** — shipped in v2.1.1 as **Image watermark**: text
+      stamp (240 chars) with position, opacity, size, colour, rotation or a
+      tiled pattern; full-resolution PNG/JPEG/WebP export. (Text-only — no logo
+      upload and no batch queue yet.)
 - [ ] **Meme maker** — top/bottom impact text, font size/outline, drag text,
       upload or use a built-in template made locally (no stock photos). S/T.
 - [ ] **EXIF viewer & metadata remover** — `exifr` to read camera/GPS/date; any
@@ -266,7 +278,7 @@ font via fontkit for watermarks/numbers so non-Latin input works.
 
 > **Shipped as `.xlsx` / `.csv` only** (plus TSV input in the spreadsheet
 > converter): SheetJS was evaluated and rejected (stale npm release, remote
-> code loading), so All For One Tool uses `read-excel-file` + `write-excel-file` and is
+> code loading), so All For One uses `read-excel-file` + `write-excel-file` and is
 > honest about not reading `.xls`/`.ods`. Excel/CSV → PDF renders a print-only
 > sheet and uses the browser print dialog (Save as PDF) rather than jsPDF.
 - [x] **PDF → Excel (beta)** — pdf.js `getTextContent()` fragments with
@@ -288,8 +300,10 @@ font via fontkit for watermarks/numbers so non-Latin input works.
       M/T.
 - [ ] **DOCX → text / HTML / Markdown** — mammoth clean HTML → text or
       turndown-style Markdown. S/S.
-- [ ] **Text diff / merge** — `jsdiff` line/word/char diff, side-by-side view,
-      patch download. S/T.
+- [x] **Text diff / merge** — shipped in v2.1.1 as **Text diff**: line-by-line
+      side-by-side and unified views, added/removed/unchanged stats, swap
+      sides, unified `.patch` download, 2,000-line cap. (Custom LCS diff, no
+      dependency; line-level only — no word/char diff or merge yet.)
 - [x] **Word & character counter / case converter / slug / lorem ipsum /
       sort & dedupe lines / remove line breaks** — batch of tiny text tools on
       one "Text utilities" page. S/T.
@@ -369,11 +383,16 @@ Fast wins — pure JS, no files, all run instantly and offline in the shell.
 - [x] **Password & passphrase generator** — Web Crypto, length/charset,
       passphrase word list, entropy meter, HIBP-style checks are impossible
       offline so just show entropy; copy. S/T.
-- [ ] **UUID v4 / v7 & ULID generator** — bulk, copy, download. S/T.
+- [x] **UUID v4 / v7 & ULID generator** — shipped in v2.1.1 as **UUID & ULID
+      generator**: batches of 1–100, copy, `.txt` download, Web Crypto random
+      source. S/T.
 - [x] **Hash & checksum** — text or dragged file → MD5 (`spark-md5`), SHA-1/256/
       384/512 (SubtleCrypto), streaming for big files. S/T.
-- [ ] **HMAC & JWT decoder** — decode header/payload/expiry, verify HS256 (no
-      network). S/T.
+- [x] **HMAC & JWT decoder** — shipped in v2.1.1 as **JWT decoder**: decodes
+      header/payload/expiry, verifies HS256/HS384/HS512 with a shared secret
+      held only in tab memory, warns on unsupported algorithms, saves payload
+      JSON. (Non-HMAC tokens decode but are not verified; no standalone
+      generic HMAC tool.) S/T.
 - [~] **Base64 / URL / HTML-entity / hex / binary encoders**. S/T.
 - [ ] **Regex tester** — JS flavour, highlighting, match groups, common presets;
       guard against catastrophic backtracking on long input (soft cap). S/T.
@@ -386,8 +405,10 @@ Fast wins — pure JS, no files, all run instantly and offline in the shell.
 - [ ] **Cron expression explainer** — parse 5/6-field cron into plain English,
       next-run preview. S/T.
 - [ ] **Subnet & chmod calculators**, **HTTP status lookup**. S/T.
-- [ ] **ZIP tools** — create ZIP from files, extract ZIP (list + selective
-      download) with existing `fflate`; no upload. S/T.
+- [x] **ZIP tools** — shipped in v2.1.1 as **ZIP toolkit**: create a ZIP from
+      chosen files (stored/deflate), list an existing ZIP, extract selected
+      entries as one ZIP or save each separately. Powered by bundled `fflate`;
+      no upload. (No encrypted ZIPs, ZIP64, RAR or 7z.) S/T.
 - [~] **CSV ↔ table quick view** and **JSON viewer** shared with Phase 3.
 - [ ] **Colour & design tools** — already in Phase 1.
 
@@ -422,16 +443,17 @@ tested. No LLM chat/translation that would require calling a server.
       3–4 flagship tools; release `v2.0.0`.
 - [x] **Performance budget check in CI** — initial JS/CSS gz size, precache
       file count, largest lazy chunk.
-- [x] **Production website + rebrand (v2.1.0)** — rename to All For One Tool;
+- [x] **Production website + rebrand (v2.1.0)** — rename to All For One;
       About / Contact & support / Privacy / Terms of use / Accessibility pages
       with footer links and last-updated dates; static route HTML for every
       tool/info page; sitemap.xml (32 URLs) + robots.txt; static WebApplication
       JSON-LD allowed by a build-time CSP SHA-256 hash; storage keys renamed
       with one-time migration from `pulp.*`; caches renamed to `allforone-*`
       with legacy `pulp-*` cleanup; refreshed screenshots.
-- [ ] **Social sharing cards** — Open Graph / Twitter meta tags plus a generated
-      1200×630 preview image referenced from `index.html` (deferred in v2.1.0;
-      links currently show the normal title/description).
+- [x] **Social sharing cards (v2.1.1)** — Open Graph / Twitter meta tags in
+      `index.html` plus a generated 1200×630 preview image
+      (`public/og-image.png`, `npm run og`) referenced by `og:image` /
+      `twitter:image`; verified in the build.
 - [~] **Accessibility pass** — focus order, labels, reduced motion, contrast of
       paper cards, 320/390 px layout for every tool and info page (info pages
       checked; a formal full audit is still deferred).
@@ -457,10 +479,28 @@ chunks, engines and the pdf.js worker), build verifier additions (no external
 URLs, no WASM, 26 registry tools each with a lazy chunk, largest lazy asset
 budget), 32 Vitest files / 331 tests, README/PRIVACY/screenshots, v2.0.0 release.
 
+## Shipped in v2.1.1 (32 tools)
+
+| Shelf | Tools added in v2.1.1 | Total on shelf |
+| --- | --- | --- |
+| Image studio | Image collage, Image watermark | 8 |
+| Documents & sheets | ZIP toolkit | 4 |
+| Text & code | UUID & ULID generator, JWT decoder, Text diff | 7 |
+
+Platform and polish shipped with v2.1.1: new brand mark and regenerated icon set
+(`npm run icons`: PNG 192/512, maskable 512, apple-touch 180, `favicon.svg`,
+16/32/48 `favicon.ico`), social sharing cards (`public/og-image.png` 1200×630
+via `npm run og` + Open Graph/Twitter meta), 40 Vitest files / 405 tests, E2E
+harness 200 checks across all 32 tools + lifecycle, static SEO for 32 tool pages
+(sitemap 38 URLs), shell precache 23 files / ~708 KB, refreshed screenshots and
+docs. Still no WASM and no remote assets.
+
 ## Deferred beyond v2.0.0
 
 Listed here so the research is not lost. Nothing below is broken or half-shipped
-— it simply was not built in this pass.
+— it simply was not built in this pass. (Items shipped in v2.1.1 — image
+collage, image watermark, text diff, UUID/ULID, JWT decoding/verification, ZIP
+tools and social sharing cards — are noted in [Shipped in v2.1.1](#shipped-in-v211-32-tools).)
 
 - **WASM / models:** OCR (image → text, OCR PDF, language packs), HEIC → JPG,
   scan/camera capture, on-device AI (background removal, speech).
@@ -470,23 +510,22 @@ Listed here so the research is not lost. Nothing below is broken or half-shipped
   Fill PDF forms, Metadata editor, Extract images, Protect/unlock (`qpdf-wasm`),
   Compare two PDFs, Crop/resize pages, PDF → Word, Word → PDF, rotate as a
   standalone tool (Organize rotates pages today).
-- **Images:** PNG/JPG → SVG trace, social/OG image maker, collage, image
-  watermark, meme maker, EXIF viewer/remover, passport/ID photo sheet, GIF
-  maker, frame extraction, image upscaler, palette/eyedropper/gradient/OKLCH
-  colour tools, Base64 → image preview.
+- **Images:** PNG/JPG → SVG trace, social/OG image maker, meme maker, EXIF
+  viewer/remover, passport/ID photo sheet, GIF maker, frame extraction, image
+  upscaler, palette/eyedropper/gradient/OKLCH colour tools, Base64 → image
+  preview, image watermark logos and batch processing.
 - **Documents & data:** CSV viewer & cleaner (sort/filter/dedupe), JSON tree /
   YAML / XML / CSV conversions, Markdown editor, Text/HTML/Markdown/DOCX → PDF,
-  DOCX → text, text diff, invoice generator, HTML/ODS spreadsheet targets and
-  UTF-8 BOM toggle.
-- **Codes & utilities:** QR scanner, barcode generator, UUID/ULID, HMAC/JWT
-  decoder, regex tester, calculators, cron explainer, subnet/chmod/HTTP status,
-  ZIP tools, HTML-entity/hex/binary encoders, number bases/roman/aspect ratio.
+  DOCX → text, invoice generator, HTML/ODS spreadsheet targets and UTF-8 BOM
+  toggle, word/char diff and merge.
+- **Codes & utilities:** QR scanner, barcode generator, regex tester,
+  calculators, cron explainer, subnet/chmod/HTTP status, HTML-entity/hex/binary
+  encoders, number bases/roman/aspect ratio, encrypted/ZIP64 archives.
 - **Polish:** drop-anywhere file router, per-tool “ready offline” indicator and
   pre-download button, full command-palette keyboard navigation, general
   query-string presets, formal accessibility audit.
-- **Distribution / web presence (deferred from v2.1.0):** social sharing cards
-  (Open Graph + Twitter meta tags and a generated preview image), custom domain,
-  and a public social preview upload (owner UI action).
+- **Distribution / web presence:** custom domain, and a public social preview
+  upload (owner UI action).
 
 ## First 10 to ship (recommended order, original research)
 
@@ -527,13 +566,14 @@ Listed here so the research is not lost. Nothing below is broken or half-shipped
 | Phase | Scope | Status |
 | --- | --- | --- |
 | 0 | Router, registry, launcher, SW split, verify, docs | `[x]` shipped in v2.0.0 (drop-anywhere file router deferred) |
-| 1 | Image studio | `[x]` 6 tools shipped; trace, social, collage, watermark, meme, EXIF, passport, GIF, upscaler deferred |
+| 1 | Image studio | `[x]` 8 tools shipped in v2.1.1 (collage + watermark added); trace, social, meme, EXIF, passport, GIF, upscaler deferred |
 | 2 | PDF workshop | `[x]` 8 tools shipped; compress, sign, forms, metadata, extract images, protect, compare, crop, PDF↔Word deferred |
-| 3 | Documents & spreadsheets | `[x]` 3 tools shipped (`.xlsx`/`.csv`/`.tsv`/`.json` only); CSV cleaner, Markdown, DOCX, invoice deferred |
-| 4 | OCR, HEIC & scanning | `[ ]` deferred — no WASM in v2.0.0 |
+| 3 | Documents & spreadsheets | `[x]` 4 tools shipped in v2.1.1 (`.xlsx`/`.csv`/`.tsv`/`.json` + ZIP toolkit); CSV cleaner, Markdown, DOCX, invoice deferred |
+| 4 | OCR, HEIC & scanning | `[ ]` deferred — no WASM |
 | 5 | Media | `[ ]` deferred |
 | 6 | QR & barcodes | `[~]` QR generator shipped; scanner and barcode generator deferred |
-| 7 | Text/dev/everyday utilities | `[x]` 8 tools shipped; UUID, JWT, regex, calculators, cron, subnet, ZIP deferred |
+| 7 | Text/dev/everyday utilities | `[x]` 11 tools shipped in v2.1.1 (UUID/ULID, JWT decoder, text diff added); regex, calculators, cron, subnet, barcode deferred |
 | 8 | On-device AI | `[ ]` deferred |
 | 9 | Polish & v2.0.0 release | `[x]` docs, screenshots, budgets, cancellation lifecycle and v2.0.0 shipped; offline badges and a formal a11y audit deferred |
-| 10 | Production website (v2.1.0) | `[x]` All For One Tool rebrand, info pages, static SEO routes, sitemap/robots, hashed JSON-LD CSP, storage/cache migration, screenshots; social sharing cards deferred |
+| 10 | Production website (v2.1.0) | `[x]` All For One rebrand, info pages, static SEO routes, sitemap/robots, hashed JSON-LD CSP, storage/cache migration, screenshots |
+| 11 | Brand polish (v2.1.1) | `[x]` new mark + icons, social sharing cards (OG/Twitter + `og-image.png`), 6 new tools → 32, refreshed docs + screenshots |
