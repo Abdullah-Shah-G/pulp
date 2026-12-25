@@ -2,6 +2,7 @@ import type { ComponentType } from "react";
 import {
   AppWindow,
   ArrowLeftRight,
+  ArrowRightLeft,
   Binary,
   Braces,
   Calculator,
@@ -452,6 +453,15 @@ export const TOOLS: ToolMeta[] = [
     icon: Braces,
     keywords: ["json", "format", "pretty", "minify", "validate", "beautify"],
     load: () => import("./json/JsonTool"),
+  },
+  {
+    slug: "data-converter",
+    title: "JSON, YAML, XML & CSV converter",
+    tagline: "Convert between JSON, YAML, XML and CSV, write SQL INSERT statements, and split CSV files into parts.",
+    category: "dev",
+    icon: ArrowRightLeft,
+    keywords: ["json", "yaml", "xml", "csv", "sql", "convert", "transform", "insert", "split csv", "data"],
+    load: () => import("./dataconv/DataConvTool"),
   },
   {
     slug: "base64-encoder",

@@ -196,10 +196,10 @@ network (planned for this release):**
 | A17 | **Flip & rotate image** | TinyWow, iLoveIMG | Horizontal/vertical flip, 90° steps, arbitrary angle with auto-crop; batch + ZIP. |
 | A18 | **Image to grayscale** | TinyWow | Grayscale, sepia, invert, threshold presets with before/after slider. |
 | A19 | **Photo signature resize** | 11zon | Crop/clean a signature or photo to exam/visa presets (cm/mm/px at DPI), white background, auto-trim, max KB JPEG. |
-| A20 | **JSON → YAML** | TinyWow (implied), IT-Tools | Hand-written YAML emitter (2-space, quoting rules, multiline strings) + YAML subset parser for YAML → JSON; round-trip tests. |
-| A21 | **JSON ↔ XML** | TinyWow, IT-Tools | XML builder with attribute prefixes/escaping; XML → JSON with `@attr`, `#text`, array rules; invalid XML error line. |
-| A22 | **CSV ↔ JSON / XML / SQL** | TinyWow, 11zon | CSV → JSON (header-derived objects, pretty/minified), CSV → XML, CSV → SQL INSERTs (table name, quote identifiers), JSON → CSV. |
-| A23 | **Split CSV / Excel** | TinyWow | Split a CSV by row count or chosen key into multiple CSVs inside a ZIP. |
+| A20 | **JSON → YAML** | TinyWow (implied), IT-Tools | Hand-written YAML emitter (2-space, quoting rules, multiline strings) + YAML subset parser for YAML → JSON; round-trip tests. — **shipped in v2.3.0** in **JSON, YAML, XML & CSV converter** |
+| A21 | **JSON ↔ XML** | TinyWow, IT-Tools | XML builder with attribute prefixes/escaping; XML → JSON with `@attr`, `#text`, array rules; invalid XML error line. — **shipped in v2.3.0** in **JSON, YAML, XML & CSV converter** |
+| A22 | **CSV ↔ JSON / XML / SQL** | TinyWow, 11zon | CSV → JSON (header-derived objects, pretty/minified), CSV → XML, CSV → SQL INSERTs (table name, quote identifiers), JSON → CSV. — **shipped in v2.3.0** in **JSON, YAML, XML & CSV converter** |
+| A23 | **Split CSV / Excel** | TinyWow | Split a CSV by row count or chosen key into multiple CSVs inside a ZIP. — **CSV split by row count shipped in v2.3.0** inside the data converter (header repeated per part, ZIP); key-based split and Excel splitting not built |
 | A24 | **Subnet calculator** | IT-Tools, clean.tools | IPv4 CIDR: network/broadcast/first/last/host count, mask/wildcard, class, private; IPv4-in-CIDR membership check. — **shipped in v2.3.0** in **Subnet, chmod & HTTP status** |
 | A25 | **Chmod calculator** | IT-Tools | rwx checkboxes for owner/group/other ↔ octal ↔ symbolic (`u=rwx,g=rx,o=x`); sticky/setuid/setgid display. — **shipped in v2.3.0** in **Subnet, chmod & HTTP status** |
 | A26 | **HTTP status lookup** | clean.tools, IT-Tools | Searchable 1xx–5xx reference with names, meanings, common causes, RFC links (text only). — **shipped in v2.3.0** in **Subnet, chmod & HTTP status** |
@@ -517,8 +517,16 @@ font via fontkit for watermarks/numbers so non-Latin input works.
       Includes a messy sample CSV. Caps: 30 MB, 100,000 processed rows. 13 unit
       tests cover parsing, delimiter detection, quoting, transforms, sorting,
       filtering, replacement, CSV/TSV output and typed XLSX rows. M/T.
-- [~] **JSON tools** — format/validate/minify, tree view, JSON ↔ YAML ↔ XML ↔
-      CSV (js-yaml); JSONPath-ish query/parking lot. S/S.
+- [~] **JSON tools** — format/validate/minify (existing **JSON formatter**),
+      plus in v2.3.0 **JSON, YAML, XML & CSV converter**: own zero-dependency
+      YAML emitter + practical-subset parser (block/flow collections, quoted
+      and plain scalars, comments, literal/folded block scalars, round-trip
+      tests), JSON ↔ XML (XML declaration, `@attribute` keys, `#text`, arrays
+      as repeated `<item>`, key sanitising, entity/CDATA/comment handling and
+      line-numbered errors), CSV ↔ JSON / XML / SQL INSERTs with type
+      coercion, quoting and an optional `items` array unwrap; CSV split by row
+      count into a ZIP with the header repeated. Still deferred: JSON tree view
+      and JSONPath-ish query. S/S.
 - [ ] **Markdown editor & preview** — `marked` + DOMPurify, GFM tables/task
       lists, live preview, export `.md`/`.html`/PDF (print). M/S.
 - [ ] **Text / HTML / Markdown / DOCX → PDF** — one converter page: detect type,
