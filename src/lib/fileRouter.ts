@@ -70,6 +70,7 @@ const KIND_TOOLS: Record<FileKind, string[]> = {
     "photo-editor",
     "image-gray",
     "image-upscale",
+    "image-split",
     "image-converter",
     "image-collage",
     "image-watermark",

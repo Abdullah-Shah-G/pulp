@@ -209,8 +209,8 @@ builds with `VITE_BASE=/pulp/`, copies `index.html` to `404.html` and deploys
 
 ## Current release state
 
-- `v2.3.0` (in progress on local `main`, not yet pushed/tagged): **60 tools**
-  — 9 new tools and 2 extensions since v2.2.0 from the competitor sweep in
+- `v2.3.0` (in progress on local `main`, not yet pushed/tagged): **61 tools**
+  — 10 new tools and 2 extensions since v2.2.0 from the competitor sweep in
   `TOOLS-TODO.md`: Barcode generator (Code 128, EAN-13/UPC-A/EAN-8, Code 39,
   ITF-14, SVG/PNG + bulk ZIP), Date/number/size formatters, HTML-entity/hex/
   binary/decimal text encoders in Base64 & URL encoder, Subnet/chmod/HTTP
@@ -219,10 +219,11 @@ builds with `VITE_BASE=/pulp/`, copies `index.html` to `404.html` and deploys
   PDF), Merge PDF and images (PDFs + photos, images before/after/after page N),
   PPTX, ODP & EPUB to PDF (text-only rebuild: slide titles/paragraphs/notes
   and EPUB chapters with headings, paragraphs and lists), Image to grayscale
-  (6 presets, before/after split) and Image upscaler (1.5–8×, stepped bicubic /
-  unsharp mask / nearest neighbour, 40 MP output cap). 70 Vitest files / 793
-  tests; static SEO 60 tool pages, sitemap 66 URLs; shell 23 files / ~748 KB.
-  9 sweep items still queued (A13–A17, A19, A29–A31 in `TOOLS-TODO.md`);
+  (6 presets, before/after split), Image upscaler (1.5–8×, stepped bicubic /
+  unsharp mask / nearest neighbour, 40 MP output cap) and Image splitter
+  (grid or fixed tiles, overlap, preview, ZIP). 71 Vitest files / 800 tests;
+  static SEO 61 tool pages, sitemap 67 URLs; shell 23 files / ~749 KB. 8 sweep
+  items still queued (A13, A14, A16, A17, A19, A29–A31 in `TOOLS-TODO.md`);
   README/PRIVACY/screenshots still describe v2.2.0 and need updating before the
   v2.3.0 push/release.
 - `v2.2.0` (released, live at https://abdullah-shah-g.github.io/pulp/):

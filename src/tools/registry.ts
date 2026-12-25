@@ -164,6 +164,15 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["upscale", "enlarge", "resize", "scale", "bigger", "sharpen", "2x", "4x", "interpolation", "photo"],
     load: () => import("./image-upscale/UpscaleTool"),
   },
+{
+    slug: "image-split",
+    title: "Image splitter",
+    tagline: "Cut a photo into a grid of tiles or fixed-size pieces with optional overlap, preview the grid and download every tile as a ZIP.",
+    category: "image",
+    icon: Grid2x2,
+    keywords: ["split", "tiles", "grid", "cut", "divide", "crop", "slice", "zip", "instagram", "print"],
+    load: () => import("./image-split/SplitImageTool"),
+  },
   {
     slug: "image-converter",
     title: "Image converter",
