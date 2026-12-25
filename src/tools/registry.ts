@@ -28,6 +28,7 @@ import {
   Ruler,
   Scissors,
   Shapes,
+  Share2,
   ShieldCheck,
   Spline,
   SlidersHorizontal,
@@ -150,6 +151,15 @@ export const TOOLS: ToolMeta[] = [
     icon: Spline,
     keywords: ["trace", "vectorize", "vectorise", "svg", "png", "jpg", "logo", "outline", "imagetracer"],
     load: () => import("./trace/TraceTool"),
+  },
+  {
+    slug: "social-card",
+    title: "Social card maker",
+    tagline: "Turn a photo into exact-size social and OG images with smart crop, letterbox and title text.",
+    category: "image",
+    icon: Share2,
+    keywords: ["social", "og", "open graph", "twitter", "instagram", "youtube", "thumbnail", "linkedin", "card", "title", "share"],
+    load: () => import("./social/SocialCardTool"),
   },
   {
     slug: "favicon-generator",

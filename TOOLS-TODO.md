@@ -184,8 +184,13 @@ Weight: **T** < 30 KB gz · **S** < 150 KB · **M** < 1 MB · **L** WASM 1–10 
       magic" — flat pixel shapes, not smooth curves or fonts. S/T.
 - [x] **Favicon & app-icon generator** — 16/32/48/180/192/512 + maskable,
       `favicon.ico` (pack ICO in JS), manifest snippet, ZIP. S/T.
-- [ ] **Social & OG image maker** — exact presets (IG post/story, X, YouTube
-      thumb, LinkedIn, OG 1200×630) with smart crop/letterbox and title text. S/T.
+- [x] **Social & OG image maker** — shipped in v2.2.0 as **Social card maker**:
+      six exact-size presets (OG/link preview 1200×630, Instagram post 1080×1080,
+      story 1080×1920, X post 1600×900, YouTube thumbnail 1280×720, LinkedIn
+      1200×627), focal-point cover crop or letterbox with a background colour,
+      title + optional subtitle in locally bundled Bricolage Grotesque with
+      position, size, colour and optional gradient scrim, PNG/JPEG/WebP export
+      at exact pixels. S/T.
 - [x] **Collage / combine images** — shipped in v2.1.1 as **Image collage**:
       up to 12 images, grid (1–6 columns)/row/column, gap, padding, background
       colour, cover/contain cell fit, 6000 px longest-side cap, PNG/JPEG/WebP
