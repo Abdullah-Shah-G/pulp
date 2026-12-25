@@ -215,9 +215,13 @@ Weight: **T** < 30 KB gz · **S** < 150 KB · **M** < 1 MB · **L** WASM 1–10 
       ICC profiles are kept; other formats fall back to re-encoding as PNG.
       Shows before/after size and entry counts. Sample photo carries a
       synthetic EXIF block (clearly fake values). S/T.
-- [~] **Image colour tools** — eyedropper/colour picker, dominant palette
-      extraction, gradient generator, HEX/RGB/HSL/OKLCH converter, WCAG contrast
-      checker. S/T.
+- [x] **Image colour tools** — completed in v2.2.0 inside the existing
+      **Colour tools** page: HEX/RGB/HSL/OKLCH converter (CSS Color 4 OKLCH
+      matrices), eyedropper over a dropped image (click/drag any pixel to set
+      the current colour), six-colour dominant palette via median cut with
+      pixel-share percentages (transparent pixels skipped), CSS gradient
+      generator (linear angle or radial, optional 50% middle stop, live preview
+      + copyable CSS), tints/shades and the WCAG contrast checker. S/T.
 - [ ] **Passport / ID photo sheet** — preset sizes, face-position guide, print
       sheet (4×6, A4) at 300 dpi with cut guides. M/T.
 - [ ] **GIF maker** — images → animated GIF (gifenc), frame delay, loop, size. M/S.

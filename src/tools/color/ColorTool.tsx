@@ -1,11 +1,13 @@
 import { useMemo, useState } from "react";
-import { ArrowLeftRight, Check, Contrast, Pipette, SwatchBook, X } from "lucide-react";
+import { ArrowLeftRight, Blend, Check, Contrast, Pipette, SwatchBook, X } from "lucide-react";
 import CopyButton from "../../components/CopyButton";
 import Notice from "../../components/Notice";
 import ToolFrame from "../../components/ToolFrame";
 import {
+  buildGradient,
   contrastReport,
   formatHsl,
+  formatOklch,
   formatRgb,
   hexToRgb,
   hslToRgb,
@@ -17,6 +19,7 @@ import {
   type Rgb,
 } from "../../lib/color";
 import { getTool } from "../registry";
+import ImageSampler from "./ImageSampler";
 
 const meta = getTool("color-tools")!;
 
@@ -112,6 +115,11 @@ export default function ColorTool() {
   const [hexText, setHexText] = useState(DEFAULT_HEX);
   const [fgText, setFgText] = useState(DEFAULT_FG);
   const [bgText, setBgText] = useState(DEFAULT_BG);
+  const [gradientType, setGradientType] = useState<"linear" | "radial">("linear");
+  const [gradientTo, setGradientTo] = useState("#6ee7c8");
+  const [gradientViaOn, setGradientViaOn] = useState(false);
+  const [gradientVia, setGradientVia] = useState("#ffb454");
+  const [gradientAngle, setGradientAngle] = useState(135);
 
   const hex = rgbToHex(rgb);
   const hexValid = parseColor(hexText) !== null && hexToRgb(hexText) !== null;
@@ -158,6 +166,16 @@ export default function ColorTool() {
     { label: "Large text · AA", note: "3 : 1 or more, 24px+ or 18.66px bold", pass: report.largeAA },
     { label: "Large text · AAA", note: "4.5 : 1 or more, large text", pass: report.largeAAA },
   ];
+
+  const gradientToParsed = parseColor(gradientTo);
+  const gradientViaParsed = parseColor(gradientVia);
+  const gradientCss = buildGradient({
+    from: hex,
+    to: gradientToParsed ? rgbToHex(gradientToParsed) : gradientTo.trim(),
+    via: gradientViaOn && gradientViaParsed ? rgbToHex(gradientViaParsed) : null,
+    angle: gradientAngle,
+    type: gradientType,
+  });
 
   return (
     <ToolFrame meta={meta}>
@@ -244,9 +262,18 @@ export default function ColorTool() {
                   <code className="block break-all font-mono text-[13px] text-paper">{formatRgb(rgb)}</code>
                   <p className="field-label mb-2 mt-4">HSL</p>
                   <code className="block break-all font-mono text-[13px] text-paper">{formatHsl(hsl)}</code>
+                  <p className="field-label mb-2 mt-4">OKLCH</p>
+                  <code className="block break-all font-mono text-[13px] text-paper" data-testid="color-oklch">
+                    {formatOklch(rgb)}
+                  </code>
                   <div className="mt-4 flex flex-wrap gap-1.5">
                     <CopyButton text={formatRgb(rgb)} label="RGB" className="btn btn-secondary px-2.5 py-1.5 text-[11.5px]" />
                     <CopyButton text={formatHsl(hsl)} label="HSL" className="btn btn-secondary px-2.5 py-1.5 text-[11.5px]" />
+                    <CopyButton
+                      text={formatOklch(rgb)}
+                      label="OKLCH"
+                      className="btn btn-secondary px-2.5 py-1.5 text-[11.5px]"
+                    />
                   </div>
                 </div>
 
@@ -356,6 +383,8 @@ export default function ColorTool() {
               </div>
             </div>
           </section>
+
+          <ImageSampler onPick={updateFromRgb} />
         </div>
 
         <div className="flex flex-col gap-4">
@@ -525,10 +554,142 @@ export default function ColorTool() {
             </div>
           </section>
 
+          <section className="panel p-4 sm:p-5" aria-label="Gradient generator">
+            <div className="flex items-start gap-2.5">
+              <Blend size={16} className="mt-0.5 shrink-0 text-flame" aria-hidden="true" />
+              <div>
+                <p className="field-label">CSS gradient generator</p>
+                <p className="hint mt-0.5">Starts from the current colour. Copy the CSS straight into a stylesheet.</p>
+              </div>
+            </div>
+
+            <div
+              className="mt-3 h-28 rounded-[4px] border border-rule"
+              style={{ backgroundImage: gradientCss }}
+              data-testid="gradient-preview"
+              aria-label="Gradient preview"
+            />
+
+            <div className="mt-3 grid gap-3 sm:grid-cols-2">
+              <div>
+                <p className="field-label">From (current colour)</p>
+                <div className="mt-1.5 flex items-center gap-2">
+                  <span
+                    className="inline-block h-9 w-11 shrink-0 rounded-[3px] border border-rule"
+                    style={{ backgroundColor: hex }}
+                    aria-hidden="true"
+                  />
+                  <code className="font-mono text-[12.5px] uppercase text-paper">{hex}</code>
+                </div>
+              </div>
+              <div>
+                <label htmlFor="gradient-to" className="field-label">
+                  To
+                </label>
+                <div className="mt-1.5 flex items-center gap-2">
+                  <input
+                    id="gradient-to-picker"
+                    type="color"
+                    value={gradientToParsed ? rgbToHex(gradientToParsed) : "#6ee7c8"}
+                    onChange={(event) => setGradientTo(event.target.value)}
+                    className="h-9 w-11 shrink-0 cursor-pointer rounded-[3px] border border-rule bg-ink p-1"
+                    aria-label="Gradient end colour picker"
+                  />
+                  <input
+                    id="gradient-to"
+                    type="text"
+                    value={gradientTo}
+                    onChange={(event) => setGradientTo(event.target.value)}
+                    spellCheck={false}
+                    autoComplete="off"
+                    className={`input-dark font-mono text-[12.5px] uppercase ${gradientToParsed ? "" : "border-flame"}`}
+                  />
+                </div>
+              </div>
+            </div>
+            {!gradientToParsed && (
+              <p className="hint text-amber">Enter a valid hex colour for the end stop; the preview keeps the last valid CSS value.</p>
+            )}
+
+            <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+              <label className="inline-flex cursor-pointer items-center gap-2 text-[12.5px] text-paper-dim">
+                <input
+                  type="checkbox"
+                  checked={gradientViaOn}
+                  onChange={(event) => setGradientViaOn(event.target.checked)}
+                  className="h-4 w-4 accent-[#ff5a36]"
+                />
+                Middle stop
+              </label>
+              {gradientViaOn && (
+                <>
+                  <input
+                    id="gradient-via-picker"
+                    type="color"
+                    value={gradientViaParsed ? rgbToHex(gradientViaParsed) : "#ffb454"}
+                    onChange={(event) => setGradientVia(event.target.value)}
+                    className="h-8 w-11 shrink-0 cursor-pointer rounded-[3px] border border-rule bg-ink p-1"
+                    aria-label="Gradient middle colour picker"
+                  />
+                  <code className="font-mono text-[12px] uppercase text-paper-dim">
+                    {gradientViaParsed ? rgbToHex(gradientViaParsed) : "—"} · 50%
+                  </code>
+                </>
+              )}
+              <div className="seg ml-auto grid-cols-2" role="group" aria-label="Gradient type">
+                <button
+                  type="button"
+                  className="seg-btn"
+                  aria-pressed={gradientType === "linear"}
+                  onClick={() => setGradientType("linear")}
+                >
+                  Linear
+                </button>
+                <button
+                  type="button"
+                  className="seg-btn"
+                  aria-pressed={gradientType === "radial"}
+                  onClick={() => setGradientType("radial")}
+                >
+                  Radial
+                </button>
+              </div>
+            </div>
+
+            {gradientType === "linear" && (
+              <div className="mt-3">
+                <div className="flex items-baseline justify-between gap-2">
+                  <label htmlFor="gradient-angle" className="field-label">
+                    Angle
+                  </label>
+                  <span className="font-mono text-[10.5px] tabular-nums text-mute">{gradientAngle}°</span>
+                </div>
+                <input
+                  id="gradient-angle"
+                  type="range"
+                  min={0}
+                  max={360}
+                  step={1}
+                  value={gradientAngle}
+                  onChange={(event) => setGradientAngle(Number(event.currentTarget.value))}
+                  className="range mt-1.5"
+                />
+              </div>
+            )}
+
+            <div className="mt-3 rounded-[3px] border border-rule bg-[#070a09] px-3 py-2.5">
+              <code className="block break-all font-mono text-[11.5px] leading-relaxed text-paper" data-testid="gradient-css">
+                {gradientCss}
+              </code>
+            </div>
+            <CopyButton text={gradientCss} label="Copy CSS" className="btn btn-secondary mt-2 px-3 py-1.5 text-[12px]" />
+          </section>
+
           <Notice tone="info">
-            Conversions are exact sRGB ↔ HSL maths and run in this tab. Alpha isn&apos;t included: 8-digit hex,{" "}
-            <code>rgba()</code> and <code>hsla()</code> inputs are read for their colour with alpha dropped. Tints and
-            shades mix in sRGB space, the same way design tools usually do.
+            Conversions are exact sRGB ↔ HSL maths and run in this tab; OKLCH uses the CSS Color 4 reference matrices (D65
+            white). Alpha isn&apos;t included: 8-digit hex, <code>rgba()</code> and <code>hsla()</code> inputs are read for
+            their colour with alpha dropped. Tints and shades mix in sRGB space, the same way design tools usually do, and
+            palette extraction uses median cut over the opaque pixels of an image resized to at most 1400 px.
           </Notice>
         </div>
       </div>
