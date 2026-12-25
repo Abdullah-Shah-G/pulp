@@ -10,11 +10,16 @@ import {
   bytesToDataUrl,
   decodeBase64Image,
   decodeBase64Text,
+  decodeHtmlEntities,
+  decodeTextBytes,
   decodeUrlText,
   encodeBase64Text,
+  encodeHtmlEntities,
+  encodeTextBytes,
   encodeUrlText,
   utf8ByteLength,
   wrapBase64,
+  type HtmlEntityMode,
   type UrlMode,
 } from "../../lib/encoding";
 import { downloadBlob, downloadText, readBytes, safeStem } from "../../lib/files";
@@ -25,13 +30,23 @@ import { getTool } from "../registry";
 const meta = getTool("base64-encoder")!;
 const MAX_FILE = 25 * 1024 * 1024;
 
-type Tab = "base64" | "url" | "file";
+type Tab = "base64" | "url" | "text" | "file";
 type Direction = "encode" | "decode";
 type FileFormat = "base64" | "dataurl";
+type TextEncodingId = "entities" | "hex" | "binary" | "decimal";
 
 const SAMPLE_BASE64 = "All For One keeps files on your device — café, 東京, ✓";
 const SAMPLE_URL = "hello world & café — 50% off / 東京?next=/tools";
 const SAMPLE_FILE_TEXT = "All For One sample note\nKept on this device — never uploaded. ✓\n";
+const SAMPLE_ENTITIES = `<a href="/tools/encode" title="Encode & decode">Café & 東京 → ✓</a>`;
+const SAMPLE_BYTES = "All For One ✓";
+
+const TEXT_ENCODINGS: Array<{ id: TextEncodingId; label: string }> = [
+  { id: "entities", label: "HTML entities" },
+  { id: "hex", label: "Hex bytes" },
+  { id: "binary", label: "Binary" },
+  { id: "decimal", label: "Decimal bytes" },
+];
 
 interface FileInfo {
   name: string;
@@ -51,6 +66,34 @@ export default function EncodeTool() {
   const [fileFormat, setFileFormat] = useState<FileFormat>("base64");
   const [fileBusy, setFileBusy] = useState(false);
   const [fileError, setFileError] = useState<string | null>(null);
+  const [textEncoding, setTextEncoding] = useState<TextEncodingId>("entities");
+  const [entityMode, setEntityMode] = useState<HtmlEntityMode>("special");
+  const [byteSeparator, setByteSeparator] = useState(" ");
+  const [byteUppercase, setByteUppercase] = useState(true);
+  const [bytePrefix, setBytePrefix] = useState(false);
+
+  const textState = useMemo(() => {
+    if (input.length === 0) return { output: "", error: null as string | null, bytes: 0, note: "" };
+    if (textEncoding === "entities") {
+      const result = direction === "encode" ? encodeHtmlEntities(input, entityMode) : decodeHtmlEntities(input);
+      return {
+        output: result.output,
+        error: result.error,
+        bytes: utf8ByteLength(result.output),
+        note: `${result.replacements} ${result.replacements === 1 ? "character" : "characters"} ${direction === "encode" ? "encoded" : "decoded"}`,
+      };
+    }
+    if (direction === "encode") {
+      const result = encodeTextBytes(input, textEncoding === "hex" ? "hex" : "binary", {
+        separator: byteSeparator === "space" ? " " : byteSeparator,
+        uppercase: byteUppercase,
+        prefix: bytePrefix,
+      });
+      return { output: result.output, error: result.error, bytes: result.bytes, note: `${result.bytes} UTF-8 ${result.bytes === 1 ? "byte" : "bytes"}` };
+    }
+    const result = decodeTextBytes(input, textEncoding);
+    return { output: result.output, error: result.error, bytes: result.bytes, note: `${result.bytes} ${result.bytes === 1 ? "byte" : "bytes"} decoded` };
+  }, [bytePrefix, byteSeparator, byteUppercase, direction, entityMode, input, textEncoding]);
 
   const base64State = useMemo(() => {
     if (input.length === 0) return { output: "", error: null as string | null, invalidUtf8: false, bytes: 0 };
@@ -118,9 +161,9 @@ export default function EncodeTool() {
 
   const fileIsImage = tab === "file" && file !== null && file.type.startsWith("image/") && file.size <= 15 * 1024 * 1024;
 
-  const output = tab === "base64" ? base64State.output : tab === "url" ? urlState.output : fileOutput;
-  const error = tab === "base64" ? base64State.error : tab === "url" ? urlState.error : null;
-  const totalBytes = tab === "file" ? new Blob([output]).size : tab === "base64" ? base64State.bytes : urlState.bytes;
+  const output = tab === "base64" ? base64State.output : tab === "url" ? urlState.output : tab === "text" ? textState.output : fileOutput;
+  const error = tab === "base64" ? base64State.error : tab === "url" ? urlState.error : tab === "text" ? textState.error : null;
+  const totalBytes = tab === "file" ? new Blob([output]).size : tab === "base64" ? base64State.bytes : tab === "url" ? urlState.bytes : new Blob([output]).size;
 
   const loadFile = async (picked: File) => {
     setFileError(null);
@@ -172,7 +215,9 @@ export default function EncodeTool() {
 
   const loadSampleText = () => {
     setDirection("encode");
-    setInput(tab === "url" ? SAMPLE_URL : SAMPLE_BASE64);
+    if (tab === "url") setInput(SAMPLE_URL);
+    else if (tab === "text") setInput(direction === "encode" && textEncoding !== "entities" ? SAMPLE_BYTES : SAMPLE_ENTITIES);
+    else setInput(SAMPLE_BASE64);
   };
 
   const clearInput = () => {
@@ -191,9 +236,13 @@ export default function EncodeTool() {
         ? direction === "encode"
           ? "encoded.txt"
           : "decoded.txt"
-        : direction === "encode"
-          ? "url-encoded.txt"
-          : "url-decoded.txt";
+        : tab === "text"
+          ? direction === "encode"
+            ? `${textEncoding}-encoded.txt`
+            : `${textEncoding}-decoded.txt`
+          : direction === "encode"
+            ? "url-encoded.txt"
+            : "url-decoded.txt";
 
   const renderTextInput = (placeholder: string) => (
     <textarea
@@ -214,14 +263,17 @@ export default function EncodeTool() {
             <div className="flex flex-wrap items-end gap-4">
               <div>
                 <p className="field-label">What to encode</p>
-                <div className="seg mt-2 grid-cols-3" role="group" aria-label="Encoding mode">
-                  <button type="button" className="seg-btn" aria-pressed={tab === "base64"} onClick={() => switchTab("base64")}>
+                <div className="seg mt-2 grid-cols-4" role="group" aria-label="Encoding mode">
+                  <button type="button" className="seg-btn" aria-pressed={tab === "base64"} onClick={() => switchTab("base64")} data-testid="encode-tab-base64">
                     Base64
                   </button>
-                  <button type="button" className="seg-btn" aria-pressed={tab === "url"} onClick={() => switchTab("url")}>
+                  <button type="button" className="seg-btn" aria-pressed={tab === "url"} onClick={() => switchTab("url")} data-testid="encode-tab-url">
                     URL
                   </button>
-                  <button type="button" className="seg-btn" aria-pressed={tab === "file"} onClick={() => switchTab("file")}>
+                  <button type="button" className="seg-btn" aria-pressed={tab === "text"} onClick={() => switchTab("text")} data-testid="encode-tab-text">
+                    Entities / hex
+                  </button>
+                  <button type="button" className="seg-btn" aria-pressed={tab === "file"} onClick={() => switchTab("file")} data-testid="encode-tab-file">
                     File
                   </button>
                 </div>
@@ -264,6 +316,67 @@ export default function EncodeTool() {
                   >
                     <option value="component">Component (encodeURIComponent)</option>
                     <option value="full">Full URL (encodeURI)</option>
+                  </select>
+                </div>
+              )}
+
+              {tab === "text" && (
+                <div>
+                  <label htmlFor="text-encoding" className="field-label">
+                    Text encoding
+                  </label>
+                  <select
+                    id="text-encoding"
+                    className="select-dark mt-2 w-52"
+                    value={textEncoding}
+                    onChange={(event) => setTextEncoding(event.target.value as TextEncodingId)}
+                    data-testid="text-encoding"
+                  >
+                    {TEXT_ENCODINGS.map((entry) => (
+                      <option key={entry.id} value={entry.id}>
+                        {entry.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+
+              {tab === "text" && direction === "encode" && textEncoding === "entities" && (
+                <div>
+                  <label htmlFor="entity-mode" className="field-label">
+                    Which characters
+                  </label>
+                  <select
+                    id="entity-mode"
+                    className="select-dark mt-2 w-56"
+                    value={entityMode}
+                    onChange={(event) => setEntityMode(event.target.value as HtmlEntityMode)}
+                    data-testid="entity-mode"
+                  >
+                    <option value="special">HTML special: &amp; &lt; &gt; &quot; &apos; only</option>
+                    <option value="nonAscii">Special + non-ASCII (names/numbers)</option>
+                    <option value="all">Every character (numeric references)</option>
+                  </select>
+                </div>
+              )}
+
+              {tab === "text" && textEncoding !== "entities" && (
+                <div>
+                  <label htmlFor="byte-separator" className="field-label">
+                    Byte separator
+                  </label>
+                  <select
+                    id="byte-separator"
+                    className="select-dark mt-2 w-40"
+                    value={byteSeparator}
+                    onChange={(event) => setByteSeparator(event.target.value)}
+                    data-testid="byte-separator"
+                  >
+                    <option value=" ">Space</option>
+                    <option value=":">Colon</option>
+                    <option value="-">Hyphen</option>
+                    <option value=",">Comma</option>
+                    <option value="">None</option>
                   </select>
                 </div>
               )}
@@ -339,6 +452,28 @@ export default function EncodeTool() {
                 />
                 Treat <code>+</code> as a space (HTML form / query strings)
               </label>
+            )}
+            {tab === "text" && textEncoding !== "entities" && direction === "encode" && (
+              <>
+                <label className="flex items-center gap-2 text-[12.5px] text-paper-dim">
+                  <input type="checkbox" className="checkbox" checked={byteUppercase} onChange={(event) => setByteUppercase(event.target.checked)} data-testid="byte-uppercase" />
+                  Uppercase hex
+                </label>
+                <label className="flex items-center gap-2 text-[12.5px] text-paper-dim">
+                  <input type="checkbox" className="checkbox" checked={bytePrefix} onChange={(event) => setBytePrefix(event.target.checked)} data-testid="byte-prefix" />
+                  Add 0x / 0b prefix per byte
+                </label>
+              </>
+            )}
+            {tab === "text" && textEncoding !== "entities" && direction === "decode" && (
+              <span className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-mute">
+                Accepts spaced groups or one continuous string · bytes are decoded as UTF-8
+              </span>
+            )}
+            {tab === "text" && textEncoding === "entities" && (
+              <span className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-mute">
+                Named &amp; numeric references · unknown entities stay untouched
+              </span>
             )}
             {tab === "base64" && (
               <span className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-mute">
@@ -445,9 +580,17 @@ export default function EncodeTool() {
                   ? direction === "encode"
                     ? "Type or paste text to encode as Base64…"
                     : "Paste Base64 to decode back to text…"
-                  : direction === "encode"
-                    ? "Type or paste text to percent-encode…"
-                    : "Paste an encoded URL or query value to decode…",
+                  : tab === "text"
+                    ? textEncoding === "entities"
+                      ? direction === "encode"
+                        ? "Type or paste text or HTML to encode entities in…"
+                        : "Paste HTML with entities (&amp; &#169; &#x1F600;) to decode…"
+                      : direction === "encode"
+                        ? "Type or paste text to show its UTF-8 bytes…"
+                        : "Paste hex, binary or decimal bytes to decode to text…"
+                    : direction === "encode"
+                      ? "Type or paste text to percent-encode…"
+                      : "Paste an encoded URL or query value to decode…",
               )
             )}
           </section>
@@ -570,6 +713,23 @@ export default function EncodeTool() {
               single query value or path segment. <span className="text-paper">Full URL</span> leaves separators such as{" "}
               <code>/</code>, <code>?</code> and <code>&amp;</code> alone. Decoding is strict: a lone <code>%</code> is
               an error.
+            </>
+          )}
+          {tab === "text" && textEncoding === "entities" && (
+            <>
+              <span className="text-paper">HTML entities</span>: &quot;special&quot; converts <code>&amp; &lt; &gt; &quot; &apos;</code>{" "}
+              (the apostrophe becomes <code>&amp;#39;</code>); &quot;special + non-ASCII&quot; also turns accents, symbols and CJK
+              into named references (© → <code>&amp;copy;</code>, → → <code>&amp;rarr;</code>) or decimal numbers; &quot;every
+              character&quot; writes numeric references for everything. Decoding understands named, decimal and hex
+              references and leaves unknown ones untouched.
+            </>
+          )}
+          {tab === "text" && textEncoding !== "entities" && (
+            <>
+              <span className="text-paper">Hex, binary and decimal bytes</span> work on the UTF-8 bytes of the text (so
+              &quot;é&quot; is two bytes, <code>c3 a9</code>). When decoding you can paste spaced groups such as{" "}
+              <code>41 42 c3 a9</code>, <code>0x41 0x42</code>, or one continuous string like <code>4142c3a9</code>; a single
+              byte width is required for continuous input.
             </>
           )}
           {tab === "file" && (

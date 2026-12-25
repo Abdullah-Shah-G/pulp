@@ -203,8 +203,8 @@ network (planned for this release):**
 | A24 | **Subnet calculator** | IT-Tools, clean.tools | IPv4 CIDR: network/broadcast/first/last/host count, mask/wildcard, class, private; IPv4-in-CIDR membership check. |
 | A25 | **Chmod calculator** | IT-Tools | rwx checkboxes for owner/group/other ↔ octal ↔ symbolic (`u=rwx,g=rx,o=x`); sticky/setuid/setgid display. |
 | A26 | **HTTP status lookup** | clean.tools, IT-Tools | Searchable 1xx–5xx reference with names, meanings, common causes, RFC links (text only). |
-| A27 | **HTML entity encoder** | clean.tools | Named + numeric entity encode/decode, only special characters or all non-ASCII, live table. |
-| A28 | **Number formatter / hex–binary–text converter** | IT-Tools | Hex ↔ decimal ↔ binary ↔ text bytes, endianness toggle, UTF-8 inspector (codepoints, bytes, grapheme count). |
+| A27 | **HTML entity encoder** | clean.tools | Named + numeric entity encode/decode, only special characters or all non-ASCII, live table. — **shipped in v2.3.0** in Base64 & URL encoder (Entities / hex tab) |
+| A28 | **Number formatter / hex–binary–text converter** | IT-Tools | Hex ↔ decimal ↔ binary ↔ text bytes, endianness toggle, UTF-8 inspector (codepoints, bytes, grapheme count). — **hex/binary/text shipped in v2.3.0** in Base64 & URL encoder; number formatter shipped as **Date, number & size formatters** |
 | A29 | **Markdown editor & preview** | IT-Tools, clean.tools | Own GFM-subset renderer (headings, lists, tables, task lists, code fences, blockquotes, links with `rel`, raw HTML escaped), live preview, export `.md`/`.html`; no dependency. |
 | A30 | **Invoice generator** | clean.tools, TinyWow (templates) | Sender/client, line items, tax, discount, currency, notes → clean PDF via pdf-lib (lazy); print + PDF download. |
 | A31 | **Diff / compare text — word & character mode** | clean.tools | Extend Text diff with word- and character-level diff built on the existing `pdfCompare` word LCS. |
@@ -631,7 +631,16 @@ Fast wins — pure JS, no files, all run instantly and offline in the shell.
       held only in tab memory, warns on unsupported algorithms, saves payload
       JSON. (Non-HMAC tokens decode but are not verified; no standalone
       generic HMAC tool.) S/T.
-- [~] **Base64 / URL / HTML-entity / hex / binary encoders**. S/T.
+- [x] **Base64 / URL / HTML-entity / hex / binary encoders** — completed in
+      v2.3.0 inside **Base64 & URL encoder** (new **Entities / hex** tab):
+      HTML entity encode (special-only / special + non-ASCII with named or
+      numeric references / every character as numeric references) and decode
+      (named, decimal, hex; unknown references stay untouched); hex, binary and
+      decimal byte encoders for UTF-8 text with separator, uppercase and
+      0x/0b prefix options, and decoders that accept spaced groups or one
+      continuous string (fixed 2-digit hex / 8-digit binary groups) with clear
+      errors for malformed bytes. Base64/URL/file tabs unchanged. 9 new unit
+      tests in `test/encoding.test.ts` (23 total) + 11 browser checks. S/T.
 - [x] **Regex tester** — shipped in v2.2.0 as **Regex tester**
       (`src/lib/regex.ts`, `src/tools/regex/RegexTool.tsx`): live JavaScript
       regex testing with flags g/i/m/s/u toggles, pattern and test-text

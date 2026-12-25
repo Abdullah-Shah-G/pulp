@@ -5,16 +5,94 @@ import {
   bytesToDataUrl,
   decodeBase64Image,
   decodeBase64Text,
+  decodeHtmlEntities,
+  decodeTextBytes,
   decodeUrlText,
-  imageExtensionForMime,
-  sniffImageMime,
   encodeBase64Text,
+  encodeHtmlEntities,
+  encodeTextBytes,
   encodeUrlText,
+  imageExtensionForMime,
   parseDataUrl,
+  sniffImageMime,
   textToDataUrl,
   utf8ByteLength,
   wrapBase64,
 } from "../src/lib/encoding";
+
+describe("HTML entities", () => {
+  it("encodes special characters with named entities where available", () => {
+    expect(encodeHtmlEntities("<a href=\"x\">&</a>", "special").output).toBe("&lt;a href=&quot;x&quot;&gt;&amp;&lt;/a&gt;");
+    expect(encodeHtmlEntities("a & b", "special").output).toBe("a &amp; b");
+    expect(encodeHtmlEntities("'quote'", "special").output).toBe("&#39;quote&#39;");
+    expect(encodeHtmlEntities("", "special")).toEqual({ output: "", replacements: 0, error: null });
+  });
+
+  it("also encodes non-ASCII characters in nonAscii mode using names or numeric refs", () => {
+    const result = encodeHtmlEntities("café © → 東京", "nonAscii");
+    expect(result.output).toBe("caf&#233; &copy; &rarr; &#26481;&#20140;");
+    expect(result.replacements).toBe(5);
+    // In special mode, accents stay literal.
+    expect(encodeHtmlEntities("café ©", "special").output).toBe("café ©");
+  });
+
+  it("encodes every character as a numeric reference in all mode", () => {
+    expect(encodeHtmlEntities("A<", "all").output).toBe("&#65;&#60;");
+    expect(encodeHtmlEntities("é", "all").output).toBe("&#xE9;");
+  });
+
+  it("decodes named, decimal and hex references and leaves unknown ones alone", () => {
+    const decoded = decodeHtmlEntities("&lt;p&gt; &copy; &#169; &#x1F600; &nbsp; &bogus; &amp;");
+    expect(decoded.output).toBe("<p> © © 😀 \u00a0 &bogus; &");
+    expect(decoded.replacements).toBe(7);
+    expect(decodeHtmlEntities("&amp").output).toBe("&amp");
+    expect(decodeHtmlEntities("&#xD800;").output).toBe("&#xD800;");
+    expect(decodeHtmlEntities("").replacements).toBe(0);
+  });
+
+  it("round-trips text through encode then decode", () => {
+    const text = `"Hello" & <world> — café ✓`;
+    expect(decodeHtmlEntities(encodeHtmlEntities(text, "nonAscii").output).output).toBe(text);
+    expect(decodeHtmlEntities(encodeHtmlEntities(text, "all").output).output).toBe(text);
+  });
+});
+
+describe("hex and binary text encoding", () => {
+  it("encodes UTF-8 text to hex and binary octets", () => {
+    const hex = encodeTextBytes("AB", "hex");
+    expect(hex.output).toBe("41 42");
+    expect(hex.bytes).toBe(2);
+    expect(encodeTextBytes("AB", "hex", { uppercase: true, separator: ":", prefix: true }).output).toBe("0x41:0x42");
+    expect(encodeTextBytes("AB", "binary").output).toBe("01000001 01000010");
+    expect(encodeTextBytes("é", "hex").output).toBe("c3 a9");
+    expect(encodeTextBytes("é", "binary", { separator: "" }).output).toBe("1100001110101001");
+    expect(encodeTextBytes("", "hex")).toEqual({ output: "", bytes: 0, error: null });
+  });
+
+  it("decodes hex, binary and decimal groups back to UTF-8 text", () => {
+    expect(decodeTextBytes("41 42 c3 a9", "hex").output).toBe("ABé");
+    expect(decodeTextBytes("0x41,0x42", "hex").output).toBe("AB");
+    expect(decodeTextBytes("4142", "hex").output).toBe("AB");
+    expect(decodeTextBytes("01000001 01000010", "binary").output).toBe("AB");
+    expect(decodeTextBytes("0100000101000010", "binary").output).toBe("AB");
+    expect(decodeTextBytes("65 66 195 169", "decimal").output).toBe("ABé");
+    expect(decodeTextBytes("   ", "hex")).toEqual({ output: "", bytes: 0, error: null });
+  });
+
+  it("reports clear errors for malformed input", () => {
+    expect(decodeTextBytes("123", "hex").error).toMatch(/even number of digits/i);
+    expect(decodeTextBytes("1010101", "binary").error).toMatch(/multiple of 8/i);
+    expect(decodeTextBytes("4G", "hex").error).toMatch(/isn't a hex byte/i);
+    expect(decodeTextBytes("00000002 00000001", "binary").error).toMatch(/isn't binary/i);
+    expect(decodeTextBytes("300", "decimal").error).toMatch(/isn't a decimal byte/i);
+  });
+
+  it("round-trips text through hex and binary", () => {
+    const text = "All For One — café 東京 ✓";
+    expect(decodeTextBytes(encodeTextBytes(text, "hex").output, "hex").output).toBe(text);
+    expect(decodeTextBytes(encodeTextBytes(text, "binary").output, "binary").output).toBe(text);
+  });
+});
 
 describe("Base64", () => {
   it("encodes ASCII and UTF-8 text", () => {

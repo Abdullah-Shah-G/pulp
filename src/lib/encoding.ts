@@ -150,6 +150,150 @@ export function sniffImageMime(bytes: Uint8Array): string | null {
   return null;
 }
 
+/* ------------------------------------------------------------------ */
+/* HTML entities, hex and binary text encoders                         */
+/* ------------------------------------------------------------------ */
+
+const NAMED_ENTITIES: Record<string, string> = {
+  amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: "\u00a0", copy: "©", reg: "®", trade: "™",
+  hellip: "…", mdash: "—", ndash: "–", lsquo: "‘", rsquo: "’", ldquo: "“", rdquo: "”", bull: "•",
+  middot: "·", deg: "°", plusmn: "±", times: "×", divide: "÷", frac12: "½", frac14: "¼", frac34: "¾",
+  sup2: "²", sup3: "³", micro: "µ", para: "¶", sect: "§", laquo: "«", raquo: "»", cent: "¢", pound: "£",
+  yen: "¥", euro: "€", larr: "←", uarr: "↑", rarr: "→", darr: "↓", harr: "↔", infin: "∞", ne: "≠",
+  le: "≤", ge: "≥", asymp: "≈", minus: "−", radic: "√", sum: "∑", prod: "∏", alpha: "α", beta: "β",
+  gamma: "γ", delta: "δ", pi: "π", sigma: "σ", omega: "ω", Omega: "Ω", Delta: "Δ", Sigma: "Σ", Pi: "Π",
+  hearts: "♥", spades: "♠", clubs: "♣", diams: "♦", check: "✓", cross: "✗", star: "★", ensp: "\u2002",
+  emsp: "\u2003", thinsp: "\u2009", zwj: "\u200d", zwnj: "\u200c", shy: "\u00ad",
+};
+const ASCII_ENTITY_NAMES: Record<string, string> = { "&": "amp", "<": "lt", ">": "gt", '"': "quot", "'": "apos" };
+/** Reverse lookup without the ASCII five, which have their own canonical names above. */
+const NAMED_ENTITY_LOOKUP = new Map<string, string>();
+for (const [name, character] of Object.entries(NAMED_ENTITIES)) {
+  if (character.length === 1 && character.charCodeAt(0) > 127 && !NAMED_ENTITY_LOOKUP.has(character)) NAMED_ENTITY_LOOKUP.set(character, name);
+}
+
+export type HtmlEntityMode = "special" | "nonAscii" | "all";
+
+export interface HtmlEntityResult {
+  output: string;
+  replacements: number;
+  error: string | null;
+}
+
+/** Encode text as HTML numeric/named character references. */
+export function encodeHtmlEntities(text: string, mode: HtmlEntityMode = "special"): HtmlEntityResult {
+  if (text.length === 0) return { output: "", replacements: 0, error: null };
+  let output = "";
+  let replacements = 0;
+  for (const character of text) {
+    const code = character.codePointAt(0)!;
+    let replacement: string | null = null;
+    if (mode === "all") {
+      replacement = code > 127 ? `&#x${code.toString(16).toUpperCase()};` : `&#${code};`;
+    } else if (character === "&" || character === "<" || character === ">" || character === '"' || character === "'") {
+      // In "special" mode use the HTML4 named entities (&quot;, &amp;, &lt;, &gt;) and a numeric ref for the apostrophe.
+      const name = ASCII_ENTITY_NAMES[character]!;
+      replacement = name === "apos" ? "&#39;" : `&${name};`;
+    } else if (mode === "nonAscii" && code > 127) {
+      replacement = NAMED_ENTITY_LOOKUP.has(character) ? `&${NAMED_ENTITY_LOOKUP.get(character)};` : `&#${code};`;
+    }
+    if (replacement !== null && replacement !== character) {
+      output += replacement;
+      replacements += 1;
+    } else {
+      output += character;
+    }
+  }
+  return { output, replacements, error: null };
+}
+
+/** Decode named and numeric HTML character references back to text. */
+export function decodeHtmlEntities(text: string): HtmlEntityResult {
+  if (text.length === 0) return { output: "", replacements: 0, error: null };
+  let replacements = 0;
+  const output = text.replace(/&(#x[0-9a-f]+|#\d+|[a-z][a-z0-9]*);/gi, (whole: string, body: string) => {
+    if (body[0] === "#") {
+      const code = body[1] === "x" || body[1] === "X" ? Number.parseInt(body.slice(2), 16) : Number.parseInt(body.slice(1), 10);
+      if (!Number.isFinite(code) || code < 0 || code > 0x10ffff || (code >= 0xd800 && code <= 0xdfff)) return whole;
+      replacements += 1;
+      return String.fromCodePoint(code);
+    }
+    const named = NAMED_ENTITIES[body] ?? NAMED_ENTITIES[body.toLowerCase()];
+    if (named === undefined) return whole;
+    replacements += 1;
+    return named;
+  });
+  return { output, replacements, error: null };
+}
+
+export type TextEncoding = "hex" | "binary";
+
+/** Convert UTF-8 bytes of a string to hex or binary octets. */
+export function encodeTextBytes(text: string, encoding: TextEncoding, options: { separator?: string; uppercase?: boolean; prefix?: boolean } = {}): { output: string; bytes: number; error: string | null } {
+  if (text.length === 0) return { output: "", bytes: 0, error: null };
+  const bytes = new TextEncoder().encode(text);
+  const separator = options.separator ?? " ";
+  const parts: string[] = [];
+  for (const byte of bytes) {
+    if (encoding === "hex") {
+      const part = byte.toString(16).padStart(2, "0");
+      parts.push(options.uppercase ? part.toUpperCase() : part);
+    } else {
+      parts.push(byte.toString(2).padStart(8, "0"));
+    }
+  }
+  const prefix = options.prefix ? (encoding === "hex" ? "0x" : "0b") : "";
+  return { output: parts.map((part) => `${prefix}${part}`).join(separator), bytes: bytes.length, error: null };
+}
+
+/** Parse hex, binary, or decimal byte groups back to UTF-8 text. */
+export function decodeTextBytes(input: string, encoding: "hex" | "binary" | "decimal"): { output: string; bytes: number; error: string | null } {
+  if (input.trim().length === 0) return { output: "", bytes: 0, error: null };
+  const cleaned = input.trim().replace(/0x/gi, "").replace(/0b/gi, "");
+  // Hex and binary groups must contain only their own digits; reject anything else explicitly.
+  const body = encoding === "hex" ? cleaned.replace(/[\s,;:._-]+/g, " ") : encoding === "binary" ? cleaned.replace(/[\s,;:._-]+/g, " ") : cleaned.replace(/[\s,;:._-]+/g, " ");
+  const allowed = encoding === "hex" ? /^[0-9a-fA-F ]+$/ : encoding === "binary" ? /^[01 ]+$/ : /^[0-9 ]+$/;
+  if (!allowed.test(body)) {
+    const bad = body.split(/[^0-9a-fA-F]/i).find((part) => part.length > 0 && encoding === "hex") ?? body.match(/[^0-9 ]+/)?.[0] ?? body;
+    return { output: "", bytes: 0, error: encoding === "hex" ? `"${bad}" isn't a hex byte (use 00–FF, two digits per byte).` : encoding === "binary" ? `"${bad}" isn't binary (use only 0 and 1, up to 8 digits per byte).` : `"${bad}" isn't a decimal byte (0–255).` };
+  }
+  const tokens = body.split(" ").filter((token) => token.length > 0);
+  // A single run with no separators is read as fixed-width groups (2 hex digits / 8 binary digits per byte).
+  let groups: string[];
+  if (tokens.length === 1 && encoding !== "decimal") {
+    const raw = tokens[0]!;
+    const width = encoding === "hex" ? 2 : 8;
+    if (raw.length % width !== 0) {
+      return { output: "", bytes: 0, error: encoding === "hex" ? "A continuous hex string needs an even number of digits (2 per byte)." : "A continuous binary string needs a multiple of 8 digits (one group per byte)." };
+    }
+    groups = raw.match(new RegExp(`.{${width}}`, "g")) ?? [];
+  } else {
+    groups = tokens;
+  }
+  const bytes = new Uint8Array(groups.length);
+  for (let index = 0; index < groups.length; index += 1) {
+    const token = groups[index]!;
+    let value: number;
+    if (encoding === "hex") {
+      if (!/^[0-9a-fA-F]{1,2}$/.test(token)) return { output: "", bytes: 0, error: `"${token}" isn't a hex byte (use 00–FF, two digits per byte).` };
+      value = Number.parseInt(token, 16);
+    } else if (encoding === "binary") {
+      if (!/^[01]{1,8}$/.test(token)) return { output: "", bytes: 0, error: `"${token}" isn't binary (use up to 8 digits of 0 and 1 per byte).` };
+      value = Number.parseInt(token, 2);
+    } else {
+      if (!/^\d{1,3}$/.test(token) || Number(token) > 255) return { output: "", bytes: 0, error: `"${token}" isn't a decimal byte (0–255).` };
+      value = Number(token);
+    }
+    bytes[index] = value;
+  }
+  try {
+    const output = new TextDecoder("utf-8", { fatal: false }).decode(bytes);
+    return { output, bytes: bytes.length, error: null };
+  } catch (caught) {
+    return { output: "", bytes: 0, error: caught instanceof Error ? caught.message : "Those bytes aren't valid UTF-8." };
+  }
+}
+
 export function imageExtensionForMime(mime: string): string {
   const map: Record<string, string> = {
     "image/png": "png",
