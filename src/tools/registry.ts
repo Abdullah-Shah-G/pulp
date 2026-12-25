@@ -35,6 +35,7 @@ import {
   PenLine,
   QrCode,
   RefreshCw,
+  ScanBarcode,
   Ruler,
   ScanSearch,
   Scissors,
@@ -514,6 +515,15 @@ export const TOOLS: ToolMeta[] = [
     icon: QrCode,
     keywords: ["qr", "qrcode", "wifi", "url", "png", "svg", "barcode"],
     load: () => import("./qr/QrTool"),
+  },
+  {
+    slug: "barcode-generator",
+    title: "Barcode generator",
+    tagline: "Make Code 128, EAN-13, UPC-A, EAN-8, Code 39 and ITF-14 barcodes as SVG or PNG, with check digits and bulk ZIP export.",
+    category: "everyday",
+    icon: ScanBarcode,
+    keywords: ["barcode", "code 128", "ean-13", "upc-a", "ean-8", "code 39", "itf-14", "svg", "png", "label", "sku", "bulk"],
+    load: () => import("./barcode/BarcodeTool"),
   },
   {
     slug: "password-generator",

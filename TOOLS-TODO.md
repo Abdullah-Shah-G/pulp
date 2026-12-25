@@ -162,6 +162,71 @@ What already exists and what we borrow / avoid:
 | [inyourbrowser.com](https://www.inyourbrowser.com/pdf-tools) | pdf-lib + pdf.js PDF tools | Exact browser PDF scope and honest compression caveats. |
 | [pdf4.dev](https://pdf4.dev/) | 20+ browser PDF tools | Notes on pdf-lib traps (orphan objects, form fields, coordinates). |
 | [TinyWow](https://tinywow.com/), iLovePDF, Smallpdf, Sejda, PDF24 | The upload-model incumbents | The jobs people actually search for; every one of them is a candidate tool. |
+
+### Competitor tool sweep (December 2026) — for v2.3.0
+
+Surveyed on 25 December 2026: **iLovePDF** (home + full tool nav), **Smallpdf**
+(home + full tool nav), **TinyWow** (tools index), **iLoveIMG** (home + full
+nav) and **11zon** (home + full nav). The upload-model sites cover a lot we
+already ship (merge/split/compress/images↔PDF/PDF→text/convert/watermark/page
+numbers/sign/forms/compare/crop/rotate/organize/extract/OCR/HEIC/Excel/CSV/
+ZIP/password/QR/html-to-image). These are the gaps worth adding on-device.
+
+**A — Buildable in v2.3.0 with zero new runtime dependencies, no WASM, no
+network (planned for this release):**
+
+| # | Tool | Seen on | Notes / All For One approach |
+| --- | --- | --- | --- |
+| A1 | **PDF to Word (.docx)** | iLovePDF, PDF24, Smallpdf, 11zon | Beta: pdf.js text + SmartArt-free layout heuristics → minimal OOXML `.docx` written with fflate (ZIP of `[Content_Types].xml`, `_rels`, `document.xml`); headings by font size, paragraphs by line gaps, tables via `itemsToTable`. |
+| A2 | **PDF to Markdown** | iLovePDF (new) | Headings from text height, paragraphs, bullet/numbered lists, fenced code blocks, markdown tables from `itemsToTable`, page breaks; copy + `.md` download. |
+| A3 | **HTML to PDF** (paste HTML / source) | iLovePDF, Smallpdf, 11zon | Sanitised HTML → print-only portal with `@page` size/margins (same pattern as Excel/CSV → PDF); clear that remote URLs and scripts aren't fetched. |
+| A4 | **Text / Markdown → PDF** | iLovePDF (txt), 11zon, Smallpdf | Wrap text to A4/Letter margins with pdf-lib standard fonts, headings/bold/list styling for Markdown, honest dropped-character warning. |
+| A5 | **PDF to HTML** | 11zon, TinyWow (html) | Text-based PDF → semantic standalone HTML (headings, paragraphs, tables, links list), copy/download; no scripts. |
+| A6 | **PDF to CSV** | iLovePDF (listed) | Reuse `itemsToTable` → CSV/TSV download with delimiter + header toggle; states when no tables were found. |
+| A7 | **PDF to PowerPoint (.pptx)** | iLovePDF, 11zon, Smallpdf | Beta: each page rendered to JPEG (pdf.js) or text layout → minimal OOXML `.pptx` via fflate; one full-bleed slide per page. |
+| A8 | **Merge PDF and image** | 11zon, TinyWow | Append image pages (JPEG/PNG/WebP) to an existing PDF; reuses Images→PDF + merge helpers. |
+| A9 | **PPTX / ODP → PDF** | iLovePDF, Smallpdf, 11zon | PPTX/ODP are ZIP + XML: parse slide text runs/shapes → text-laid-out PDF pages (beta; geometry approximated), print-only option. |
+| A10 | **EPUB → PDF** | Smallpdf, 11zon, TinyWow | EPUB is ZIP + XHTML: read spine order, strip tags, render chapters with headings/paragraphs to PDF; no DRM files. |
+| A11 | **Barcode generator** | 11zon, TinyWow | Code 128, EAN-13, UPC-A, Code 39, ITF-14 with check digits; SVG + PNG; bulk from CSV. |
+| A12 | **Image upscaler (canvas)** | TinyWow, iLoveIMG | Bicubic/Lanczos-style multi-step resize + unsharp/sharpen, 1×–4×, cap output pixels; honest that it's interpolation, not AI. |
+| A13 | **Circle crop / round image** | 11zon, iLoveIMG (profile) | Crop to circle / rounded square / squircle, transparent PNG or background colour, 16–2048 px presets. |
+| A14 | **Image border / frame** | TinyWow, iLoveIMG | Border width, colour, radius, shadow, optional inner stroke; PNG/JPEG/WebP. |
+| A15 | **Image splitter** | TinyWow, 11zon (grid) | Split into N×M tiles (or fixed px), overlap option, preview grid, ZIP of PNGs. |
+| A16 | **Pixelate / mosaic** | TinyWow | Region or whole image block size, optional pixel-grid overlay; PNG/JPEG/WebP. |
+| A17 | **Flip & rotate image** | TinyWow, iLoveIMG | Horizontal/vertical flip, 90° steps, arbitrary angle with auto-crop; batch + ZIP. |
+| A18 | **Image to grayscale** | TinyWow | Grayscale, sepia, invert, threshold presets with before/after slider. |
+| A19 | **Photo signature resize** | 11zon | Crop/clean a signature or photo to exam/visa presets (cm/mm/px at DPI), white background, auto-trim, max KB JPEG. |
+| A20 | **JSON → YAML** | TinyWow (implied), IT-Tools | Hand-written YAML emitter (2-space, quoting rules, multiline strings) + YAML subset parser for YAML → JSON; round-trip tests. |
+| A21 | **JSON ↔ XML** | TinyWow, IT-Tools | XML builder with attribute prefixes/escaping; XML → JSON with `@attr`, `#text`, array rules; invalid XML error line. |
+| A22 | **CSV ↔ JSON / XML / SQL** | TinyWow, 11zon | CSV → JSON (header-derived objects, pretty/minified), CSV → XML, CSV → SQL INSERTs (table name, quote identifiers), JSON → CSV. |
+| A23 | **Split CSV / Excel** | TinyWow | Split a CSV by row count or chosen key into multiple CSVs inside a ZIP. |
+| A24 | **Subnet calculator** | IT-Tools, clean.tools | IPv4 CIDR: network/broadcast/first/last/host count, mask/wildcard, class, private; IPv4-in-CIDR membership check. |
+| A25 | **Chmod calculator** | IT-Tools | rwx checkboxes for owner/group/other ↔ octal ↔ symbolic (`u=rwx,g=rx,o=x`); sticky/setuid/setgid display. |
+| A26 | **HTTP status lookup** | clean.tools, IT-Tools | Searchable 1xx–5xx reference with names, meanings, common causes, RFC links (text only). |
+| A27 | **HTML entity encoder** | clean.tools | Named + numeric entity encode/decode, only special characters or all non-ASCII, live table. |
+| A28 | **Number formatter / hex–binary–text converter** | IT-Tools | Hex ↔ decimal ↔ binary ↔ text bytes, endianness toggle, UTF-8 inspector (codepoints, bytes, grapheme count). |
+| A29 | **Markdown editor & preview** | IT-Tools, clean.tools | Own GFM-subset renderer (headings, lists, tables, task lists, code fences, blockquotes, links with `rel`, raw HTML escaped), live preview, export `.md`/`.html`; no dependency. |
+| A30 | **Invoice generator** | clean.tools, TinyWow (templates) | Sender/client, line items, tax, discount, currency, notes → clean PDF via pdf-lib (lazy); print + PDF download. |
+| A31 | **Diff / compare text — word & character mode** | clean.tools | Extend Text diff with word- and character-level diff built on the existing `pdfCompare` word LCS. |
+| A32 | **Regex / date / number formatting helpers** | IT-Tools | Strftime-ish date formatter preview (token → sample), UUID/ULID already done. |
+
+**B — Deferred: needs WASM, network, server, or an AI model (recorded so the
+sweep is complete):** OCR / OCR PDF / OCR language packs (Tesseract WASM);
+HEIC → JPG (libheif WASM); background remover / blur face / remove object /
+upscale AI (ONNX models); PDF translate / AI summarise / chat with PDF (model
+or network); protect / unlock PDF with AES (qpdf WASM); repair PDF (best-effort
+only; pdf-lib can load many damaged files — a small "re-save / recover"
+variant can be attempted without WASM); scan to PDF / camera capture, screen
+recorder, voice recorder, video trims/converters (WebCodecs/MediaRecorder —
+media phase); Office/iWork/eBook formats needing heavy engines (Pages, RTF,
+DOC binary, HWP, VSD, DWG); social video downloaders (network, out of scope);
+AI writing tools (out of scope — no account, no network).
+
+**C — Deliberately skipped:** file-format conversions that only a native
+office suite handles faithfully (DOC binary, PSD → PDF/AI, VSD/VSDX, DWG,
+MOBI/AZW3); YouTube/TikTok/Facebook/Instagram downloaders; AI text generation
+(essay, paragraph, humaniser, grammar); 150+ long-tail format converters that
+would bloat the registry without adding a distinct on-device job.
 | [Squoosh](https://squoosh.app/) / [jSquash](https://github.com/jamsinclair/jSquash) | Browser image codec lab (MozJPEG, WebP, AVIF, OxiPNG WASM) | Future upgrade for image quality beyond canvas encoders. |
 | [Photopea](https://www.photopea.com/) | Full browser image editor | Reference for "good enough" crop/adjust/annotate; we don't need layers/PSD. |
 | [Mediabunny](https://mediabunny.dev/) | TypeScript container + WebCodecs media toolkit, MPL-2.0, ~143 KB gz conversion build | Default engine for video/audio trim/convert; ~10× faster and ~1/70 the size of ffmpeg.wasm. |
@@ -534,8 +599,20 @@ warning, respecting the GPL core licence and GitHub Pages' lack of COOP/COEP
 - [ ] **QR & barcode scanner** — from image, clipboard or camera; prefer native
       `BarcodeDetector`, fall back to `zxing-wasm`/`jsQR` lazy; parse Wi-Fi/vCard
       payloads; copy result. S/S.
-- [ ] **Barcode generator** — Code 128, EAN-13, UPC-A, Code 39, ITF-14; check
-      digits; SVG + PNG; bulk from CSV. S/T.
+- [x] **Barcode generator** — shipped in v2.3.0 as **Barcode generator**
+      (`src/lib/barcode.ts`, `src/tools/barcode/BarcodeTool.tsx`): a
+      self-contained 1D encoder with no dependency — Code 128 (auto mode B/C
+      switching, modulo-103 checksum, ASCII only), EAN-13, UPC-A, EAN-8,
+      ITF-14 (payload without the check digit gets it computed; a supplied
+      check digit is verified) and Code 39 (A–Z, 0–9, - . $ / + %, optional
+      mod-43 check digit). Live canvas preview, appearance controls (module
+      width 1–8 px, bar height 30–240 px, quiet zone 2–24 modules, bar/background
+      colours, transparent background, label size, show/hide label), SVG
+      download/copy, PNG download at 1× and 3× for print, and bulk mode: one
+      code per line (optional `label, code`) → ZIP of 2× PNGs plus
+      `barcodes.json` (cap 200 lines). 18 unit tests cover every format's
+      structure/check digit, SVG/PNG layout helpers, clamping, bulk parsing and
+      file names. S/T.
 
 ### Phase 7 — Text, developer & everyday utilities (tiny, one launcher page)
 
