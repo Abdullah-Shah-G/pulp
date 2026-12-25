@@ -230,7 +230,13 @@ Weight: **T** < 30 KB gz · **S** < 150 KB · **M** < 1 MB · **L** WASM 1–10 
       ticks, or a single photo at exact 300 dpi pixels (PNG/JPEG). Shows the
       grid count before saving and warns to check authority rules and print at
       100%. Locally drawn sample portrait. M/T.
-- [ ] **GIF maker** — images → animated GIF (gifenc), frame delay, loop, size. M/S.
+- [x] **GIF maker** — shipped in v2.2.0 as **GIF maker** with a self-contained
+      GIF89a encoder + decoder (`src/lib/gif.ts`, no dependency, no WASM):
+      add up to 24 PNG/JPEG/WebP frames (drag, reorder, remove, or a four-frame
+      locally drawn sample), shared 256-colour weighted median-cut palette,
+      LZW compression, frame delay 20 ms–2 s, loop-forever NETSCAPE2.0 block or
+      play once, longest side 320/480/720 px, transparency flattened onto a
+      chosen matte colour, honest notes about banding and cropping. M/T.
 - [ ] **GIF / WebP / APNG → frames** — extract frames to PNG ZIP. S/T.
 - [x] **Image → Base64** and **Base64 → image** — completed in v2.2.0 inside
       **Base64 & URL encoder**: the File tab previews dropped images and encodes

@@ -11,6 +11,7 @@ import {
   FileDiff,
   FileSpreadsheet,
   FileText,
+  Film,
   Fingerprint,
   FolderArchive,
   Grid2x2,
@@ -190,6 +191,15 @@ export const TOOLS: ToolMeta[] = [
     icon: IdCard,
     keywords: ["passport", "id", "photo", "visa", "print", "sheet", "4x6", "a4", "300 dpi", "portrait"],
     load: () => import("./id-photo/IdPhotoTool"),
+  },
+  {
+    slug: "gif-maker",
+    title: "GIF maker",
+    tagline: "Turn still images into an animated GIF89a with a custom delay, loop flag, size and matte colour.",
+    category: "image",
+    icon: Film,
+    keywords: ["gif", "animation", "animated", "frames", "loop", "delay", "maker", "gif89a"],
+    load: () => import("./gif/GifTool"),
   },
   {
     slug: "favicon-generator",

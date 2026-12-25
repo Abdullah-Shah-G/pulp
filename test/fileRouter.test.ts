@@ -54,6 +54,7 @@ describe("drop-anywhere file router", () => {
       "meme",
       "exif-meta",
       "id-photo",
+      "gif-maker",
       "base64-encoder",
     ];
     expect(route.slugs).toEqual(expected);
