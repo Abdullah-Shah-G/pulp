@@ -48,6 +48,8 @@ const KIND_TOOLS: Record<FileKind, string[]> = {
     "pdf-to-excel",
     "watermark-pdf",
     "pdf-page-numbers",
+    "pdf-metadata",
+    "pdf-page-crop",
   ],
   image: [
     "image-press",

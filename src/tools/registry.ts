@@ -39,6 +39,7 @@ import {
   SlidersHorizontal,
   Stamp,
   Table2,
+  Tags,
   type LucideIcon,
 } from "lucide-react";
 
@@ -311,6 +312,24 @@ export const TOOLS: ToolMeta[] = [
     icon: ListOrdered,
     keywords: ["page numbers", "number", "pdf", "pagination", "footer"],
     load: () => import("./pdf-pagenumbers/PageNumbersTool"),
+  },
+  {
+    slug: "pdf-metadata",
+    title: "PDF metadata editor",
+    tagline: "Read and edit the title, author, subject, keywords, creator, producer and language stored in a PDF.",
+    category: "pdf",
+    icon: Tags,
+    keywords: ["pdf", "metadata", "title", "author", "subject", "keywords", "language", "properties", "info"],
+    load: () => import("./pdf-metadata/PdfMetadataTool"),
+  },
+  {
+    slug: "pdf-page-crop",
+    title: "Crop, rotate & resize PDF pages",
+    tagline: "Trim margins or keep a region, rotate pages in 90° steps, or fit every page to A4, Letter, Legal, A3 or A5.",
+    category: "pdf",
+    icon: Crop,
+    keywords: ["pdf", "crop", "trim", "resize", "scale", "rotate", "paper", "a4", "letter", "margins", "pages"],
+    load: () => import("./pdf-pages/ResizePdfTool"),
   },
 
   // --- Documents & sheets ------------------------------------------------

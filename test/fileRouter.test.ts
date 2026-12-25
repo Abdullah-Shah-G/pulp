@@ -32,6 +32,8 @@ describe("drop-anywhere file router", () => {
     expect(route.slugs[0]).toBe("merge-pdf");
     expect(route.slugs).toContain("pdf-to-text");
     expect(route.slugs).toContain("pdf-to-excel");
+    expect(route.slugs).toContain("pdf-metadata");
+    expect(route.slugs).toContain("pdf-page-crop");
     expect(route.notes).toEqual([]);
   });
 

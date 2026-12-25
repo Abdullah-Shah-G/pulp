@@ -283,7 +283,9 @@ font via fontkit for watermarks/numbers so non-Latin input works.
       reorder, rotate, delete, duplicate, insert blank pages, then save once.
       Warn: deleted page objects may remain in unoptimised pdf-lib output — do
       not advertise as redaction. M/S.
-- [~] **Rotate pages** — all or selected, 90° steps, lossless `/Rotate`. S/T.
+- [x] **Rotate pages** — completed in v2.2.0 inside **Crop, rotate & resize PDF
+      pages**: all or selected pages, 90° steps, lossless `/Rotate`, turn-left
+      and turn-right buttons. S/T.
 - [x] **Images → PDF** — JPEG/PNG/WebP, page size (A4/Letter/fit-to-image),
       margins, orientation, one image per page, reorder. Uses existing encoder
       and pdf-lib `embedJpg`. S/T.
@@ -301,15 +303,30 @@ font via fontkit for watermarks/numbers so non-Latin input works.
       `Page 1`), margin, font size. S/T.
 - [x] **Watermark / stamp** — diagonal or corner text, opacity, colour, size,
       optional logo image, apply to range or all. S/T.
-- [ ] **Crop / resize pages** — visual crop box on a thumbnail; change media box
-      or scale content to A4/Letter. S/T.
+- [x] **Crop / resize pages** — shipped in v2.2.0 as **Crop, rotate & resize
+      PDF pages** (`src/lib/pdfForm.ts`, `src/tools/pdf-pages/ResizePdfTool.tsx`):
+      page-thumbnail previews via the local pdf.js worker, page range
+      selection, rotate in 90° steps (lossless `/Rotate`, turn-left/right
+      buttons), crop by percent edges with presets (trim 5%/10%, keep half) or
+      custom edges, and resize to A4 / US Letter / Legal / A3 / A5 or keep the
+      original size with auto/portrait/landscape orientation and fit (keep
+      proportions, centred) or stretch scaling. Crops are baked into the page
+      box and content is shifted so the result sticks; rotation-only leaves
+      existing boxes alone. Honest notes that crop is not redaction and
+      annotations/forms are not moved or scaled. M/T.
 - [ ] **Sign PDF** — draw with pointer, type (cursive font), or upload a
       signature image; place/drag on pages, flatten; explicit note: visual
       signature, not a certificate-based digital signature. M/T.
 - [ ] **Fill PDF forms** — detect AcroForm fields, fill text/checkbox/radio/
       dropdown, flatten option. M/S.
-- [ ] **PDF metadata editor** — title, author, subject, keywords, creator;
-      show existing metadata. S/T.
+- [x] **PDF metadata editor** — shipped in v2.2.0 as **PDF metadata editor**
+      (`src/lib/pdfForm.ts`): shows the existing title, author, subject,
+      keywords, creator, producer, language (`/Lang`), creation/modification
+      dates, page count and any non-standard Info entries; edits the standard
+      Info fields with unicode-safe pdf-lib writers, dedupes keyword lists, can
+      clear fields, preserves unknown Info entries and writes a copy with page
+      content untouched. Warns that XMP streams and digital signatures are not
+      rewritten. M/T.
 - [ ] **Extract images from PDF** — pull embedded image XObjects (JPEG/Flate)
       into a ZIP; note masks/smask handling is best-effort. M/T.
 - [ ] **Protect / unlock PDF** — `qpdf-wasm` (lazy WASM) for open-password
