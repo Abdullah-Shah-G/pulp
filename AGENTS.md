@@ -209,8 +209,8 @@ builds with `VITE_BASE=/pulp/`, copies `index.html` to `404.html` and deploys
 
 ## Current release state
 
-- `v2.3.0` (in progress on local `main`, not yet pushed/tagged): **61 tools**
-  — 10 new tools and 2 extensions since v2.2.0 from the competitor sweep in
+- `v2.3.0` (in progress on local `main`, not yet pushed/tagged): **62 tools**
+  — 11 new tools and 2 extensions since v2.2.0 from the competitor sweep in
   `TOOLS-TODO.md`: Barcode generator (Code 128, EAN-13/UPC-A/EAN-8, Code 39,
   ITF-14, SVG/PNG + bulk ZIP), Date/number/size formatters, HTML-entity/hex/
   binary/decimal text encoders in Base64 & URL encoder, Subnet/chmod/HTTP
@@ -220,12 +220,13 @@ builds with `VITE_BASE=/pulp/`, copies `index.html` to `404.html` and deploys
   PPTX, ODP & EPUB to PDF (text-only rebuild: slide titles/paragraphs/notes
   and EPUB chapters with headings, paragraphs and lists), Image to grayscale
   (6 presets, before/after split), Image upscaler (1.5–8×, stepped bicubic /
-  unsharp mask / nearest neighbour, 40 MP output cap) and Image splitter
-  (grid or fixed tiles, overlap, preview, ZIP). 71 Vitest files / 800 tests;
-  static SEO 61 tool pages, sitemap 67 URLs; shell 23 files / ~749 KB. 8 sweep
-  items still queued (A13, A14, A16, A17, A19, A29–A31 in `TOOLS-TODO.md`);
-  README/PRIVACY/screenshots still describe v2.2.0 and need updating before the
-  v2.3.0 push/release.
+  unsharp mask / nearest neighbour, 40 MP output cap), Image splitter (grid or
+  fixed tiles, overlap, preview, ZIP) and Circle crop & rounded images (circle
+  / rounded / squircle / square, transparent PNG, border ring, drop shadow).
+  72 Vitest files / 814 tests; static SEO 62 tool pages, sitemap 68 URLs; shell
+  23 files / ~750 KB. 7 sweep items still queued (A14, A16, A17, A19, A29–A31
+  in `TOOLS-TODO.md`); README/PRIVACY/screenshots still describe v2.2.0 and
+  need updating before the v2.3.0 push/release.
 - `v2.2.0` (released, live at https://abdullah-shah-g.github.io/pulp/):
   51 tools — 19 added or extended since v2.1.1: Image to SVG trace, Social card
   maker, Meme maker, EXIF & metadata (with lossless stripping), extended Colour
