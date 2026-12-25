@@ -54,6 +54,7 @@ const KIND_TOOLS: Record<FileKind, string[]> = {
     "compare-pdf",
     "compress-pdf",
     "sign-pdf",
+    "fill-pdf-form",
   ],
   image: [
     "image-press",

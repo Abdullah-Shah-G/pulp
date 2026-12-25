@@ -14,6 +14,7 @@ import {
   Film,
   Fingerprint,
   FolderArchive,
+  FormInput,
   GitCompareArrows,
   Grid2x2,
   Hash,
@@ -369,6 +370,15 @@ export const TOOLS: ToolMeta[] = [
     icon: PenLine,
     keywords: ["pdf", "sign", "signature", "esign", "initial", "draw", "type", "upload", "flatten"],
     load: () => import("./pdf-sign/SignPdfTool"),
+  },
+  {
+    slug: "fill-pdf-form",
+    title: "Fill PDF forms",
+    tagline: "Detect AcroForm text boxes, checkboxes, dropdowns, radios and lists, fill them in and optionally flatten.",
+    category: "pdf",
+    icon: FormInput,
+    keywords: ["pdf", "form", "fill", "acroform", "fields", "checkbox", "dropdown", "radio", "flatten"],
+    load: () => import("./pdf-forms/FillPdfFormTool"),
   },
 
   // --- Documents & sheets ------------------------------------------------

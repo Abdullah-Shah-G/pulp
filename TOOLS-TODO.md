@@ -339,8 +339,21 @@ font via fontkit for watermarks/numbers so non-Latin input works.
       digital signatures become invalid, and that form fields are untouched.
       Caps: 150 MB, 100 pages. 8 unit tests cover box maths, aspect/clamping,
       selected pages, rotation, opacity and error cases. M/T.
-- [ ] **Fill PDF forms** — detect AcroForm fields, fill text/checkbox/radio/
-      dropdown, flatten option. M/S.
+- [x] **Fill PDF forms** — shipped in v2.2.0 as **Fill PDF forms**
+      (`src/lib/pdfForms.ts`, `src/tools/pdf-forms/FillPdfFormTool.tsx`):
+      detects AcroForm fields with pdf-lib and renders the right control for
+      text (single/multi-line, max length counter), checkboxes, dropdowns
+      (blank/options), radio groups (clearable) and option lists (multi-select
+      with a note when single-select), plus an honest "not editable here"
+      list for signature/button fields and an XFA warning. Saves a filled copy
+      with only changed fields rewritten, validates dropdown/radio/list values
+      against the form's own options and warns instead of writing unknown
+      values, reports read-only fields, and offers an optional **Flatten form
+      fields** mode that draws values into the page and removes interactivity.
+      Includes a locally generated sample form PDF (text, dropdown, checkbox).
+      10 unit tests cover field reading, filled values, read-only warnings,
+      unknown options, line breaks, max length, single-select lists, flatten
+      and the no-fields error. M/T.
 - [x] **PDF metadata editor** — shipped in v2.2.0 as **PDF metadata editor**
       (`src/lib/pdfForm.ts`): shows the existing title, author, subject,
       keywords, creator, producer, language (`/Lang`), creation/modification
