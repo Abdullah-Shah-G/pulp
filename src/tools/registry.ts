@@ -5,6 +5,7 @@ import {
   Binary,
   Braces,
   Calculator,
+  CalendarClock,
   CaseSensitive,
   Clock,
   Combine,
@@ -567,6 +568,15 @@ export const TOOLS: ToolMeta[] = [
     icon: Calculator,
     keywords: ["calculator", "percentage", "vat", "tax", "discount", "loan", "emi", "mortgage", "compound", "interest", "salary", "hourly", "tip", "split"],
     load: () => import("./calculators/CalculatorsTool"),
+  },
+  {
+    slug: "cron-explainer",
+    title: "Cron expression explainer",
+    tagline: "Turn a 5 or 6-field cron expression into plain English and see the next 8 times it fires.",
+    category: "everyday",
+    icon: CalendarClock,
+    keywords: ["cron", "crontab", "schedule", "explain", "expression", "next run", "scheduler", "calendar"],
+    load: () => import("./cron/CronTool"),
   },
 ];
 

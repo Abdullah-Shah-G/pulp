@@ -590,8 +590,20 @@ Fast wins — pure JS, no files, all run instantly and offline in the shell.
       only), copyable plain-text answer summary, per-tab assumptions notes.
       26 unit tests cover parsing, money formatting, every formula, edge cases
       and validation. S/T.
-- [ ] **Cron expression explainer** — parse 5/6-field cron into plain English,
-      next-run preview. S/T.
+- [x] **Cron expression explainer** — shipped in v2.2.0 as **Cron expression
+      explainer** (`src/lib/cron.ts`, `src/tools/cron/CronTool.tsx`): parses
+      5-field cron and 6-field cron with leading seconds into field sets, one
+      plain-English sentence and a per-field breakdown (wildcards, ranges,
+      lists, steps, month names JAN–DEC, weekday names SUN–SAT, 0/7 Sunday),
+      plus @hourly/@daily/@weekly/@monthly/@yearly aliases; computes the next
+      8 fire times in local time (day-by-day search up to 8 years ahead,
+      Vixie OR semantics when both day-of-month and day-of-week are set, DST
+      spring-forward values skipped, impossible dates reported honestly),
+      relative durations, eight presets, copyable sentence/JSON and clear
+      errors for bad field counts, out-of-range values, backwards ranges, zero
+      steps and unknown names. 17 unit tests cover parsing, errors, natural
+      language, presets, next-run maths (weekends, leap days, quarters,
+      seconds, 31 February) and duration formatting. S/T.
 - [ ] **Subnet & chmod calculators**, **HTTP status lookup**. S/T.
 - [x] **ZIP tools** — shipped in v2.1.1 as **ZIP toolkit**: create a ZIP from
       chosen files (stored/deflate), list an existing ZIP, extract selected
