@@ -293,12 +293,23 @@ font via fontkit for watermarks/numbers so non-Latin input works.
       ZIP; free canvases per page, cap pages on mobile. S/S.
 - [x] **PDF → text** — `getTextContent()` per page, copy/download `.txt`;
       note scanned PDFs need OCR. S/T.
-- [ ] **Compress PDF** — two honest modes: (a) re-encode embedded JPEG/Flate
-      images to lower DPI/quality, keeping text selectable (walk page XObject
-      trees); (b) rasterise pages (pdf.js → JPEG → pdf-lib) for scans, clearly
-      labelled "text becomes an image". If output is not smaller, say so and
-      offer no download. Never pretend `save({useObjectStreams:true})` is
-      compression. M/S.
+- [x] **Compress PDF** — shipped in v2.2.0 as **Compress PDF** with two honest
+      modes (`src/lib/pdfCompress.ts`, `src/tools/compress/CompressPdfTool.tsx`):
+      (a) **Rasterise pages** renders each page with the local pdf.js worker at
+      72/110/150/200 dpi, encodes JPEG at 30–95% quality and rebuilds the PDF
+      with pdf-lib (clearly labelled that text becomes an image; best for
+      scans); (b) **Re-encode images** walks each page's image XObjects
+      (including Form XObjects), decodes 8-bit Flate/uncompressed gray, RGB and
+      CMYK bitmaps, re-encodes them as JPEG via a browser canvas with the
+      chosen quality, replaces the stream in place (re-attaching SMask) so text
+      stays selectable, and reports per-image before/after sizes and reasons
+      for images that were kept (already JPEG, too small, unsupported filter,
+      wouldn't shrink). If the output isn't smaller than the input the tool
+      says so, shows before/after sizes, offers **no download**, and never uses
+      `useObjectStreams` as pretend compression. Includes a locally drawn
+      2-page noisy "sample scan" PDF for trying it out. 8 unit tests cover
+      raster PDF building, image replacement, SMask retention, kept-image
+      reasons and the no-images case. M/T.
 - [x] **Page numbers** — position, start number, format (`1`, `1/10`,
       `Page 1`), margin, font size. S/T.
 - [x] **Watermark / stamp** — diagonal or corner text, opacity, colour, size,

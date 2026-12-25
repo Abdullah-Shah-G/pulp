@@ -52,6 +52,7 @@ const KIND_TOOLS: Record<FileKind, string[]> = {
     "pdf-page-crop",
     "pdf-extract-images",
     "compare-pdf",
+    "compress-pdf",
   ],
   image: [
     "image-press",

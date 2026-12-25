@@ -24,6 +24,7 @@ import {
   KeyRound,
   Laugh,
   Layers,
+  Minimize2,
   LayoutGrid,
   ListOrdered,
   Paintbrush,
@@ -349,6 +350,15 @@ export const TOOLS: ToolMeta[] = [
     icon: GitCompareArrows,
     keywords: ["pdf", "compare", "diff", "changes", "two", "versions", "word", "text", "review", "report"],
     load: () => import("./pdf-compare/ComparePdfTool"),
+  },
+  {
+    slug: "compress-pdf",
+    title: "Compress PDF",
+    tagline: "Rasterise pages to JPEG for scans or re-encode large Flate images, keeping text selectable.",
+    category: "pdf",
+    icon: Minimize2,
+    keywords: ["pdf", "compress", "shrink", "reduce", "size", "optimise", "optimize", "jpeg", "rasterise", "scan"],
+    load: () => import("./compress/CompressPdfTool"),
   },
 
   // --- Documents & sheets ------------------------------------------------

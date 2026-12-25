@@ -36,6 +36,7 @@ describe("drop-anywhere file router", () => {
     expect(route.slugs).toContain("pdf-page-crop");
     expect(route.slugs).toContain("pdf-extract-images");
     expect(route.slugs).toContain("compare-pdf");
+    expect(route.slugs).toContain("compress-pdf");
     expect(route.notes).toEqual([]);
   });
 
