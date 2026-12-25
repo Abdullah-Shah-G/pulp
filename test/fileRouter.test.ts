@@ -26,6 +26,11 @@ describe("drop-anywhere file router", () => {
     expect(kindLabel("other")).toBe("File");
   });
 
+  it("suggests the CSV viewer for a dropped CSV or TSV file", () => {
+    const route = routeFiles([{ name: "sales.csv", type: "text/csv" }]);
+    expect(route.slugs).toContain("csv-viewer");
+  });
+
   it("suggests PDF tools first for a dropped PDF", () => {
     const route = routeFiles([{ name: "invoice.pdf", type: "application/pdf" }]);
     expect(route.kinds).toEqual(["pdf"]);
@@ -74,7 +79,7 @@ describe("drop-anywhere file router", () => {
       { name: "song.mp3", type: "audio/mpeg" },
     ]);
     expect(mixed.kinds).toEqual(["csv", "audio"]);
-    expect(mixed.slugs).toEqual(["excel-to-pdf", "spreadsheet-converter"]);
+    expect(mixed.slugs).toEqual(["excel-to-pdf", "spreadsheet-converter", "csv-viewer"]);
     expect(mixed.notes.join(" ")).toContain("Audio and video tools aren't built yet");
 
     const zip = routeFiles([{ name: "pack.zip", type: "application/zip" }]);

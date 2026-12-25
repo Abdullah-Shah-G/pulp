@@ -420,9 +420,21 @@ font via fontkit for watermarks/numbers so non-Latin input works.
       L/S.
 - [~] **Excel ↔ CSV / TSV / JSON / HTML / ODS** — SheetJS read/write; pick
       sheet, delimiter, encoding (UTF-8 BOM toggle for Excel), header row. S/S.
-- [ ] **CSV viewer & cleaner** — virtualised table preview, sort/filter/dedupe,
-      trim, find/replace, drop columns, change delimiter/encoding; export CSV or
-      XLSX. M/S.
+- [x] **CSV viewer & cleaner** — shipped in v2.2.0 as **CSV viewer & cleaner**
+      (`src/lib/csvTools.ts`, `src/tools/csv/CsvTool.tsx`): parses CSV/TSV text
+      with quoted-field handling (UTF-8, UTF-16 LE, Windows-1252; auto or
+      explicit delimiter; header or generated column names; ragged-row note),
+      pages through the table 50 rows per page with a sticky header and sort
+      arrows, and applies ordered cleaning steps: trim cells (optionally
+      collapse inner spaces), drop blank rows, remove duplicate rows, drop
+      columns, sort a column asc/desc (numbers numerically, blanks last),
+      find & replace (case/whole-cell options), and filter rows by any column
+      or a chosen one. Exports the cleaned table as CSV or TSV with chosen
+      delimiter, LF/CRLF line endings and optional header, or as XLSX via the
+      lazy `write-excel-file` import with optional number/boolean coercion.
+      Includes a messy sample CSV. Caps: 30 MB, 100,000 processed rows. 13 unit
+      tests cover parsing, delimiter detection, quoting, transforms, sorting,
+      filtering, replacement, CSV/TSV output and typed XLSX rows. M/T.
 - [~] **JSON tools** — format/validate/minify, tree view, JSON ↔ YAML ↔ XML ↔
       CSV (js-yaml); JSONPath-ish query/parking lot. S/S.
 - [ ] **Markdown editor & preview** — `marked` + DOMPurify, GFM tables/task

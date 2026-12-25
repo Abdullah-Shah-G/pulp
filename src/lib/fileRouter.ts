@@ -75,7 +75,7 @@ const KIND_TOOLS: Record<FileKind, string[]> = {
   ],
   svg: ["svg-to-png"],
   spreadsheet: ["excel-to-pdf", "spreadsheet-converter"],
-  csv: ["excel-to-pdf", "spreadsheet-converter"],
+  csv: ["excel-to-pdf", "spreadsheet-converter", "csv-viewer"],
   archive: ["zip-tools"],
   json: ["json-formatter", "spreadsheet-converter", "text-diff"],
   text: ["text-toolkit", "text-diff", "hash-checksum", "zip-tools"],

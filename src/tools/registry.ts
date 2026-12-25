@@ -410,6 +410,15 @@ export const TOOLS: ToolMeta[] = [
     load: () => import("./sheets-convert/SheetsConvertTool"),
   },
   {
+    slug: "csv-viewer",
+    title: "CSV viewer & cleaner",
+    tagline: "Preview a CSV or TSV table, sort, filter, find and replace, trim, dedupe, drop columns and export CSV or XLSX.",
+    category: "docs",
+    icon: Table2,
+    keywords: ["csv", "tsv", "table", "viewer", "clean", "cleaner", "sort", "filter", "dedupe", "replace", "trim", "xlsx"],
+    load: () => import("./csv/CsvTool"),
+  },
+  {
     slug: "zip-tools",
     title: "ZIP toolkit",
     tagline: "Bundle files into a ZIP, or list an existing ZIP and extract only what you need.",
