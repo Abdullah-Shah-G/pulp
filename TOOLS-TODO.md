@@ -555,8 +555,24 @@ Fast wins — pure JS, no files, all run instantly and offline in the shell.
       S/T.
 - [x] **Timestamp & timezone tools** — Unix ↔ ISO ↔ local, timezone converter
       via `Intl`, date difference, duration math. S/T.
-- [~] **Unit & base converters** — length/mass/temperature/area/volume/speed/
-      data (SI + IEC), number bases, roman numerals, aspect ratio. S/T.
+- [x] **Unit & base converters** — completed in v2.2.0. Length/mass/temperature/
+      area/speed/data live in **Unit converter** (existing); the new
+      **Number bases, Roman numerals & aspect ratio** tool
+      (`src/lib/bases.ts`, `src/tools/bases/BasesTool.tsx`) adds three tabs:
+      (1) **Number bases** — exact BigInt conversion between binary, octal,
+      decimal, hexadecimal, base 32 and base 36 with signs, underscores/spaces
+      grouping, 0b/0o/0x prefixes, uppercase and grouping toggles, a sample
+      value per base, per-row copy, and honest errors for invalid digits,
+      fractional input and bases outside 2–36; (2) **Roman numerals** —
+      numbers 1–3,999,999 both ways with uppercase/case-insensitive input,
+      canonical-form validation (rejects IIII/VV with the correct spelling),
+      overlines for values ≥ 4,000, sample chips and a quick chart; (3)
+      **Aspect ratio** — simplifies any width × height (decimals supported) to
+      the reduced ratio, decimal value and common label (16:9, 4:3, 21:9, A4,
+      …), preset chips and a scale-to-width calculator flagging non-integer
+      heights. 14 unit tests cover base parsing/formatting, huge integers,
+      Roman round-trips 1–3,999, canonical rejection, simplification, labels
+      and scaling. S/T.
 - [ ] **Calculators** — percentage, VAT, discount, loan/EMI, compound interest,
       salary, tip split. S/T.
 - [ ] **Cron expression explainer** — parse 5/6-field cron into plain English,

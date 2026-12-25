@@ -541,6 +541,15 @@ export const TOOLS: ToolMeta[] = [
     load: () => import("./timestamp/TimestampTool"),
   },
   {
+    slug: "base-converter",
+    title: "Number bases, Roman numerals & aspect ratio",
+    tagline: "Convert between binary, octal, decimal, hex, base 32 and 36, Roman numerals, and simplify or scale aspect ratios.",
+    category: "everyday",
+    icon: Binary,
+    keywords: ["base", "binary", "hex", "octal", "decimal", "radix", "roman", "numeral", "aspect", "ratio", "scale", "bit"],
+    load: () => import("./bases/BasesTool"),
+  },
+  {
     slug: "color-tools",
     title: "Colour converter",
     tagline: "HEX, RGB and HSL in one place, with a WCAG contrast checker.",
