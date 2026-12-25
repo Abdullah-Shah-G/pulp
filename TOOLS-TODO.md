@@ -237,7 +237,19 @@ Weight: **T** < 30 KB gz · **S** < 150 KB · **M** < 1 MB · **L** WASM 1–10 
       LZW compression, frame delay 20 ms–2 s, loop-forever NETSCAPE2.0 block or
       play once, longest side 320/480/720 px, transparency flattened onto a
       chosen matte colour, honest notes about banding and cropping. M/T.
-- [ ] **GIF / WebP / APNG → frames** — extract frames to PNG ZIP. S/T.
+- [x] **GIF / WebP / APNG → frames** — shipped in v2.2.0 as **Extract animation
+      frames**: `src/lib/frames.ts` (no dependency, no WASM) detects the
+      container and decodes GIF via the local decoder, APNG by parsing PNG
+      chunks (acTL/fcTL/fdAT, fflate `unzlibSync`, scanline unfiltering and
+      dispose/blend compositing; 8-bit non-interlaced, put/over/background/
+      previous supported), and animated WebP by parsing RIFF ANMF frames and
+      repackaging each as a standalone WebP blob the browser decodes before
+      canvas compositing. Pick all / every 2nd / 3rd / 4th frame (first 60
+      frames, 40 MB, 16 MP canvas, 150 MP budget), preview thumbnails, and
+      download a ZIP of full-canvas `frame-NNN.png` files plus `frames.json`
+      (delays, loop count, source metadata). A locally drawn 4-frame GIF sample
+      is included; `test/frames.test.ts` covers detection, APNG compositing
+      and WebP repackaging. S/T.
 - [x] **Image → Base64** and **Base64 → image** — completed in v2.2.0 inside
       **Base64 & URL encoder**: the File tab previews dropped images and encodes
       any file as Base64 or a Data URL; pasting Base64 or a Data URL of a PNG,

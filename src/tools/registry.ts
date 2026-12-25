@@ -22,6 +22,7 @@ import {
   ImagePlus,
   KeyRound,
   Laugh,
+  Layers,
   LayoutGrid,
   ListOrdered,
   Paintbrush,
@@ -200,6 +201,15 @@ export const TOOLS: ToolMeta[] = [
     icon: Film,
     keywords: ["gif", "animation", "animated", "frames", "loop", "delay", "maker", "gif89a"],
     load: () => import("./gif/GifTool"),
+  },
+  {
+    slug: "frame-extract",
+    title: "Extract animation frames",
+    tagline: "Pull every frame out of an animated GIF, WebP or APNG into a ZIP of full-canvas PNGs with a timing manifest.",
+    category: "image",
+    icon: Layers,
+    keywords: ["gif", "webp", "apng", "frames", "extract", "animation", "png", "zip", "split", "still"],
+    load: () => import("./frames/FramesTool"),
   },
   {
     slug: "favicon-generator",

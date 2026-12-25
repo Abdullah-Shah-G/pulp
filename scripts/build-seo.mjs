@@ -27,8 +27,8 @@ const tools = [...registry.matchAll(toolPattern)].map((match) => ({
   title: match[2],
   tagline: match[3],
 }));
-if (tools.length !== 38) {
-  throw new Error(`Expected 38 tools in src/tools/registry.ts, parsed ${tools.length}.`);
+if (tools.length !== 39) {
+  throw new Error(`Expected 39 tools in src/tools/registry.ts, parsed ${tools.length}.`);
 }
 
 const escapeHtml = (value) =>

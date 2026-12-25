@@ -63,6 +63,7 @@ const KIND_TOOLS: Record<FileKind, string[]> = {
     "exif-meta",
     "id-photo",
     "gif-maker",
+    "frame-extract",
     "base64-encoder",
   ],
   svg: ["svg-to-png"],
