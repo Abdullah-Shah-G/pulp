@@ -304,7 +304,7 @@ export default function TraceTool() {
                 }}
               >
                 {result ? (
-                  <img
+                  <img loading="lazy" decoding="async"
                     src={result.url}
                     alt="Traced SVG preview"
                     data-testid="trace-preview"

@@ -9,12 +9,15 @@ export function registerPwa(onUpdate: () => void): () => void {
 
   const base = import.meta.env.BASE_URL;
   const hadController = Boolean(navigator.serviceWorker.controller);
+  let disposed = false;
   const onControllerChange = () => {
-    if (hadController) onUpdate();
+    if (disposed || !hadController) return;
+    onUpdate();
   };
   navigator.serviceWorker.addEventListener("controllerchange", onControllerChange);
 
   const register = () => {
+    if (disposed) return;
     navigator.serviceWorker.register(`${base}sw.js`, { scope: base }).catch((error: unknown) => {
       console.warn("All For One: service worker registration failed", error);
     });
@@ -27,6 +30,8 @@ export function registerPwa(onUpdate: () => void): () => void {
   }
 
   return () => {
+    disposed = true;
     navigator.serviceWorker.removeEventListener("controllerchange", onControllerChange);
+    window.removeEventListener("load", register);
   };
 }

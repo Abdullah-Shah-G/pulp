@@ -76,7 +76,7 @@ function pageToPair(page: PageComparison, urls: { old?: string; new?: string }, 
         <figure className="overflow-hidden rounded-[3px] border border-rule bg-[#050807]">
           <div className="flex h-40 items-center justify-center p-2">
             {urls.old ? (
-              <img src={urls.old} alt={`First PDF page ${page.page}`} className="max-h-full max-w-full object-contain" data-testid={`compare-old-thumb-${page.page}`} />
+              <img loading="lazy" decoding="async" src={urls.old} alt={`First PDF page ${page.page}`} className="max-h-full max-w-full object-contain" data-testid={`compare-old-thumb-${page.page}`} />
             ) : (
               <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-mute">No page in first PDF</span>
             )}
@@ -86,7 +86,7 @@ function pageToPair(page: PageComparison, urls: { old?: string; new?: string }, 
         <figure className="overflow-hidden rounded-[3px] border border-rule bg-[#050807]">
           <div className="flex h-40 items-center justify-center p-2">
             {urls.new ? (
-              <img src={urls.new} alt={`Second PDF page ${page.page}`} className="max-h-full max-w-full object-contain" data-testid={`compare-new-thumb-${page.page}`} />
+              <img loading="lazy" decoding="async" src={urls.new} alt={`Second PDF page ${page.page}`} className="max-h-full max-w-full object-contain" data-testid={`compare-new-thumb-${page.page}`} />
             ) : (
               <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-mute">No page in second PDF</span>
             )}

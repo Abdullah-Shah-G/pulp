@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { strToU8, unzipSync, zipSync } from "fflate";
 import { PDFDocument } from "pdf-lib";
 import {
+  MAX_OFFICE_ENTRIES,
+  assertOfficeArchiveBudget,
   detectOfficeKind,
   extractEpub,
   extractOdp,
@@ -228,5 +230,17 @@ describe("officeToPdf and detectOfficeKind", () => {
     expect(fromOdp.outcome.title).toBe("Intro");
 
     await expect(officeToPdf(strToU8("not a zip at all"), "pptx")).rejects.toThrow(/isn't a valid ZIP-based document/i);
+  });
+
+  it("rejects archives that exceed the entry or decompressed-size budget", async () => {
+    expect(() => assertOfficeArchiveBudget(MAX_OFFICE_ENTRIES, 1024)).not.toThrow();
+    expect(() => assertOfficeArchiveBudget(MAX_OFFICE_ENTRIES + 1, 1024)).toThrow(/more than 4,096 files/i);
+    expect(() => assertOfficeArchiveBudget(10, 200 * 1024 * 1024 + 1)).toThrow(/more than 200 MB/i);
+
+    const manyEntries: Record<string, Uint8Array> = {};
+    for (let index = 0; index <= MAX_OFFICE_ENTRIES; index += 1) {
+      manyEntries[`ppt/slides/slide${index + 1}.xml`] = strToU8("<p:sld/>");
+    }
+    await expect(officeToPdf(zipSync(manyEntries), "pptx")).rejects.toThrow(/more than 4,096 files/i);
   });
 });

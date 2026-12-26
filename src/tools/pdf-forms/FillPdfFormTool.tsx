@@ -184,7 +184,7 @@ export default function FillPdfFormTool() {
     setFlatten(false);
   };
 
-  const fields = source?.fields ?? [];
+  const fields = useMemo(() => source?.fields ?? [], [source]);
   const editableFields = useMemo(() => fields.filter((field) => field.kind !== "unsupported"), [fields]);
   const unsupportedFields = useMemo(() => fields.filter((field) => field.kind === "unsupported"), [fields]);
   const changed = useMemo(() => fields.some((field) => (values[field.name] ?? "") !== field.value), [fields, values]);

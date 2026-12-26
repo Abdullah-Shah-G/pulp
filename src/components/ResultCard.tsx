@@ -42,7 +42,7 @@ export default function ResultCard({ item, onCompare, onRemove, onDownload }: Re
     <article className="group overflow-hidden rounded-[4px] bg-paper text-ink shadow-[0_1px_0_rgba(0,0,0,0.45),0_22px_44px_-26px_rgba(0,0,0,0.9)]">
       <div className="relative aspect-[4/3] overflow-hidden bg-[#070a09]">
         {result ? (
-          <img
+          <img loading="lazy" decoding="async"
             src={result.url}
             alt={`${item.name} after pressing`}
             className="h-full w-full object-cover"

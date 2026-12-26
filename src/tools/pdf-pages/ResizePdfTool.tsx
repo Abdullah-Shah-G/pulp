@@ -357,7 +357,7 @@ export default function ResizePdfTool() {
                   {previews.map((preview) => (
                     <figure key={preview.page} className="overflow-hidden rounded-[3px] border border-rule bg-[#050807]" data-testid={`page-preview-${preview.page}`}>
                       <div className="flex h-32 items-center justify-center p-2">
-                        <img src={preview.url} alt={`Page ${preview.page} preview`} className="max-h-full max-w-full object-contain shadow" />
+                        <img loading="lazy" decoding="async" src={preview.url} alt={`Page ${preview.page} preview`} className="max-h-full max-w-full object-contain shadow" />
                       </div>
                       <figcaption className="flex items-center justify-between gap-1 border-t border-rule-soft px-2 py-1.5 font-mono text-[9.5px] uppercase tracking-[0.08em] text-mute">
                         <span>Page {preview.page}</span>

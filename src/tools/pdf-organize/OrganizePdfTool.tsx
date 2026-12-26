@@ -473,7 +473,7 @@ export default function OrganizePdfTool() {
                       )}
                       {thumb.status === "ready" && fit && (
                         <div className="relative" style={{ width: fit.width, height: fit.height }}>
-                          <img
+                          <img loading="lazy" decoding="async"
                             src={thumb.url}
                             alt={`Page ${page.index + 1} preview`}
                             draggable={false}

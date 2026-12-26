@@ -470,7 +470,7 @@ export default function GifTool() {
                         data-testid={`gif-frame-${index + 1}`}
                       >
                         <div className="relative flex aspect-video items-center justify-center overflow-hidden bg-[#050807]">
-                          <img
+                          <img loading="lazy" decoding="async"
                             src={item.url}
                             alt={`Frame ${index + 1}: ${item.name}`}
                             className="max-h-full max-w-full object-contain"
@@ -559,7 +559,7 @@ export default function GifTool() {
                 </span>
               </div>
               <div className="flex items-center justify-center bg-[#050807] p-4">
-                <img
+                <img loading="lazy" decoding="async"
                   data-testid="gif-result-preview"
                   src={preview.url}
                   alt="Exported animated GIF preview"

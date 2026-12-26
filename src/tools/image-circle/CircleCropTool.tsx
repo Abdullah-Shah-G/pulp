@@ -500,7 +500,7 @@ export default function CircleCropTool() {
             {result && (
               <section className="panel overflow-hidden" aria-label="Circle crop result" data-testid="circle-saved">
                 <div className="flex items-center justify-center bg-[#050807] p-4" style={{ backgroundImage: "linear-gradient(45deg, #131a18 25%, transparent 25%), linear-gradient(-45deg, #131a18 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #131a18 75%), linear-gradient(-45deg, transparent 75%, #131a18 75%)", backgroundSize: "16px 16px", backgroundPosition: "0 0, 0 8px, 8px -8px, -8px 0" }}>
-                  <img src={result.url} alt="Circle crop result" className="max-h-52 w-auto max-w-full object-contain" />
+                  <img loading="lazy" decoding="async" src={result.url} alt="Circle crop result" className="max-h-52 w-auto max-w-full object-contain" />
                 </div>
                 <div className="flex items-center justify-between gap-3 border-t border-rule-soft px-4 py-3">
                   <div className="min-w-0">

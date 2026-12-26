@@ -458,7 +458,7 @@ export default function ConvertTool() {
                   const grew = result.blob.size > result.sourceBytes;
                   return (
                     <li key={result.id} className="flex items-center gap-3 px-4 py-3">
-                      <img
+                      <img loading="lazy" decoding="async"
                         src={result.url}
                         alt=""
                         className="h-11 w-11 shrink-0 rounded-[3px] border border-rule bg-[#050807] object-cover"

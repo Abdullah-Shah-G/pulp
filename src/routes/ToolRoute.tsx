@@ -24,7 +24,11 @@ const LAZY_TOOLS = new Map<string, LazyExoticComponent<ComponentType>>(
 
 function ToolLoading({ meta }: { meta: ToolMeta }) {
   return (
-    <div className="mx-auto flex max-w-[1400px] flex-col items-center justify-center px-5 py-24 text-center md:px-8">
+    <div
+      role="status"
+      aria-live="polite"
+      className="mx-auto flex max-w-[1400px] flex-col items-center justify-center px-5 py-24 text-center md:px-8"
+    >
       <LoaderCircle size={26} className="animate-spin text-flame" aria-hidden="true" />
       <p className="mt-4 font-display text-[22px] font-bold tracking-[-0.02em] text-paper">
         Loading {meta.title}…

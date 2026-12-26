@@ -102,6 +102,13 @@ export default function Home() {
   const [recent] = useState<string[]>(() => loadRecent().filter((slug) => getTool(slug) !== undefined));
   const [closureNotice, setClosureNotice] = useState<RunClosureSummary | null>(null);
   const searchRef = useRef<HTMLInputElement>(null);
+  const focusTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (focusTimerRef.current !== null) window.clearTimeout(focusTimerRef.current);
+    };
+  }, []);
 
   // Returning home closes any tool work that was still running. Show a
   // dismissible confirmation so the visitor knows nothing kept going.
@@ -135,8 +142,18 @@ export default function Home() {
   );
 
   const focusSearch = useCallback(() => {
-    document.getElementById("tools")?.scrollIntoView({ behavior: "smooth", block: "start" });
-    window.setTimeout(() => searchRef.current?.focus(), 260);
+    const reduceMotion =
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document.getElementById("tools")?.scrollIntoView({
+      behavior: reduceMotion ? "auto" : "smooth",
+      block: "start",
+    });
+    if (focusTimerRef.current !== null) window.clearTimeout(focusTimerRef.current);
+    focusTimerRef.current = window.setTimeout(() => {
+      focusTimerRef.current = null;
+      searchRef.current?.focus();
+    }, reduceMotion ? 0 : 260);
   }, []);
 
   const clearSearch = () => {

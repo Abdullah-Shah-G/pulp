@@ -346,7 +346,7 @@ export default function PdfToImagesTool() {
                 {result.parts.map((part) => (
                   <li key={part.pageNumber} className="overflow-hidden rounded-[4px] border border-rule-soft bg-ink">
                     <div className="flex h-44 items-center justify-center bg-[#050807] p-2">
-                      <img
+                      <img loading="lazy" decoding="async"
                         src={part.url}
                         alt={`Page ${part.pageNumber} rendered as ${activeFormat.label}`}
                         className="max-h-full max-w-full object-contain shadow-[0_8px_20px_-10px_rgba(0,0,0,0.9)]"

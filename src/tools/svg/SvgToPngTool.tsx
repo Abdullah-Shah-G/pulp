@@ -240,7 +240,7 @@ export default function SvgToPngTool() {
                 backgroundPosition: "0 0, 11px 11px",
               }}
             >
-              <img
+              <img loading="lazy" decoding="async"
                 src={source.url}
                 alt="SVG preview"
                 className="max-h-[480px] max-w-full object-contain"
@@ -353,7 +353,7 @@ export default function SvgToPngTool() {
                     backgroundPosition: "0 0, 9px 9px",
                   }}
                 >
-                  <img src={result.url} alt="Rasterised PNG" className="max-h-48 max-w-full object-contain" />
+                  <img loading="lazy" decoding="async" src={result.url} alt="Rasterised PNG" className="max-h-48 max-w-full object-contain" />
                 </div>
                 <div className="flex items-center justify-between gap-3 border-t border-rule-soft px-4 py-3">
                   <div className="min-w-0">

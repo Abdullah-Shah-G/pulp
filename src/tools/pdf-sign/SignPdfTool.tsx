@@ -728,7 +728,7 @@ export default function SignPdfTool() {
                 </label>
                 {signature && (
                   <div className="flex min-w-0 flex-1 items-center gap-2 rounded-[3px] border border-mint/35 bg-mint/5 px-2.5 py-1.5" data-testid="signature-ready">
-                    <img src={signature.url} alt="Signature preview" className="h-8 max-w-[120px] object-contain" />
+                    <img loading="lazy" decoding="async" src={signature.url} alt="Signature preview" className="h-8 max-w-[120px] object-contain" />
                     <span className="truncate font-mono text-[10px] uppercase tracking-[0.08em] text-mint">
                       {signature.label} · {signature.width} × {signature.height} px
                     </span>
@@ -766,7 +766,7 @@ export default function SignPdfTool() {
                     onPointerUp={endPreviewDrag}
                     onPointerCancel={endPreviewDrag}
                   >
-                    <img src={preview.url} alt="Preview of page 1" className="block h-auto w-full" draggable={false} />
+                    <img loading="lazy" decoding="async" src={preview.url} alt="Preview of page 1" className="block h-auto w-full" draggable={false} />
                     {signature && box && (
                       <div
                         data-testid="signature-overlay"
@@ -774,7 +774,7 @@ export default function SignPdfTool() {
                         style={{ left: `${box.leftPct}%`, top: `${box.topPct}%`, width: `${box.widthPct}%`, height: `${box.heightPct}%` }}
                         title="Drag to move the signature"
                       >
-                        <img src={signature.url} alt="" className="h-full w-full object-contain" style={{ opacity: placement.opacity }} draggable={false} />
+                        <img loading="lazy" decoding="async" src={signature.url} alt="" className="h-full w-full object-contain" style={{ opacity: placement.opacity }} draggable={false} />
                         <span className="absolute -left-px -top-4 rounded-[2px] bg-flame px-1 font-mono text-[8.5px] uppercase tracking-[0.06em] text-ink">Signature</span>
                       </div>
                     )}

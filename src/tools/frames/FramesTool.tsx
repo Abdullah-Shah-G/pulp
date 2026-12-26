@@ -456,7 +456,7 @@ export default function FramesTool() {
                     <div className="mt-3 grid max-h-80 grid-cols-3 gap-2 overflow-auto pr-1 sm:grid-cols-4" data-testid="frames-thumbs">
                       {result.thumbs.map((thumb) => (
                         <figure key={thumb.frame} className="overflow-hidden rounded-[3px] border border-rule bg-[#050807]">
-                          <img src={thumb.url} alt={`Extracted frame ${thumb.frame}`} className="block aspect-square w-full object-contain" />
+                          <img loading="lazy" decoding="async" src={thumb.url} alt={`Extracted frame ${thumb.frame}`} className="block aspect-square w-full object-contain" />
                           <figcaption className="flex items-center justify-between gap-1 border-t border-rule-soft px-1.5 py-1 font-mono text-[9.5px] uppercase tracking-[0.06em] text-mute">
                             <span>#{thumb.frame}</span>
                             <span>{thumb.delayMs} ms</span>

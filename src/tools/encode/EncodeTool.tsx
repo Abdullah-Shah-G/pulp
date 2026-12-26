@@ -533,7 +533,7 @@ export default function EncodeTool() {
                     </div>
                     {fileIsImage && file && (
                       <div className="overflow-hidden rounded-[3px] border border-rule bg-[#050807]" data-testid="encode-image-preview">
-                        <img
+                        <img loading="lazy" decoding="async"
                           src={`data:${file.type};base64,${file.base64}`}
                           alt={`Preview of ${file.name}`}
                           className="mx-auto block max-h-56 w-auto max-w-full object-contain"
@@ -669,7 +669,7 @@ export default function EncodeTool() {
                   </button>
                 </div>
                 <div className="mt-2.5 overflow-hidden rounded-[3px] border border-rule bg-[#050807]">
-                  <img
+                  <img loading="lazy" decoding="async"
                     src={decodedImage.previewUrl}
                     alt="Decoded image preview"
                     className="mx-auto block max-h-64 w-auto max-w-full object-contain"

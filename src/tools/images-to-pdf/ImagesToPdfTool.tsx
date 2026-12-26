@@ -332,7 +332,7 @@ export default function ImagesToPdfTool() {
                     <span className="grid h-7 w-7 shrink-0 place-items-center rounded-[3px] border border-rule bg-ink font-mono text-[11px] text-flame">
                       {index + 1}
                     </span>
-                    <img
+                    <img loading="lazy" decoding="async"
                       src={item.previewUrl}
                       alt=""
                       className="h-11 w-11 shrink-0 rounded-[3px] border border-rule bg-[#050807] object-cover"

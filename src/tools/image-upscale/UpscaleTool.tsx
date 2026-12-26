@@ -453,7 +453,7 @@ export default function UpscaleTool() {
 
             {result && (
               <section className="panel overflow-hidden" aria-label="Upscaled result" data-testid="upscale-saved">
-                <img src={result.url} alt="Upscaled result" className="max-h-56 w-full bg-[#050807] object-contain" />
+                <img loading="lazy" decoding="async" src={result.url} alt="Upscaled result" className="max-h-56 w-full bg-[#050807] object-contain" />
                 <div className="flex items-center justify-between gap-3 border-t border-rule-soft px-4 py-3">
                   <div className="min-w-0">
                     <p className="truncate font-mono text-[11px] text-paper-dim" title={result.name}>

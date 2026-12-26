@@ -477,7 +477,7 @@ export default function QrTool() {
 
             <div className="flex items-center justify-center bg-[#070a09] p-5 sm:p-7">
               {preview ? (
-                <img
+                <img loading="lazy" decoding="async"
                   src={preview.png}
                   alt={`QR code for ${kind === "wifi" ? "Wi-Fi network" : kind === "link" ? "link" : "text"}`}
                   width={size}

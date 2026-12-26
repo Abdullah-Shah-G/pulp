@@ -525,7 +525,7 @@ export default function CropTool() {
 
             {result && (
               <section className="panel overflow-hidden" aria-label="Crop result">
-                <img
+                <img loading="lazy" decoding="async"
                   src={result.url}
                   alt="Cropped result"
                   className="max-h-56 w-full bg-[#050807] object-contain"

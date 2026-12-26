@@ -16,6 +16,26 @@ import { countPdfPages } from "./pdfConvert";
 
 export type EntryMap = Record<string, Uint8Array>;
 
+/** Guard PPTX/ODP/EPUB archives against zip bombs and pathological entry counts. */
+export const MAX_OFFICE_ENTRIES = 4096;
+export const MAX_OFFICE_EXTRACTED_BYTES = 200 * 1024 * 1024;
+
+class OfficeArchiveLimitError extends Error {}
+
+/** Throws a friendly error as soon as an archive crosses an extraction budget. */
+export function assertOfficeArchiveBudget(entryCount: number, declaredBytes: number): void {
+  if (entryCount > MAX_OFFICE_ENTRIES) {
+    throw new OfficeArchiveLimitError(
+      `This document contains more than ${MAX_OFFICE_ENTRIES.toLocaleString("en-GB")} files — too many to convert safely here.`,
+    );
+  }
+  if (declaredBytes > MAX_OFFICE_EXTRACTED_BYTES) {
+    throw new OfficeArchiveLimitError(
+      "This document expands to more than 200 MB — too large to convert safely here.",
+    );
+  }
+}
+
 export interface OfficeToPdfOutcome {
   pages: number;
   slides: number;
@@ -412,10 +432,23 @@ export function detectOfficeKind(fileName: string): OfficeKind {
 }
 
 function unzipEntries(bytes: Uint8Array): EntryMap {
+  let entryCount = 0;
+  let declaredBytes = 0;
   try {
-    return unzipSync(bytes);
-  } catch {
-    throw new Error("This file isn't a valid ZIP-based document (PPTX, ODP and EPUB are ZIP archives). It may be damaged or password-protected.");
+    return unzipSync(bytes, {
+      filter: (file) => {
+        if (file.name.endsWith("/")) return false;
+        entryCount += 1;
+        declaredBytes += Math.max(0, file.originalSize || 0);
+        assertOfficeArchiveBudget(entryCount, declaredBytes);
+        return true;
+      },
+    });
+  } catch (error) {
+    if (error instanceof OfficeArchiveLimitError) throw error;
+    throw new Error("This file isn't a valid ZIP-based document (PPTX, ODP and EPUB are ZIP archives). It may be damaged or password-protected.", {
+      cause: error,
+    });
   }
 }
 

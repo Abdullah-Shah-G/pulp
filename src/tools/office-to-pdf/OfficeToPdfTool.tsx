@@ -196,7 +196,7 @@ export default function OfficeToPdfTool() {
               if (file) void loadFile(file);
             }}
             title="Drop a PowerPoint, OpenDocument presentation or EPUB file"
-            hint="PPTX / ODP → one PDF page per slide · EPUB → one PDF section per chapter · text-only rebuild, up to 120 MB · stays on this device"
+            hint="PPTX / ODP → one PDF page per slide · EPUB → one PDF section per chapter · text-only rebuild, up to 120 MB (expands to at most 200 MB / 4,096 files) · stays on this device"
             icon={busy || sampleBusy ? <LoaderCircle size={18} className="animate-spin" aria-hidden="true" /> : <FileOutput size={18} aria-hidden="true" />}
             disabled={busy || sampleBusy}
             onSample={() => void loadSample("pptx")}
@@ -237,7 +237,7 @@ export default function OfficeToPdfTool() {
               <li>Characters outside the standard PDF fonts (CJK, emoji, many symbols) are removed, and the count is reported after conversion.</li>
               <li>PDF is written with embedded standard fonts (Helvetica, Helvetica-Bold, Courier) — the PDF itself works anywhere; only the removed characters are missing.</li>
               <li>DRM-protected EPUBs and password-protected PPTX/ODP files can&apos;t be opened or decrypted here. Legacy binary formats (.ppt, .odp older than 1.2) aren&apos;t supported.</li>
-              <li>Caps: 120 MB per file; the output is capped by the text-PDF path at a few hundred pages in practice. Very large decks take a few seconds.</li>
+              <li>Caps: 120 MB per file, and the unpacked document must stay under 200 MB and 4,096 files; the output is capped by the text-PDF path at a few hundred pages in practice. Very large decks take a few seconds.</li>
             </ul>
           </Notice>
         </div>

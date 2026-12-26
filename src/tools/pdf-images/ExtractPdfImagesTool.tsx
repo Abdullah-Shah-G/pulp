@@ -414,7 +414,7 @@ export default function ExtractPdfImagesTool() {
                     >
                       <div className="grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-[2px] border border-rule bg-[#050807]">
                         {entry.kind !== "unsupported" && preview ? (
-                          <img
+                          <img loading="lazy" decoding="async"
                             alt=""
                             data-testid={`pdf-image-thumb-${index + 1}`}
                             className="max-h-full max-w-full object-contain"
@@ -462,7 +462,7 @@ export default function ExtractPdfImagesTool() {
                 {thumbs.map((thumb) => (
                   <figure key={thumb.url} className="overflow-hidden rounded-[3px] border border-rule bg-[#050807]">
                     <div className="flex h-24 items-center justify-center p-2">
-                      <img src={thumb.url} alt={thumb.label} className="max-h-full max-w-full object-contain" />
+                      <img loading="lazy" decoding="async" src={thumb.url} alt={thumb.label} className="max-h-full max-w-full object-contain" />
                     </div>
                     <figcaption className="truncate border-t border-rule-soft px-1.5 py-1 font-mono text-[9px] text-mute" title={thumb.label}>
                       {thumb.label}
