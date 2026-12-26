@@ -50,6 +50,8 @@ linked under [Research](#research-landscape); re-check versions before building.
 > queued: border/frame, pixelate, flip & rotate, signature resize, Markdown
 > editor, invoice generator, word/char diff (A14, A16, A17, A19, A29–A31).
 >
+> pending launch-readiness pass (privacy/ads policy, security headers, llms.txt, static fallback, JSON-LD version): see `LAUNCH-TODO.md`.
+>
 > **v2.2.0 status (December 2026): 51 tools.** Fourteen new tools and two
 > extended tools shipped on-device, lazy and without WASM: **Image to SVG**,
 > **Social card maker**, **Meme maker**, **EXIF & metadata**, **Passport photo

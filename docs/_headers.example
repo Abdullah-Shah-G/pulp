@@ -1,0 +1,24 @@
+# Example HTTP response headers for All For One.
+#
+# GitHub Pages cannot set custom response headers, so this file is NOT copied
+# into public/. Use it only if you move hosting to a platform that reads a
+# `_headers` file (Cloudflare Pages, Netlify) or configure the same values at a
+# CDN/proxy in front of GitHub Pages (for example Cloudflare).
+#
+# The Content-Security-Policy is delivered by the <meta> tag in index.html and
+# its hash is regenerated on every build. A second CSP header only adds the
+# directive a meta tag cannot deliver (frame-ancestors); browsers enforce both
+# policies together, so the two never weaken each other.
+#
+# After enabling these, verify with:
+#   curl -sS -D - -o NUL https://your-domain.example/ | findstr /I "strict-transport x-content x-frame referrer permissions content-security cross-origin"
+# and https://securityheaders.com
+
+/*
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: accelerometer=(), autoplay=(), browsing-topics=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()
+  Cross-Origin-Opener-Policy: same-origin
+  Content-Security-Policy: frame-ancestors 'none'

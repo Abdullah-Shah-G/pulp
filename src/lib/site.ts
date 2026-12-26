@@ -14,6 +14,7 @@ export const SITE_URL = `${SITE_ORIGIN}${SITE_BASE}`;
 
 export const REPO_URL = "https://github.com/Abdullah-Shah-G/pulp";
 export const ISSUES_URL = `${REPO_URL}/issues`;
+export const SECURITY_URL = `${REPO_URL}/security/advisories/new`;
 
 /** Social sharing card shown when a link is pasted into chat or social apps. */
 export const SHARE_IMAGE_URL = `${SITE_URL}og-image.png`;

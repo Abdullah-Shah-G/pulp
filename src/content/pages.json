@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-25",
+  "updated": "2026-12-26",
   "pages": [
     {
       "slug": "about",
@@ -17,7 +17,7 @@
       "slug": "privacy",
       "title": "Privacy",
       "navLabel": "Privacy",
-      "description": "What All For One processes on your device, what it stores locally and why no file data is ever uploaded."
+      "description": "What All For One processes on your device, how Google ads use cookies, and how to opt out of personalised advertising."
     },
     {
       "slug": "terms",

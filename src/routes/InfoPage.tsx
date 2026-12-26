@@ -6,6 +6,7 @@ import {
   INFO_PAGES_UPDATED_LABEL,
   ISSUES_URL,
   REPO_URL,
+  SECURITY_URL,
   getInfoPage,
   type InfoPageSlug,
 } from "../lib/site";
@@ -25,9 +26,11 @@ function AboutBody() {
       <h2>What &ldquo;local&rdquo; means here</h2>
       <p>
         Every tool reads, edits and writes files in this browser tab&apos;s memory. There is no All For One
-        server, no analytics and no third-party script. The production build ships a strict Content-Security-Policy
-        that blocks network connections other than the app&apos;s own static files, so even a bug could not quietly
-        phone home.
+        server, no account and no analytics, and the tool code loads no third-party scripts. In a build without
+        advertising, the production Content-Security-Policy blocks every connection other than the app&apos;s own
+        static files, so even a bug could not quietly phone home. The site is kept free by advertising served by
+        Google AdSense, which involves Google cookies and a Google ad script — see the{" "}
+        <Link to="/privacy">Privacy</Link> page for exactly what that means and how to opt out.
       </p>
       <p>
         After your first visit, the app shell and visited tools are cached on your device, so the toolbox keeps
@@ -133,8 +136,20 @@ function ContactBody() {
 
       <h2>Privacy and security reports</h2>
       <p>
-        If you think you have found a way for data to leave the tab or for stored data to leak, please open a minimal
-        issue describing the risk without including personal files or secrets. We can coordinate follow-up there.
+        If you think you have found a way for data to leave the tab, for stored data to leak or for the on-device
+        promise to be bypassed, please report it privately through GitHub&apos;s security advisories rather than a
+        public issue. Never include personal files, passwords, API keys or other secrets in a report.
+      </p>
+      <div className="mt-4">
+        <a href={SECURITY_URL} {...EXTERNAL} className="btn btn-primary not-prose">
+          Report a vulnerability privately
+          <ExternalLink size={15} strokeWidth={2.3} aria-hidden="true" />
+        </a>
+      </div>
+      <p>
+        If private reporting is not available on the repository, open a minimal public issue asking for a private
+        channel without including any sensitive details. Non-sensitive bugs and tool requests can use the public
+        issue tracker as usual.
       </p>
 
       <h2>What to expect</h2>
@@ -156,9 +171,14 @@ function PrivacyBody() {
     <>
       <p>
         <strong className="text-paper">All For One processes your files on your device. Nothing is uploaded.</strong>{" "}
-        It is a client-only web toolbox ({TOOLS.length} tools, installable as a PWA). There is no All For One
-        server, no account, no analytics and no third-party script. This page explains exactly what happens to your
-        files and what is stored on your device.
+        It is a client-only web toolbox ({TOOLS.length} tools, installable as a PWA) with no All For One server, no
+        account and no analytics. The tool code loads no third-party scripts. To keep the site free, All For One
+        displays advertising served by Google AdSense and its partners; that involves third-party cookies and a
+        Google ad script, explained under{" "}
+        <a href="#cookies-and-advertising" className="underline decoration-rule underline-offset-4 transition hover:text-paper">
+          Cookies and advertising
+        </a>{" "}
+        below.
       </p>
 
       <h2>What happens to your files</h2>
@@ -171,21 +191,28 @@ function PrivacyBody() {
           as in-memory blobs and object URLs until you save them through your browser&apos;s normal download flow.
         </li>
         <li>
-          <strong className="text-paper">No file data is sent over a network.</strong> The app contains no upload code
-          and no runtime requests to any external origin. The only fetch handler is the service worker, and it only
-          answers same-origin requests for All For One&apos;s own static files. Tools load their code lazily from
-          the same origin when you first open them.
+          <strong className="text-paper">All For One&apos;s tool code sends no file data over a network.</strong> The
+          tools contain no upload code and make no runtime requests to any external origin. The only fetch handler is
+          the service worker, and it only answers same-origin requests for All For One&apos;s own static files. Tools
+          load their code lazily from the same origin when you first open them. When advertising is enabled,
+          Google&apos;s ad script loads from Google&apos;s domains and makes its own advertising requests (see{" "}
+          <a href="#cookies-and-advertising" className="underline decoration-rule underline-offset-4 transition hover:text-paper">
+            Cookies and advertising
+          </a>
+          ); the toolbox does not send your files with them.
         </li>
         <li>
-          <strong className="text-paper">A strict Content-Security-Policy enforces it.</strong> The production build
-          ships a policy that allows only same-origin connections:{" "}
+          <strong className="text-paper">A strict Content-Security-Policy limits what can run.</strong> In a build
+          without advertising, the production build ships a policy that allows only same-origin connections:{" "}
           <code>default-src &apos;self&apos;</code>, <code>script-src &apos;self&apos;</code> (plus a hash for the
           static JSON-LD metadata block), <code>style-src &apos;self&apos; &apos;unsafe-inline&apos;</code>,{" "}
           <code>img-src &apos;self&apos; blob: data:</code>, <code>font-src &apos;self&apos;</code>,{" "}
           <code>worker-src &apos;self&apos; blob:</code>, <code>connect-src &apos;self&apos;</code>,{" "}
           <code>manifest-src &apos;self&apos;</code>, <code>object-src &apos;none&apos;</code>,{" "}
           <code>base-uri &apos;self&apos;</code> and <code>form-action &apos;self&apos;</code>. There is no CDN, no
-          remote font and no remote worker.
+          remote font and no remote worker. When advertising is enabled, the policy has to allow Google&apos;s ad
+          script and ad requests as well; that trade-off is described below, and every tool still processes its
+          files locally.
         </li>
         <li>
           <strong className="text-paper">Files are gone when you close or refresh the tab.</strong> Opening a tool,
@@ -275,12 +302,78 @@ function PrivacyBody() {
         require a network call, so it shows an entropy estimate instead.
       </p>
 
-      <h2>What is sent over the network</h2>
+      <h2 id="cookies-and-advertising">Cookies and advertising (Google AdSense)</h2>
       <p>
-        Nothing at runtime. Once loaded, the app makes no external requests: fonts are bundled, there is no analytics
-        or error reporting, no third-party API is called and every file is processed locally.
+        All For One is free. To keep it free, the public site displays advertising served by Google AdSense and its
+        partners. This section is the advertising disclosure required by Google and applies when ads are shown.
       </p>
       <ul>
+        <li>
+          Third-party vendors, including Google, use cookies to serve ads based on your prior visits to this website
+          or other websites.
+        </li>
+        <li>
+          Google&apos;s use of advertising cookies enables it and its partners to serve ads to you based on your
+          visit to this site and/or other sites on the Internet. Those partners may use cookies, web beacons, IP
+          addresses and other identifiers for ad delivery, measurement and fraud prevention.
+        </li>
+        <li>
+          You can opt out of personalised advertising by visiting{" "}
+          <a href="https://www.google.com/settings/ads" {...EXTERNAL}>
+            Google Ads Settings
+          </a>
+          . You can also opt out of some third-party vendors&apos; use of cookies for personalised advertising at{" "}
+          <a href="https://www.aboutads.info/choices/" {...EXTERNAL}>
+            aboutads.info
+          </a>{" "}
+          or, in Europe, at{" "}
+          <a href="https://www.youronlinechoices.eu/" {...EXTERNAL}>
+            youronlinechoices.eu
+          </a>
+          .
+        </li>
+        <li>
+          In the European Economic Area, the United Kingdom and Switzerland, a Google-certified consent management
+          platform asks for your consent before personalised ad cookies are used, and you can change your choice
+          there or in Google Ads Settings. Where required, non-personalised ads may still be shown without
+          personalised advertising cookies.
+        </li>
+        <li>
+          Google explains how it uses data on partner sites at{" "}
+          <a href="https://policies.google.com/technologies/partner-sites" {...EXTERNAL}>
+            How Google uses information from sites or apps that use our services
+          </a>{" "}
+          and in the{" "}
+          <a href="https://policies.google.com/privacy" {...EXTERNAL}>
+            Google Privacy Policy
+          </a>
+          . Google&apos;s ad cookies (for example the IDE cookie) are set and read by Google&apos;s code, not by
+          All For One&apos;s storage helpers.
+        </li>
+      </ul>
+      <p>
+        <strong className="text-paper">What this does not change:</strong> All For One has no account, no upload box
+        and no analytics of its own. We do not receive, store or sell your files, and your files are not sent to
+        Google by the toolbox. Because Google&apos;s ad script is third-party code running in the page, it can access
+        page content and device or connection information as described in Google&apos;s policies. If you do not want
+        any third-party ad code to run, use an ad blocker or a browser setting that blocks third-party scripts; the
+        tools continue to work.
+      </p>
+
+      <h2>What is sent over the network</h2>
+      <p>
+        All For One&apos;s tool code sends nothing over the network at runtime. Once loaded, the tools make no external
+        requests: fonts are bundled, there is no analytics or error reporting, no third-party API is called and every
+        file is processed locally. The only other traffic comes from the site host and, when advertising is enabled,
+        Google&apos;s ad code:
+      </p>
+      <ul>
+        <li>
+          <strong className="text-paper">Advertising (when enabled).</strong> Google&apos;s ad script and ad requests
+          load from Google&apos;s domains (for example <code>pagead2.googlesyndication.com</code> and Google
+          ad-serving domains) and may set or read cookies as described above. Those requests are for advertising;
+          the toolbox does not send your files with them.
+        </li>
         <li>
           <strong className="text-paper">Hosting.</strong> The site at{" "}
           <a href="https://abdullah-shah-g.github.io/pulp/" {...EXTERNAL}>
@@ -302,8 +395,9 @@ function PrivacyBody() {
       <ol>
         <li>
           Open DevTools → <strong className="text-paper">Network</strong>, turn on <em>Preserve log</em> (and disable
-          the cache), then use one or two tools. Only same-origin requests for All For One&apos;s own static files
-          appear; file contents never do.
+          the cache), then use one or two tools. For the tools themselves, only same-origin requests for All For
+          One&apos;s own static files appear; file contents never do. If advertising is enabled, Google&apos;s ad
+          requests appear separately and can be filtered out or blocked without affecting the tools.
         </li>
         <li>
           Go to DevTools → <strong className="text-paper">Application</strong> → <strong className="text-paper">Local Storage</strong>{" "}
@@ -351,6 +445,15 @@ function TermsBody() {
         Tools process your files in your browser and never upload them to us or anyone else. We never receive, store
         or claim any rights in the files you open or the results you download. You are responsible for having the
         right to process the files you choose and for checking results before relying on them.
+      </p>
+
+      <h2>Advertising</h2>
+      <p>
+        The public site is supported by advertising served by Google AdSense and other third-party vendors. Ads are
+        selected and served by those third parties, not by All For One; we do not endorse advertised products or
+        control ad content, and ads are not part of the toolbox. Third-party ad code may use cookies, web beacons and
+        similar technologies as described in the <Link to="/privacy">Privacy</Link> page, including how to opt out of
+        personalised advertising. Blocking ads does not affect the tools&apos; core features.
       </p>
 
       <h2>Acceptable use</h2>

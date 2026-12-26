@@ -8,7 +8,7 @@
 
 **[Open All For One →](https://abdullah-shah-g.github.io/pulp/)** — installable as an app, works offline after first use, no account.
 
-**Privacy promise:** every tool reads, processes and writes files in memory in this browser tab; nothing leaves your device. All For One has no backend, no analytics, no remote fonts and no third-party scripts, and the production build ships a strict Content-Security-Policy that blocks any network connection except its own files. Details: [PRIVACY.md](PRIVACY.md).
+**Privacy promise:** every tool reads, processes and writes files in memory in this browser tab; nothing leaves your device. All For One has no backend, no analytics of its own and no remote fonts, and the tool code loads no third-party scripts. The production build ships a strict Content-Security-Policy that blocks any network connection except its own files. The public site is supported by Google AdSense advertising when enabled, which loads Google's ad script and cookies; see [PRIVACY.md](PRIVACY.md) for that disclosure, opt-outs and consent, and [LAUNCH-TODO.md](LAUNCH-TODO.md) for the launch-readiness checklist (ads are not enabled in this build).
 
 ![All For One's home page: "Heavy files, light work." above the searchable tool catalog](docs/screenshots/home.png)
 

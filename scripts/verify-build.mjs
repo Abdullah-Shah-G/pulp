@@ -122,9 +122,11 @@ check(
   jsonLdData?.["@type"] === "WebApplication" &&
     jsonLdData?.name === APP_NAME &&
     jsonLdData?.url === SITE_URL &&
+    jsonLdData?.inLanguage === "en" &&
+    jsonLdData?.softwareVersion === pkg.version &&
     Array.isArray(jsonLdData?.featureList) &&
     jsonLdData.featureList.length === 62,
-  `${jsonLdData?.["@type"] ?? "missing"} / ${jsonLdData?.featureList?.length ?? 0} features`,
+  `${jsonLdData?.["@type"] ?? "missing"} v${jsonLdData?.softwareVersion ?? "?"} / ${jsonLdData?.featureList?.length ?? 0} features`,
 );
 check(
   "only the JSON-LD script is inline (no other inline <script>)",
@@ -150,6 +152,14 @@ check("index.html apple title is the brand", indexHtml.includes(`<meta name="app
 const canonicalLink = `<link rel="canonical" href="${SITE_URL}" />`;
 check("index.html canonical points at the production home page", indexHtml.includes(canonicalLink), SITE_URL);
 check("index.html no longer uses the old brand name", !/\bPulp\b/.test(indexHtml));
+check("index.html declares the referrer policy", indexHtml.includes('<meta name="referrer" content="strict-origin-when-cross-origin" />'));
+check(
+  "index.html ships a no-JS fallback heading and links inside #root",
+  indexHtml.includes('<div id="root"><article') &&
+    indexHtml.includes('<h1 class="mt-5 font-display text-[clamp(2.4rem,5vw,4rem)] font-extrabold leading-[0.95] tracking-[-0.045em] text-paper">All For One</h1>') &&
+    indexHtml.includes('href="./privacy/"') &&
+    indexHtml.includes('href="./about/"'),
+);
 
 // Social sharing card metadata on the home shell (per-route pages are checked below).
 const homeDescription = indexHtml.match(/<meta\s+name="description"\s+content="([^"]*)"/)?.[1] ?? "";
@@ -264,6 +274,8 @@ async function verifyRoutePage(relativeDir, expected, lastmod = null) {
     metaTag("name", "twitter:title", expected.title),
     metaTag("name", "twitter:description", expected.description),
   ];
+  const fallbackHeading = `<h1 class="mt-5 font-display text-[clamp(2.4rem,5vw,4rem)] font-extrabold leading-[0.95] tracking-[-0.045em] text-paper">${escapeHtml(expected.heading)}</h1>`;
+  const fallbackCopy = `<p>${escapeHtml(expected.fallbackCopy)}</p>`;
   const ok =
     html.includes(titleTag) &&
     html.includes(descriptionTag) &&
@@ -272,11 +284,14 @@ async function verifyRoutePage(relativeDir, expected, lastmod = null) {
     expectedSocial.every((tag) => html.includes(tag)) &&
     html.includes(scriptSrc) &&
     html.includes(`href="${base}manifest.webmanifest"`) &&
+    html.includes('<div id="root"><article') &&
+    html.includes(fallbackHeading) &&
+    html.includes(fallbackCopy) &&
     !/\bPulp\b/.test(html) &&
     !/https?:\/\//i.test(stripMetadata(html)) &&
     (lastmod === null || html.length > 0);
   check(
-    `route page ${relativeDir}/ has title, description, canonical, robots and share cards`,
+    `route page ${relativeDir}/ has title, description, canonical, robots, share cards and fallback HTML`,
     ok,
     expected.canonical,
   );
@@ -290,6 +305,8 @@ for (const tool of registryTools) {
     title: `${tool.title} — ${APP_NAME}`,
     description: `${tool.tagline} Runs entirely in your browser — no uploads, no account.`,
     canonical,
+    heading: tool.title,
+    fallbackCopy: tool.tagline,
   });
 }
 for (const page of infoPages) {
@@ -300,6 +317,8 @@ for (const page of infoPages) {
       title: `${page.title} — ${APP_NAME}`,
       description: page.description,
       canonical: `${SITE_URL}${page.slug}/`,
+      heading: page.title,
+      fallbackCopy: page.description,
     },
     pagesData.updated,
   );
@@ -329,6 +348,23 @@ const robots = (await exists(robotsPath)) ? await readFile(robotsPath, "utf8") :
 check(
   "robots.txt allows crawling and points to the sitemap",
   robots.includes("User-agent: *") && robots.includes("Allow: /") && robots.includes(`Sitemap: ${SITE_URL}sitemap.xml`),
+);
+
+// llms.txt: plain-Markdown site map for AI answer engines.
+const llmsPath = path.join(dist, "llms.txt");
+const llms = (await exists(llmsPath)) ? await readFile(llmsPath, "utf8") : "";
+const missingLlmsLinks = expectedUrls.filter((url) => !llms.includes(`](${url})`));
+check(
+  "llms.txt is a Markdown site summary linking every public page",
+  llms.startsWith(`# ${APP_NAME}\n\n> `) &&
+    llms.includes("## Tools") &&
+    llms.includes("### Image studio") &&
+    llms.includes("## Information") &&
+    llms.includes("## Optional") &&
+    !llms.includes("%") &&
+    !/\bPulp\b/.test(llms) &&
+    missingLlmsLinks.length === 0,
+  `${(llms.match(/^- \[/gm) ?? []).length} links; missing: ${missingLlmsLinks.join(", ") || "none"}`,
 );
 
 // --- service worker -----------------------------------------------------
@@ -366,10 +402,11 @@ check("precache paths are relative (./…)", precache.every((entry) => typeof en
 check("precache includes index.html and the manifest", precache.includes("./index.html") && precache.includes("./manifest.webmanifest"));
 check("precache excludes sw.js and source maps", !precache.includes("./sw.js") && !precache.some((entry) => entry.endsWith(".map")));
 check(
-  "precache keeps route pages, sitemap and robots out of the eager shell",
+  "precache keeps route pages, crawler files and llms.txt out of the eager shell",
   !precache.some((entry) => /\/(?:tools|about|contact|privacy|terms|accessibility)\/index\.html$/.test(entry)) &&
     !precache.includes("./sitemap.xml") &&
-    !precache.includes("./robots.txt"),
+    !precache.includes("./robots.txt") &&
+    !precache.includes("./llms.txt"),
 );
 
 const precacheSet = new Set(precache.map((entry) => entry.replace(/^\.\//, "")));
@@ -498,5 +535,5 @@ if (failures.length > 0) {
 }
 console.log(
   `\nBuild verified for base ${base} · ${precache.length} shell files (${(shellBytes / 1024).toFixed(0)} KB) · ` +
-    `cache ${cacheName} · runtime ${runtimeCacheName} · ${registryTools.length} tool pages + ${infoPages.length} info pages · sitemap ${sitemapLocs.length} URLs`,
+    `cache ${cacheName} · runtime ${runtimeCacheName} · ${registryTools.length} tool pages + ${infoPages.length} info pages · sitemap ${sitemapLocs.length} URLs · llms.txt`,
 );

@@ -10,7 +10,9 @@ it is **All For One**.
 
 Read `PRIVACY.md` before touching storage, networking, the service worker or the
 CSP. Read `TOOLS-TODO.md` for the researched roadmap and what was deliberately
-deferred.
+deferred, and `LAUNCH-TODO.md` for the launch-readiness checklist (privacy/ads
+policy, security headers, SEO/GEO/AEO, owner-only steps and pending Copilot
+tasks). `SECURITY.md` is the vulnerability-disclosure policy.
 
 ## Non-negotiables
 

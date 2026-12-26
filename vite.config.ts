@@ -28,7 +28,10 @@ function cspPlugin(): Plugin {
     name: "allforone-csp",
     apply: "build",
     transformIndexHtml(html) {
-      const jsonLdHash = cspHashFor(html);
+      // Stamp the package version into the JSON-LD before hashing it so the
+      // structured-data version and the visible footer version can never drift.
+      const versionedHtml = html.replaceAll("__APP_VERSION__", pkg.version);
+      const jsonLdHash = cspHashFor(versionedHtml);
       if (!jsonLdHash) throw new Error("index.html is missing the JSON-LD data block for the CSP hash.");
       const policy = [
         "default-src 'self'",
@@ -43,7 +46,7 @@ function cspPlugin(): Plugin {
         "base-uri 'self'",
         "form-action 'self'",
       ].join("; ");
-      return html.replace("<!--csp-->", `<meta http-equiv="Content-Security-Policy" content="${policy}" />`);
+      return versionedHtml.replace("<!--csp-->", `<meta http-equiv="Content-Security-Policy" content="${policy}" />`);
     },
   };
 }
