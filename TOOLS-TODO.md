@@ -35,10 +35,10 @@ linked under [Research](#research-landscape); re-check versions before building.
 > image/utility catalog items, and the polish items below. See
 > [Shipped in v2.1.1](#shipped-in-v211) at the bottom.
 >
-> **v2.3.0 status (December 2026, in progress on local `main`): 62 tools.**
+> **v2.3.0 status (December 2026, scope closed on local `main`): 62 tools.**
 > Competitor sweep of iLovePDF, Smallpdf, TinyWow, iLoveIMG and 11zon recorded
 > under [Competitor tool sweep](#competitor-tool-sweep-december-2026--for-v230-1).
-> 25 of the 32 buildable gaps shipped so far: **Barcode generator**, **Date,
+> 25 of the 32 buildable gaps shipped in v2.3.0: **Barcode generator**, **Date,
 > number & size formatters**, HTML-entity / hex / binary / decimal encoders
 > (Entities / hex tab in Base64 & URL encoder), **Subnet, chmod & HTTP status**,
 > **JSON, YAML, XML & CSV converter** (with CSV split), **PDF ↔ Word,
@@ -46,11 +46,16 @@ linked under [Research](#research-landscape); re-check versions before building.
 > EPUB to PDF**, **Image to grayscale**, **Image upscaler**, **Image splitter**
 > and **Circle crop & rounded images** (circle / rounded / squircle / square,
 > transparent background, border ring, shadow). 72 Vitest files / 814 tests;
-> static SEO 62 tool pages, sitemap 68 URLs; shell 23 files / ~750 KB. Still
-> queued: border/frame, pixelate, flip & rotate, signature resize, Markdown
-> editor, invoice generator, word/char diff (A14, A16, A17, A19, A29–A31).
+> static SEO 62 tool pages, sitemap 68 URLs; shell 23 files / ~757 KB.
+> **Explicitly deferred out of v2.3.0 to the post-launch backlog (not blockers):**
+> border/frame (A14), pixelate (A16), flip & rotate (A17), signature resize
+> (A19), Markdown editor (A29), invoice generator (A30) and word/char diff
+> (A31) — overlapping or lower-demand jobs that would delay launch; see the
+> marked rows below.
 >
-> pending launch-readiness pass (privacy/ads policy, security headers, llms.txt, static fallback, JSON-LD version): see `LAUNCH-TODO.md`.
+> Launch-readiness pass (privacy/ads policy, security, SEO/GEO/AEO, static
+> fallback, llms.txt, JSON-LD version, README/AGENTS and screenshots sync):
+> see `LAUNCH-TODO.md`.
 >
 > **v2.2.0 status (December 2026): 51 tools.** Fourteen new tools and two
 > extended tools shipped on-device, lazy and without WASM: **Image to SVG**,
@@ -207,12 +212,12 @@ network (planned for this release):**
 | A11 | **Barcode generator** | 11zon, TinyWow | Code 128, EAN-13, UPC-A, Code 39, ITF-14 with check digits; SVG + PNG; bulk from CSV.  — **shipped in v2.3.0** |
 | A12 | **Image upscaler (canvas)** | TinyWow, iLoveIMG | 1.5×/2×/3×/4× presets plus a 1–8× custom slider; stepped bicubic scaling in ≤2× passes, optional 0–200% unsharp mask, or nearest-neighbour for pixel art; live capped preview; output capped at 40 MP with an amber “capped” warning; honest that it is interpolation, not AI. — **shipped in v2.3.0** as **Image upscaler** |
 | A13 | **Circle crop / round image** | 11zon, iLoveIMG (profile) | Circle, rounded square (radius slider), squircle (superellipse) or square; 64–2048 px presets + 16–4096 custom; cover/contain fit; transparent / white / black / custom background; border ring with colour swatches + custom colour; padding between ring and photo; drop-shadow slider; checkerboard preview; alpha PNG/WebP or flattened JPEG. — **shipped in v2.3.0** as **Circle crop & rounded images** |
-| A14 | **Image border / frame** | TinyWow, iLoveIMG | Border width, colour, radius, shadow, optional inner stroke; PNG/JPEG/WebP. |
+| A14 | **Image border / frame** | TinyWow, iLoveIMG | Border width, colour, radius, shadow, optional inner stroke; PNG/JPEG/WebP. — **deferred out of v2.3.0** (overlaps Circle crop & rounded images / Image watermark; post-launch backlog) |
 | A15 | **Image splitter** | TinyWow, 11zon (grid) | Split into N×M tiles (2×2–4×4 presets or 1–16 columns/rows) or fixed pixel tiles, optional overlap, live tile-grid preview, tile count/sizes summary, 200-tile cap; downloads tiles named `stem-rNN-cNN.png` in a ZIP (or a single image for 1 tile). — **shipped in v2.3.0** as **Image splitter** |
-| A16 | **Pixelate / mosaic** | TinyWow | Region or whole image block size, optional pixel-grid overlay; PNG/JPEG/WebP. |
-| A17 | **Flip & rotate image** | TinyWow, iLoveIMG | Horizontal/vertical flip, 90° steps, arbitrary angle with auto-crop; batch + ZIP. |
+| A16 | **Pixelate / mosaic** | TinyWow | Region or whole image block size, optional pixel-grid overlay; PNG/JPEG/WebP. — **deferred out of v2.3.0** (post-launch backlog) |
+| A17 | **Flip & rotate image** | TinyWow, iLoveIMG | Horizontal/vertical flip, 90° steps, arbitrary angle with auto-crop; batch + ZIP. — **deferred out of v2.3.0** (single-image flip/rotate already exists in Crop & rotate; batch version is post-launch backlog) |
 | A18 | **Image to grayscale** | TinyWow | Grayscale, sepia, invert, threshold (`0..254` cut-off), cool and warm presets with brightness, contrast and vignette sliders plus a live before/after split; PNG/JPEG/WebP export at full resolution. — **shipped in v2.3.0** as **Image to grayscale** |
-| A19 | **Photo signature resize** | 11zon | Crop/clean a signature or photo to exam/visa presets (cm/mm/px at DPI), white background, auto-trim, max KB JPEG. |
+| A19 | **Photo signature resize** | 11zon | Crop/clean a signature or photo to exam/visa presets (cm/mm/px at DPI), white background, auto-trim, max KB JPEG. — **deferred out of v2.3.0** (Passport photo sheet covers ID photos; signature presets are post-launch backlog) |
 | A20 | **JSON → YAML** | TinyWow (implied), IT-Tools | Hand-written YAML emitter (2-space, quoting rules, multiline strings) + YAML subset parser for YAML → JSON; round-trip tests. — **shipped in v2.3.0** in **JSON, YAML, XML & CSV converter** |
 | A21 | **JSON ↔ XML** | TinyWow, IT-Tools | XML builder with attribute prefixes/escaping; XML → JSON with `@attr`, `#text`, array rules; invalid XML error line. — **shipped in v2.3.0** in **JSON, YAML, XML & CSV converter** |
 | A22 | **CSV ↔ JSON / XML / SQL** | TinyWow, 11zon | CSV → JSON (header-derived objects, pretty/minified), CSV → XML, CSV → SQL INSERTs (table name, quote identifiers), JSON → CSV. — **shipped in v2.3.0** in **JSON, YAML, XML & CSV converter** |
@@ -222,9 +227,9 @@ network (planned for this release):**
 | A26 | **HTTP status lookup** | clean.tools, IT-Tools | Searchable 1xx–5xx reference with names, meanings, common causes, RFC links (text only). — **shipped in v2.3.0** in **Subnet, chmod & HTTP status** |
 | A27 | **HTML entity encoder** | clean.tools | Named + numeric entity encode/decode, only special characters or all non-ASCII, live table. — **shipped in v2.3.0** in Base64 & URL encoder (Entities / hex tab) |
 | A28 | **Number formatter / hex–binary–text converter** | IT-Tools | Hex ↔ decimal ↔ binary ↔ text bytes, endianness toggle, UTF-8 inspector (codepoints, bytes, grapheme count). — **hex/binary/text shipped in v2.3.0** in Base64 & URL encoder; number formatter shipped as **Date, number & size formatters** |
-| A29 | **Markdown editor & preview** | IT-Tools, clean.tools | Own GFM-subset renderer (headings, lists, tables, task lists, code fences, blockquotes, links with `rel`, raw HTML escaped), live preview, export `.md`/`.html`; no dependency. |
-| A30 | **Invoice generator** | clean.tools, TinyWow (templates) | Sender/client, line items, tax, discount, currency, notes → clean PDF via pdf-lib (lazy); print + PDF download. |
-| A31 | **Diff / compare text — word & character mode** | clean.tools | Extend Text diff with word- and character-level diff built on the existing `pdfCompare` word LCS. |
+| A29 | **Markdown editor & preview** | IT-Tools, clean.tools | Own GFM-subset renderer (headings, lists, tables, task lists, code fences, blockquotes, links with `rel`, raw HTML escaped), live preview, export `.md`/`.html`; no dependency. — **deferred out of v2.3.0** (post-launch backlog) |
+| A30 | **Invoice generator** | clean.tools, TinyWow (templates) | Sender/client, line items, tax, discount, currency, notes → clean PDF via pdf-lib (lazy); print + PDF download. — **deferred out of v2.3.0** (post-launch backlog) |
+| A31 | **Diff / compare text — word & character mode** | clean.tools | Extend Text diff with word- and character-level diff built on the existing `pdfCompare` word LCS. — **deferred out of v2.3.0** (line diff already ships in Text diff; word/char modes are post-launch backlog) |
 | A32 | **Regex / date / number formatting helpers** | IT-Tools | Strftime-ish date formatter preview (token → sample), UUID/ULID already done. — **shipped in v2.3.0** as **Date, number & size formatters** |
 
 **B — Deferred: needs WASM, network, server, or an AI model (recorded so the
@@ -933,16 +938,16 @@ noted in [Shipped in v2.1.1](#shipped-in-v211-32-tools) and
 | Phase | Scope | Status |
 | --- | --- | --- |
 | 0 | Router, registry, launcher, SW split, verify, docs | `[x]` shipped in v2.0.0; drop-anywhere file router shipped in v2.2.0 |
-| 1 | Image studio | `[x]` 15 tools shipped in v2.2.0 (trace, social card, meme, EXIF/strip, colour OKLCH/eyedropper/gradient, Base64 image, passport sheet, GIF maker, frame extractor added); image upscaler, watermark logos, batch watermark deferred |
-| 2 | PDF workshop | `[x]` 15 tools shipped in v2.2.0 (metadata editor, crop/rotate/resize, extract images, compare, compress, sign, fill forms added); protect/unlock (`qpdf-wasm`), OCR, PDF↔Word, poster/N-up/booklet deferred |
-| 3 | Documents & spreadsheets | `[x]` 5 tools shipped in v2.2.0 (CSV viewer & cleaner added); JSON tree/YAML/XML, Markdown editor, DOCX tools, invoice generator, HTML/ODS targets deferred |
+| 1 | Image studio | `[x]` 19 tools shipped (v2.2.0 batch + v2.3.0 grayscale, upscaler, splitter, circle crop); border/frame, pixelate, batch flip & rotate, signature resize deferred to post-launch backlog |
+| 2 | PDF workshop | `[x]` 17 tools shipped (v2.2.0 batch + v2.3.0 PDF ↔ Word/Markdown/HTML/CSV/PowerPoint and Merge PDF and images); protect/unlock (`qpdf-wasm`), OCR, poster/N-up/booklet deferred |
+| 3 | Documents & spreadsheets | `[x]` 6 tools shipped (v2.2.0 batch + v2.3.0 PPTX/ODP/EPUB to PDF and data converter); Markdown editor and invoice generator deferred to post-launch backlog |
 | 4 | OCR, HEIC & scanning | `[ ]` deferred — no WASM |
 | 5 | Media | `[ ]` deferred |
-| 6 | QR & barcodes | `[~]` QR generator shipped; barcode generator and QR/barcode scanner deferred |
-| 7 | Text/dev/everyday utilities | `[x]` 17 tools shipped in v2.2.0 (regex tester, number bases/Roman/aspect, calculators, cron explainer added; Base64/URL extended with image previews); subnet, chmod, HTTP status, HTML-entity/hex/binary encoders deferred |
+| 6 | QR & barcodes | `[~]` QR generator + v2.3.0 **Barcode generator** shipped; QR/barcode scanner deferred (no WASM) |
+| 7 | Text/dev/everyday utilities | `[x]` 20 tools shipped (v2.2.0 batch + v2.3.0 data converter, subnet/chmod/HTTP status, formatters, HTML-entity/hex/binary/decimal encoders; barcode/formatters counted under their shelves); word/char diff deferred to post-launch backlog |
 | 8 | On-device AI | `[ ]` deferred |
 | 9 | Polish & v2.0.0 release | `[x]` docs, screenshots, budgets, cancellation lifecycle and v2.0.0 shipped; per-tool offline badges, tool search/command palette, shareable presets and a formal a11y audit deferred |
 | 10 | Production website (v2.1.0) | `[x]` All For One rebrand, info pages, static SEO routes, sitemap/robots, hashed JSON-LD CSP, storage/cache migration, screenshots |
 | 11 | Brand polish (v2.1.1) | `[x]` new mark + icons, social sharing cards (OG/Twitter + `og-image.png`), 6 new tools → 32, refreshed docs + screenshots |
 | 12 | v2.2.0 tool batch | `[x]` 14 new + 2 extended tools → 51 across five shelves; drop-anywhere router; 60 Vitest files / 651 tests; static SEO 51 pages / sitemap 57 URLs; refreshed screenshots + docs; pushed, Pages deployed and `v2.2.0` released |
-| 13 | v2.3.0 competitor sweep batch (in progress on local `main`) | `[~]` competitor sweep added to this file (iLovePDF, Smallpdf, TinyWow, iLoveIMG, 11zon - 32 on-device buildable gaps, 25 shipped so far): **Barcode generator**, **Date, number & size formatters**, HTML-entity/hex/binary/decimal encoders (inside Base64 & URL encoder), **Subnet, chmod & HTTP status**, **JSON, YAML, XML & CSV converter** (+ CSV split), **PDF ↔ Word, Markdown, HTML, CSV & PowerPoint**, **Merge PDF and images**, **PPTX, ODP & EPUB to PDF**, **Image to grayscale**, **Image upscaler**, **Image splitter**, **Circle crop & rounded images**; 72 Vitest files / 814 tests; static SEO 62 pages / sitemap 68 URLs; still queued: A14 border/frame, A16 pixelate, A17 flip & rotate, A19 signature resize, A29 Markdown editor, A30 invoice generator, A31 word/char diff; docs/screenshots still to update before release |
+| 13 | v2.3.0 competitor sweep batch (scope closed on local `main`) | `[x]` 25 of 32 sweep gaps shipped (11 new tools + 2 extended): **Barcode generator**, **Date, number & size formatters**, HTML-entity/hex/binary/decimal encoders (inside Base64 & URL encoder), **Subnet, chmod & HTTP status**, **JSON, YAML, XML & CSV converter** (+ CSV split), **PDF ↔ Word, Markdown, HTML, CSV & PowerPoint**, **Merge PDF and images**, **PPTX, ODP & EPUB to PDF**, **Image to grayscale**, **Image upscaler**, **Image splitter**, **Circle crop & rounded images**; 62 tools, 72 Vitest files / 814 tests; static SEO 62 tool pages / sitemap 68 URLs / llms.txt 73 links; launch-readiness pass, README/AGENTS sync, 37 screenshots and 62-tool `og-image.png` refreshed. **Explicitly deferred to post-launch backlog:** A14 border/frame, A16 pixelate, A17 batch flip & rotate, A19 signature resize, A29 Markdown editor, A30 invoice generator, A31 word/char diff. Not pushed/tagged yet |

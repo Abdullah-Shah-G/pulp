@@ -1,9 +1,10 @@
 # All For One — repo guide
 
-**All For One** is a **client-only local toolbox PWA**: 51 tools for images,
-PDFs, spreadsheets, text and everyday utilities (Vite 8, React 19, React Router,
-TypeScript strict, Tailwind v4, Vitest). Every tool runs on the user's device:
-zero uploads, no backend, no account, no analytics, no remote assets. Live at
+**All For One** is a **client-only local toolbox PWA**: 62 tools for images,
+PDFs, spreadsheets, documents, text and everyday utilities (Vite 8, React 19,
+React Router, TypeScript strict, Tailwind v4, Vitest). Every tool runs on the
+user's device: zero uploads, no backend, no account, no analytics of its own, no
+remote assets; advertising staged for launch is disclosed in `PRIVACY.md`. Live at
 <https://abdullah-shah-g.github.io/pulp/> (build base `/pulp/`). The folder, repo
 and URL keep the historical `pulp` name; the product name everywhere users see
 it is **All For One**.
@@ -21,7 +22,7 @@ tasks). `SECURITY.md` is the vulnerability-disclosure policy.
   All For One's own same-origin files. No CDN, no remote fonts, no remote
   worker.
 - **Lazy load on click.** The home page is a light shell (eager shell currently
-  23 files / ~739 KB under the 1.5 MB budget in `scripts/verify-build.mjs`).
+  23 files / ~757 KB under the 1.5 MB budget in `scripts/verify-build.mjs`).
   Every tool is a separate `React.lazy` route chunk registered in
   `src/tools/registry.ts`, fetched only when the visitor opens it. Heavy engines
   (`pdfjs-dist` + its worker, `pdf-lib`, `qrcode`, `read-excel-file` /
@@ -33,8 +34,8 @@ tasks). `SECURITY.md` is the vulnerability-disclosure policy.
   PDF worker under `allforone-runtime-<version>-<hash>`. On activate, stale
   `allforone-*` caches **and legacy `pulp-*` caches** are deleted. An unvisited
   tool opened offline shows the friendly "isn't on this device yet" panel from
-  `ToolRoute`'s error boundary. Route HTML pages, `sitemap.xml` and `robots.txt`
-  are intentionally not precached.
+  `ToolRoute`'s error boundary. Route HTML pages, `sitemap.xml`, `robots.txt`
+  and `llms.txt` are intentionally not precached.
 - **Returning home closes running tools.** Active tool work must be cancellable
   and must clean up when the visitor navigates back to the home page (or to
   another tool):
@@ -102,16 +103,21 @@ tasks). `SECURITY.md` is the vulnerability-disclosure policy.
   before `build-sw.mjs`. It parses `src/tools/registry.ts` (regex expects
   `slug`, `title`, `tagline`, `category` in that order) and `pages.json`, then
   writes `dist/tools/<slug>/index.html` and `dist/<info-page>/index.html` with
-  each route's own title, description and canonical, plus `dist/sitemap.xml`
-  (57 URLs: home, 51 tools, 5 info pages) and `dist/robots.txt`. It verifies its
-  own replacements and fails the build on drift. When adding/moving a route,
-  update `src/content/pages.json` or the registry and `scripts/verify-build.mjs`
-  expectations (the tool count and sitemap URL count are hardcoded in
-  `scripts/build-seo.mjs`, `scripts/verify-build.mjs` and `test/site.test.ts`).
+  each route's own title, description, canonical and a static no-JS fallback
+  (`article` inside `#root`), plus `dist/sitemap.xml` (68 URLs: home, 62 tools,
+  5 info pages), `dist/robots.txt` and `dist/llms.txt` (Markdown map of every
+  public page). It verifies its own replacements and fails the build on drift.
+  When adding/moving a route, update `src/content/pages.json` or the registry
+  and `scripts/verify-build.mjs` expectations (the tool count and sitemap URL
+  count are hardcoded in `scripts/build-seo.mjs`, `scripts/verify-build.mjs`
+  and `test/site.test.ts`).
 - **JSON-LD:** `index.html` carries the static `WebApplication` structured-data
-  block (51 `featureList` entries); it is the only inline script and is allowed
-  by the CSP hash described above. When a tool is added, add its title to the
-  `featureList` and re-run `npm run build` so the CSP hash is recomputed.
+  block (62 `featureList` entries, `inLanguage: "en"`, and a
+  `softwareVersion: "__APP_VERSION__"` placeholder stamped from `package.json`
+  by `vite.config.ts` before hashing); it is the only inline script and is
+  allowed by the CSP hash described above. When a tool is added, add its title
+  to the `featureList` and re-run `npm run build` so the CSP hash is recomputed.
+  `index.html` also declares `<meta name="referrer" content="strict-origin-when-cross-origin">`.
 - **Logo and icons:** `public/icons/icon.svg` is the single master mark (ink /
   paper / orange / mint tokens); `src/components/LogoMark.tsx` mirrors it for
   the header. `npm run icons` renders the 192/512 PNGs, the full-bleed maskable
@@ -134,7 +140,7 @@ tasks). `SECURITY.md` is the vulnerability-disclosure policy.
    `dev`, `everyday`), `icon`, `keywords`, and `load: () => import("./...")`.
    Keep the field order (the SEO script's parser depends on it). The registry
    drives the home catalog, search, category chips, recent tools and the build
-   verifier (51 tools must each have a lazy chunk).
+   verifier (62 tools must each have a lazy chunk).
 2b. If the tool should accept dropped files from the global router, add its
     slug to `KIND_TOOLS` in `src/lib/fileRouter.ts` and update
     `test/fileRouter.test.ts` (some tests assert exact slug arrays for images
@@ -188,8 +194,8 @@ tasks). `SECURITY.md` is the vulnerability-disclosure policy.
 - `npm run dev` — Vite dev server (service worker registered only in production builds)
 - `npm run build` — `tsc --noEmit`, Vite production build, `node scripts/build-seo.mjs`, then `node scripts/build-sw.mjs`
 - `npm run preview` — serve the production build (service worker active)
-- `npm run typecheck`, `npm run lint`, `npm test` — `tsc --noEmit`, ESLint, Vitest (60 files / 651 tests, offline, no browser)
-- `npm run verify [base]` — check CSP/JSON-LD hash, manifest + icon sizes, favicon/ICO/apple-touch links + files, OG/Twitter meta + `og-image.png`, exact brand title/description/canonical, 51 tool + 5 info pre-rendered route pages, sitemap (57 URLs) + robots.txt, shell precache closure/budget (1.5 MB), no lazy engine in precache, no external URLs, no WASM/models, 51 registry tools each with a built lazy chunk, largest lazy asset ≤ 2 MB, `allforone-*` cache names with legacy `pulp-*` cleanup, optional `404.html` copy; pass `/pulp/` after a subpath build
+- `npm run typecheck`, `npm run lint`, `npm test` — `tsc --noEmit`, ESLint, Vitest (72 files / 814 tests, offline, no browser)
+- `npm run verify [base]` — check CSP/JSON-LD hash + version, manifest + icon sizes, favicon/ICO/apple-touch links + files, OG/Twitter meta + `og-image.png`, exact brand title/description/canonical/referrer, 62 tool + 5 info pre-rendered route pages with static no-JS fallback, sitemap (68 URLs) + robots.txt + llms.txt, shell precache closure/budget (1.5 MB), no lazy engine or route/crawler files in precache, no external URLs, no WASM/models, 62 registry tools each with a built lazy chunk, largest lazy asset ≤ 2 MB, `allforone-*` cache names with legacy `pulp-*` cleanup, optional `404.html` copy; pass `/pulp/` after a subpath build
 - `npm run icons` — re-rasterise `public/icons/icon.svg` → PNGs, `favicon.svg`, `favicon.ico` (headless Chrome; only when the mark changes)
 - `npm run og` — regenerate `public/og-image.png` (1200×630 social card, headless Chrome)
 
@@ -211,7 +217,7 @@ builds with `VITE_BASE=/pulp/`, copies `index.html` to `404.html` and deploys
 
 ## Current release state
 
-- `v2.3.0` (in progress on local `main`, not yet pushed/tagged): **62 tools**
+- `v2.3.0` (ready to push on local `main`, **16 commits ahead** of `origin/main`, not yet pushed/tagged): **62 tools**
   — 11 new tools and 2 extensions since v2.2.0 from the competitor sweep in
   `TOOLS-TODO.md`: Barcode generator (Code 128, EAN-13/UPC-A/EAN-8, Code 39,
   ITF-14, SVG/PNG + bulk ZIP), Date/number/size formatters, HTML-entity/hex/
@@ -225,10 +231,21 @@ builds with `VITE_BASE=/pulp/`, copies `index.html` to `404.html` and deploys
   unsharp mask / nearest neighbour, 40 MP output cap), Image splitter (grid or
   fixed tiles, overlap, preview, ZIP) and Circle crop & rounded images (circle
   / rounded / squircle / square, transparent PNG, border ring, drop shadow).
-  72 Vitest files / 814 tests; static SEO 62 tool pages, sitemap 68 URLs; shell
-  23 files / ~750 KB. 7 sweep items still queued (A14, A16, A17, A19, A29–A31
-  in `TOOLS-TODO.md`); README/PRIVACY/screenshots still describe v2.2.0 and
-  need updating before the v2.3.0 push/release.
+  72 Vitest files / 814 tests; static SEO 62 tool
+  pages, 5 info pages, sitemap 68 URLs, `llms.txt` (73 links), static no-JS
+  fallback and JSON-LD `softwareVersion: 2.3.0`; shell 23 files / ~757 KB.
+  Launch-readiness pass committed (`741cee2`): privacy/ads disclosure,
+  `SECURITY.md`, Dependabot, least-privilege workflows, `docs/_headers.example`,
+  referrer meta, static no-JS fallback, `llms.txt`, JSON-LD version, CI
+  `npm audit --audit-level=high` and rollback runbook. Docs/artifacts sync
+  committed on top: `README.md`/`AGENTS.md`/`TOOLS-TODO.md`/`LAUNCH-TODO.md`
+  at 62 tools, all 37 `docs/screenshots/` PNGs recaptured from the 62-tool
+  v2.3.0 build (`shots-v230.mjs`), and `og-image.png` regenerated from the
+  62-tool `scripts/build-og.mjs`. The 7 unbuilt sweep items (A14 border/frame,
+  A16 pixelate, A17 batch flip & rotate, A19 signature resize, A29 Markdown
+  editor, A30 invoice generator, A31 word/char diff) are explicitly deferred to
+  the post-launch backlog in `TOOLS-TODO.md`; remaining owner-only launch items
+  are in `LAUNCH-TODO.md`.
 - `v2.2.0` (released, live at https://abdullah-shah-g.github.io/pulp/):
   51 tools — 19 added or extended since v2.1.1: Image to SVG trace, Social card
   maker, Meme maker, EXIF & metadata (with lossless stripping), extended Colour

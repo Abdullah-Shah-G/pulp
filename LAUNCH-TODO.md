@@ -5,14 +5,18 @@ Status legend: `[x]` done and verified in this repo · `[~]` partly done · `[ ]
 `[copilot]` a clear code or docs task GitHub Copilot can implement.
 
 **Launch target:** All For One (`pulp/`), live at <https://abdullah-shah-g.github.io/pulp/>.
-**Snapshot (26 Dec 2026):** production `main` is still `v2.2.0` (51 tools). Local `main` has the
-in-progress `v2.3.0` work (62 tools, 72 Vitest files / 814 tests, 62 static tool pages, 68 sitemap
-URLs) plus this launch-readiness pass, **not pushed or tagged yet**. The live site has **no ads
-enabled** (it has no ad code at all); Google AdSense is planned for revenue.
+**Snapshot (26 Dec 2026):** production `main` is still the live `v2.2.0` (51 tools). Local `main`
+has the launch-ready `v2.3.0` work (62 tools, 72 Vitest files / 814 tests, 62 static tool pages,
+68 sitemap URLs, 37 screenshots refreshed, README/AGENTS synced, fresh 62-tool `og-image.png`)
+plus this launch-readiness pass, **not pushed or tagged yet** (push/tag is owner-gated). The live
+site has **no ads enabled** (it has no ad code at all); Google AdSense is planned for revenue.
 
-Read `AGENTS.md`, `PRIVACY.md` and `TOOLS-TODO.md` before changing anything. The tool sweep itself
-(remaining A14, A16, A17, A19, A29–A31) stays tracked in `TOOLS-TODO.md`; this file tracks launch
-privacy, security, ads/consent, SEO/GEO/AEO, pre-launch checks and release order.
+Read `AGENTS.md`, `PRIVACY.md` and `TOOLS-TODO.md` before changing anything. The competitor sweep
+scope is closed at 62 tools: the 7 remaining sweep gaps (A14 border/frame, A16 pixelate, A17 batch
+flip & rotate, A19 signature resize, A29 Markdown editor, A30 invoice generator, A31 word/char diff)
+are **explicitly deferred to the post-launch backlog** in `TOOLS-TODO.md`, not launch blockers.
+This file tracks launch privacy, security, ads/consent, SEO/GEO/AEO, pre-launch checks, owner
+blockers and release order.
 
 ## How Copilot should use this file
 
@@ -121,8 +125,9 @@ Verified on 26 Dec 2026 against the working tree, production build and live head
   `require-trusted-types-for 'script'` (and a Trusted Types policy only if a bundled library needs
   it) to the production CSP in `vite.config.ts`, update `scripts/verify-build.mjs` to assert it, and
   re-run the full browser smoke. Do not add it if any tool/pdf.js breaks — document the result here.
-- [ ] [copilot] Add `npm audit --audit-level=high` (or `npm audit --omit=dev`) to CI after confirming
-  it stays reliable with Dependabot; skip if it becomes noisy.
+- [x] [copilot] Added `npm audit --audit-level=high` to `.github/workflows/ci.yml` right after
+  `npm ci` (verified locally: 0 vulnerabilities; fails CI on high/critical advisories so Dependabot
+  fixes land promptly). Skip only if it becomes noisy/flaky.
 - [owner] Confirm the repository has no Git LFS/secrets/history surprises before launch
   (`git log --stat`, check old commits for `.env`); do not rewrite history unless a real secret is
   found and rotated.
@@ -375,15 +380,14 @@ has no accounts, no backend, no uploads and no analytics of its own.
   home, one image tool, one PDF tool, Privacy page; formal third-party WCAG 2.2 AA audit is optional
   and should be listed here when done. `InfoPage` Accessibility page already states the honest
   current limits.
-- [ ] [copilot] Refresh the out-of-repo headless smoke (`v230-smoke.mjs` in
-  `C:\Users\They1\AppData\Local\Temp\opencode\pulp-check\`) or write a small repo-local check (if
-  you add one, keep it optional and out of `npm test` dependency graph) after the final deploy. Note
-  the Temp harness was missing at the time of the launch pass; recreate a minimal Chrome CDP harness
-  if you need browser checks (`scripts/build-og.mjs` shows how to find local Chrome on Windows).
-- [ ] [copilot] Add a short **rollback/runbook** note in `README.md`: revert the failing commit or
-  re-run the Pages workflow from the last good commit; service worker cache names include build
-  hash so stale caches are dropped; if ads break the site, rebuild without
-  `VITE_ADSENSE_CLIENT` and redeploy.
+- [~] [copilot] Out-of-repo headless smoke (`v230-smoke.mjs` in
+  `Temp/opencode/pulp-check/`) was recreated on 26 Dec 2026 and **passes against the local root `dist/`**
+  (see evidence). Remaining: re-run it against the live deployment after the push/Pages deploy (owner
+  or Copilot with the built site served), and note that the script lives outside the repo so it is
+  not committed — keep it optional and out of `npm test`.
+- [x] [copilot] Added a **Rollback / release runbook** section to `README.md` (revert commit or
+  re-run Pages from last good commit, cache hash/reload behaviour, ads-off rebuild, post-rollback
+  live smoke and incident note).
 - [ ] [owner] Decide whether to add uptime/hosting monitoring. GitHub Pages status + GitHub Actions
   failure emails may be enough for a static PWA; no analytics is intentional.
 - [ ] [owner] Confirm no backend/API/DB exists to secure (true today: purely static `dist/`).
@@ -394,20 +398,23 @@ has no accounts, no backend, no uploads and no analytics of its own.
 
 The launch pass does **not** finish v2.3.0; these remain before pushing anything:
 
-- [ ] Finish the remaining competitor-sweep tools tracked in `TOOLS-TODO.md`: A14 border/frame, A16
-  pixelate, A17 flip & rotate, A19 signature resize, A29 Markdown editor, A30 invoice generator,
-  A31 word/char diff (update counts lockstep: tools 62 → 69, tool pages, sitemap URLs 68 → 77
-  approx depending on count, `featureList` entries, `test/site.test.ts`, `verify-build.mjs`,
-  `build-seo.mjs`, `TOOLS-TODO.md`, smoke list).
-- [ ] [copilot] Update `README.md` and `pulp/AGENTS.md` top sections for **62+ tools** (currently
-  still 51-tool v2.2.0 copy in places), the new privacy/ads wording, `SECURITY.md`,
-  `LAUNCH-TODO.md`, `llms.txt`, static fallback, JSON-LD version and new tests counts; regenerate
-  `docs/screenshots/` with a v2.3.0 script (screenshots are still v2.2.0) and refresh
-  `public/og-image.png` only if the mark/card changes (`npm run og` still embeds old "32 tools" copy
-  — update `scripts/build-og.mjs` copy if you regenerate it).
-- [ ] [copilot] Final verification before push: `npm run typecheck`, `npm run lint`, `npm test`,
-  root build + verify, `/pulp/` build + `404.html` copy + verify, then rebuild root if needed;
-  grep touched files for mojibake; check hardcoded counts and `docs/_headers.example` not in dist.
+- [x] **Scope decision — v2.3.0 is closed at 62 tools.** The 7 remaining sweep items are
+  **explicitly deferred to the post-launch backlog** in `TOOLS-TODO.md` (A14 border/frame, A16
+  pixelate, A17 batch flip & rotate, A19 signature resize, A29 Markdown editor, A30 invoice
+  generator, A31 word/char diff) because existing tools cover most of the jobs (Circle crop &
+  rounded images, Image watermark, Crop & rotate, Passport photo sheet, Text diff) and they are
+  not launch blockers. No counts changed (62 tools / 62 tool pages / 5 info pages / 68 sitemap URLs
+  / 62 `featureList` entries). If one is built later, update all counts lockstep.
+- [x] [copilot] Synced `README.md`, `AGENTS.md`, `TOOLS-TODO.md`, `LAUNCH-TODO.md` and the
+  workspace pointers to the 62-tool v2.3.0 state, privacy/ads wording, `SECURITY.md`, `llms.txt`,
+  static fallback, JSON-LD version and test counts; refreshed all 37 `docs/screenshots/` PNGs from
+  the 62-tool build (`shots-v230.mjs` in `Temp/opencode/pulp-check/`); regenerated
+  `public/og-image.png` from updated `scripts/build-og.mjs` copy (19/17/6/10/10 tools, 62 total).
+- [x] [copilot] Final verification before push: ran `npm run typecheck`, `npm run lint`, `npm test`,
+  root `npm run build` + `npm run verify`, `/pulp/` build + `404.html` copy + `npm run verify -- /pulp/`,
+  rebuilt root and re-verified, ran the standalone headless smoke (`v230-smoke.mjs` in
+  `Temp/opencode/pulp-check/`), mojibake-scanned touched docs and confirmed counts / headers
+  example not in dist. Evidence recorded at the bottom.
 - [ ] [owner] Enable GitHub private vulnerability reporting (see section 1), review Dependabot PRs,
   push `main` (owner/copilot with repo credentials), wait for CI + Pages, run live smoke
   (`https://abdullah-shah-g.github.io/pulp/` + a tool + Privacy + `llms.txt` + sitemap), then tag
@@ -424,8 +431,8 @@ The launch pass does **not** finish v2.3.0; these remain before pushing anything
    `https://abdullah-shah-g.github.io/pulp/`.
 2. **Owner:** legal review decisions (company identity/contact) → update policy copy; enable
    GitHub private vulnerability reporting, Dependabot alerts, branch protection/2FA.
-3. **Copilot:** finish v2.3.0 tools and release docs/screenshots/README/AGENTS sync; run full
-   verification; push `main`; verify CI + Pages.
+3. **Copilot (done locally) / Owner (push):** v2.3.0 scope is closed at 62 tools and docs/screenshots
+   are synced; run the final verification if anything changed, push `main`, and verify CI + Pages.
 4. **Owner:** live smoke + Lighthouse/PageSpeed + cross-browser/a11y checks; set GitHub repo
    description/homepage/topics/social preview; tag `v2.3.0` and create the release.
 5. **Owner:** Search Console (verify + submit sitemap) and Bing Webmaster Tools; run Rich Results
@@ -449,16 +456,31 @@ Recorded on 26 Dec 2026 in `pulp/`:
 - `npm run verify` (root base `/`) — exit 0, including new llms.txt, static-fallback, referrer,
   JSON-LD `softwareVersion` checks.
 - `/pulp/` subpath build + `404.html` copy + `npm run verify -- /pulp/` — exit 0; cache
-  `allforone-2.3.0-26f7db559b` / runtime `allforone-runtime-2.3.0-26f7db559b`, 23 shell files /
-  757 KB, 62 tool pages + 5 info pages, sitemap 68 URLs, `llms.txt` 73 links; workspace rebuilt
-  for `/` afterwards (`allforone-2.3.0-ee1d2b3d30`) and re-verified.
-- Headless Chrome smoke against the built `dist/` (`launch-smoke.mjs` in
-  `Temp/opencode/pulp-check/`, 26 Dec 2026) — PASS: `/`, `/tools/barcode-generator/` and
-  `/privacy/` each render one `<h1>`, React replaces the static `#root > article` fallback after
-  boot (0 fallbacks left), zero console/CSP/exception/network errors, referrer meta and strict
-  `script-src 'self' 'sha256-…'` CSP present.
-- `npm audit` and `npm audit --omit=dev` — 0 vulnerabilities.
+  `allforone-2.3.0-dc4ef7e6b3` / runtime `allforone-runtime-2.3.0-dc4ef7e6b3`, 23 shell files /
+  757 KB, 62 tool pages + 5 info pages, sitemap 68 URLs, `llms.txt` 73 links, `404.html` is a copy
+  of `index.html`; workspace rebuilt for `/` afterwards (`allforone-2.3.0-0bb6d0fa2e`) and
+  re-verified.
+- Headless Chrome smoke against the built root `dist/` (`v230-smoke.mjs` in
+  `Temp/opencode/pulp-check/`, recreated 26 Dec 2026) — **PASS**: `/`, `/tools/barcode-generator/`,
+  `/tools/data-converter/`, `/tools/image-circle/`, `/privacy/` and `/contact/` each render one
+  `<h1>` after React boots, replace the static `#root > article` fallback (0 left), carry the
+  referrer meta and strict `script-src 'self' 'sha256-…'` CSP, with zero console/CSP/exception/
+  network errors; home links **62 unique tool pages** and the footer reads `All For One v2.3.0`;
+  0 px horizontal overflow at 320 px and 390 px; `robots.txt`, `sitemap.xml` (with
+  `/tools/barcode-generator/`), `llms.txt` (`62 tools`), `manifest.webmanifest` and `sw.js`
+  (`allforone-2.3.0-`) served with HTTP 200 and expected content.
+- Earlier launch-pass headless check (`launch-smoke.mjs`, 26 Dec 2026) — PASS on the same
+  fallback/CSP/referrer behaviour (superseded by `v230-smoke.mjs` above).
+- `npm audit`, `npm audit --audit-level=high` and `npm audit --omit=dev` — 0 vulnerabilities.
 - Live headers/status checked with `curl -I` / `curl` on 26 Dec 2026; see Audit findings.
+- Docs/artifacts sync verified 26 Dec 2026: all **37** `docs/screenshots/` PNGs recaptured by
+  `shots-v230.mjs` from the 62-tool production build (1440×1000 desktop, 780×1688 mobile at 390 px
+  @2x); `public/og-image.png` regenerated to 1200×630 (162 KB) from the updated 62-tool
+  `scripts/build-og.mjs`; mojibake scan over `README.md`, `AGENTS.md`, `TOOLS-TODO.md`,
+  `LAUNCH-TODO.md`, `PRIVACY.md`, `SECURITY.md`, `scripts/build-og.mjs`, `index.html`,
+  `src/content/pages.json` and `.github/workflows/ci.yml` — 0 hits; counts in README/AGENTS
+  reconciled to 62 tools / 72 files / 814 tests / 62+5 pages / 68 URLs / 73 `llms.txt` links /
+  23 shell files / 757 KB.
 
 ## Files added/changed in the launch pass
 
@@ -471,5 +493,12 @@ Recorded on 26 Dec 2026 in `pulp/`:
 - SEO/build: `scripts/build-seo.mjs` (static fallback, llms.txt), `scripts/verify-build.mjs`
   (new checks), `index.html` (referrer meta, JSON-LD `inLanguage` + `softwareVersion`),
   `vite.config.ts` (version stamp before CSP hash).
-- Security/CI: `.github/dependabot.yml` (new), `.github/workflows/ci.yml` and
-  `.github/workflows/pages.yml` (least-privilege permissions).
+- Security/CI: `.github/dependabot.yml` (new), `.github/workflows/ci.yml` (least-privilege
+  permissions + `npm audit --audit-level=high`) and `.github/workflows/pages.yml` (least-privilege
+  permissions).
+- Docs/artifacts synced on 26 Dec 2026: `README.md` (62-tool catalog, v2.3.0/v2.2.0 screenshot
+  tables, 37 refreshed PNGs, rollback/release runbook, deferred-scope note),
+  `AGENTS.md`, `TOOLS-TODO.md` (scope closed at 62 tools; 7 sweep items explicitly deferred),
+  `LAUNCH-TODO.md` (this file), `scripts/build-og.mjs` (62-tool shelf counts) +
+  `public/og-image.png` regenerated, `docs/screenshots/*.png` (37 files), workspace
+  `../AGENTS.md` / `../TODO.md` pointers updated (root is not tracked by project git).

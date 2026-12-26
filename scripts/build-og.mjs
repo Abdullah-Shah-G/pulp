@@ -103,23 +103,23 @@ const tiles = [
   { className: "tile tile-mark", html: `${mark(78, true)}<span class="tile-label">Local<br />toolbox</span>` },
   {
     className: "tile",
-    html: `<span class="glyph glyph-image" aria-hidden="true"></span><span class="tile-name">Images</span><span class="tile-count">8 tools</span>`,
+    html: `<span class="glyph glyph-image" aria-hidden="true"></span><span class="tile-name">Images</span><span class="tile-count">19 tools</span>`,
   },
   {
     className: "tile",
-    html: `<span class="glyph glyph-pdf" aria-hidden="true"></span><span class="tile-name">PDF</span><span class="tile-count">8 tools</span>`,
+    html: `<span class="glyph glyph-pdf" aria-hidden="true"></span><span class="tile-name">PDF</span><span class="tile-count">17 tools</span>`,
   },
   {
     className: "tile",
-    html: `<span class="glyph glyph-sheet" aria-hidden="true"></span><span class="tile-name">Docs &amp; sheets</span><span class="tile-count">4 tools</span>`,
+    html: `<span class="glyph glyph-sheet" aria-hidden="true"></span><span class="tile-name">Docs &amp; sheets</span><span class="tile-count">6 tools</span>`,
   },
   {
     className: "tile",
-    html: `<span class="glyph glyph-code" aria-hidden="true">{ }</span><span class="tile-name">Text &amp; code</span><span class="tile-count">7 tools</span>`,
+    html: `<span class="glyph glyph-code" aria-hidden="true">{ }</span><span class="tile-name">Text &amp; code</span><span class="tile-count">10 tools</span>`,
   },
   {
     className: "tile",
-    html: `<span class="glyph glyph-everyday" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="tile-name">Everyday</span><span class="tile-count">5 tools</span>`,
+    html: `<span class="glyph glyph-everyday" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="tile-name">Everyday</span><span class="tile-count">10 tools</span>`,
   },
 ];
 
@@ -261,13 +261,13 @@ const html = `<!doctype html>
         <div class="copy">
           <p class="eyebrow">Nothing leaves this tab</p>
           <h1>Heavy files,<br /><span class="accent">light</span> work.</h1>
-          <p class="lede">32 private tools for images, PDFs, spreadsheets, text and everyday files. <strong>Zero uploads, no account, offline after first use.</strong></p>
+          <p class="lede">62 private tools for images, PDFs, spreadsheets, text and everyday files. <strong>Zero uploads, no account, offline after first use.</strong></p>
         </div>
         <div class="grid">${tiles.map((tile) => `<div class="${tile.className}">${tile.html}</div>`).join("")}</div>
       </div>
       <div class="bottom">
         <div class="chips">
-          <span class="chip">32 tools</span>
+          <span class="chip">62 tools</span>
           <span class="chip">Zero uploads</span>
           <span class="chip">Offline after first use</span>
         </div>
