@@ -39,7 +39,7 @@ another model can execute them cold:
   All For One's own same-origin files. No CDN, no remote fonts, no remote
   worker.
 - **Lazy load on click.** The home page is a light shell (eager shell currently
-  23 files / ~757 KB under the 1.5 MB budget in `scripts/verify-build.mjs`).
+  23 files / ~758 KB under the 1.5 MB budget in `scripts/verify-build.mjs`).
   Every tool is a separate `React.lazy` route chunk registered in
   `src/tools/registry.ts`, fetched only when the visitor opens it. Heavy engines
   (`pdfjs-dist` + its worker, `pdf-lib`, `qrcode`, `read-excel-file` /
@@ -211,7 +211,7 @@ another model can execute them cold:
 - `npm run dev` — Vite dev server (service worker registered only in production builds)
 - `npm run build` — `tsc --noEmit`, Vite production build, `node scripts/build-seo.mjs`, then `node scripts/build-sw.mjs`
 - `npm run preview` — serve the production build (service worker active)
-- `npm run typecheck`, `npm run lint`, `npm test` — `tsc --noEmit`, ESLint, Vitest (72 files / 814 tests, offline, no browser)
+- `npm run typecheck`, `npm run lint`, `npm test` — `tsc --noEmit`, ESLint, Vitest (73 files / 818 tests, offline, no browser)
 - `npm run verify [base]` — check CSP/JSON-LD hash + version, manifest + icon sizes, favicon/ICO/apple-touch links + files, OG/Twitter meta + `og-image.png`, exact brand title/description/canonical/referrer, 62 tool + 5 info pre-rendered route pages with static no-JS fallback, sitemap (68 URLs) + robots.txt + llms.txt, shell precache closure/budget (1.5 MB), no lazy engine or route/crawler files in precache, no external URLs, no WASM/models, 62 registry tools each with a built lazy chunk, largest lazy asset ≤ 2 MB, `allforone-*` cache names with legacy `pulp-*` cleanup, optional `404.html` copy; pass `/pulp/` after a subpath build
 - `npm run icons` — re-rasterise `public/icons/icon.svg` → PNGs, `favicon.svg`, `favicon.ico` (headless Chrome; only when the mark changes)
 - `npm run og` — regenerate `public/og-image.png` (1200×630 social card, headless Chrome)
@@ -234,7 +234,7 @@ builds with `VITE_BASE=/pulp/`, copies `index.html` to `404.html` and deploys
 
 ## Current release state
 
-- `v2.3.0` (ready to push on local `main`, **17 commits ahead** of `origin/main`, not yet pushed/tagged): **62 tools**
+- `v2.3.0` (ready to push on local `main`, **19 commits ahead** of `origin/main`, not pushed/tagged): **62 tools**
   — 11 new tools and 2 extensions since v2.2.0 from the competitor sweep in
   `TOOLS-TODO.md`: Barcode generator (Code 128, EAN-13/UPC-A/EAN-8, Code 39,
   ITF-14, SVG/PNG + bulk ZIP), Date/number/size formatters, HTML-entity/hex/
@@ -248,9 +248,9 @@ builds with `VITE_BASE=/pulp/`, copies `index.html` to `404.html` and deploys
   unsharp mask / nearest neighbour, 40 MP output cap), Image splitter (grid or
   fixed tiles, overlap, preview, ZIP) and Circle crop & rounded images (circle
   / rounded / squircle / square, transparent PNG, border ring, drop shadow).
-  72 Vitest files / 814 tests; static SEO 62 tool
+  73 Vitest files / 818 tests; static SEO 62 tool
   pages, 5 info pages, sitemap 68 URLs, `llms.txt` (73 links), static no-JS
-  fallback and JSON-LD `softwareVersion: 2.3.0`; shell 23 files / ~757 KB.
+  fallback and JSON-LD `softwareVersion: 2.3.0`; shell 23 files / ~758 KB.
   Launch-readiness pass committed (`741cee2`): privacy/ads disclosure,
   `SECURITY.md`, Dependabot, least-privilege workflows, `docs/_headers.example`,
   referrer meta, static no-JS fallback, `llms.txt`, JSON-LD version, CI
@@ -262,7 +262,11 @@ builds with `VITE_BASE=/pulp/`, copies `index.html` to `404.html` and deploys
   A16 pixelate, A17 batch flip & rotate, A19 signature resize, A29 Markdown
   editor, A30 invoice generator, A31 word/char diff) are explicitly deferred to
   the post-launch backlog in `TOOLS-TODO.md`; remaining owner-only launch items
-  are in `LAUNCH-TODO.md`.
+  are in `LAUNCH-TODO.md`. A follow-up engineering audit (`d770072` + docs sync)
+  added office archive extraction caps (200 MB / 4,096 entries), service-worker
+  registration cleanup on unmount, reduced-motion-safe home search scroll,
+  `role="status"` lazy-load fallback and lazy/async decoding on 27 preview
+  images, plus tests (73 files / 818 tests) and clean lint (0 warnings).
 - `v2.2.0` (released, live at https://abdullah-shah-g.github.io/pulp/):
   51 tools — 19 added or extended since v2.1.1: Image to SVG trace, Social card
   maker, Meme maker, EXIF & metadata (with lossless stripping), extended Colour

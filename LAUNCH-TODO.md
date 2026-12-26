@@ -6,9 +6,9 @@ Status legend: `[x]` done and verified in this repo · `[~]` partly done · `[ ]
 
 **Launch target:** All For One (`pulp/`), live at <https://abdullah-shah-g.github.io/pulp/>.
 **Snapshot (26 Dec 2026):** production `main` is still the live `v2.2.0` (51 tools). Local `main`
-has the launch-ready `v2.3.0` work (62 tools, 72 Vitest files / 814 tests, 62 static tool pages,
+has the launch-ready `v2.3.0` work (62 tools, 73 Vitest files / 818 tests, 62 static tool pages,
 68 sitemap URLs, 37 screenshots refreshed, README/AGENTS synced, fresh 62-tool `og-image.png`)
-plus this launch-readiness pass, **not pushed or tagged yet** (push/tag is owner-gated). The live
+plus this launch-readiness pass and the completed local engineering audit (`d770072` + docs sync), **not pushed or tagged yet** (push/tag is owner-gated). The live
 site has **no ads enabled** (it has no ad code at all); Google AdSense is planned for revenue.
 
 Read `AGENTS.md`, `PRIVACY.md` and `TOOLS-TODO.md` before changing anything. The competitor sweep
@@ -374,7 +374,7 @@ has no accounts, no backend, no uploads and no analytics of its own.
 - [x] Unit suite, typecheck, lint, root build + verify, and `/pulp/` subpath build + verify run as
   part of this pass (see final summary output at the bottom of this file once recorded).
 - [x] `/pulp/` service worker still precaches only the 23-file eager shell (budget 1.5 MB; current
-  ~757 KB), keeps lazy chunks/engines in the runtime cache, excludes route pages/sitemap/robots/
+  ~758 KB), keeps lazy chunks/engines in the runtime cache, excludes route pages/sitemap/robots/
   llms.txt, and still deletes legacy `pulp-*` caches.
 - [x] `npm audit` (all + prod) 0 vulnerabilities; workflows least-privilege; no secrets committed.
 - [ ] [owner] **Lighthouse / PageSpeed Insights** on the live site (mobile + desktop) after
@@ -451,7 +451,7 @@ The launch pass does **not** finish v2.3.0; these remain before pushing anything
 
 ---
 
-## 8. Engineering audit follow-ups — 32-item production-readiness prompt (queued 26 Dec 2026)
+## 8. Engineering audit follow-ups — 32-item production-readiness prompt (completed locally 26 Dec 2026; not pushed)
 
 Full self-contained brief and per-phase checklist: workspace root `../TODO.md`
 (section "Engineering audit — 32-item production-readiness prompt"). Copy the
@@ -462,21 +462,21 @@ tick `[owner]` items**. Baseline already run: typecheck 0, lint 0 (3 pre-existin
 Re-run root `verify`, `/pulp/` build + verify and `v230-smoke.mjs` before changes
 and after every change.
 
-- [ ] Phase 1 — SECURE + RELIABLE (items 14–19, 26–31): parser/limit audit
+- [x] Phase 1 — SECURE + RELIABLE (items 14–19, 26–31): parser/limit audit
       (`src/lib/*`), cap `officeToPdf` ZIP extraction (candidate: unbounded
       `unzipSync` in `src/lib/officeToPdf.ts`), fix pending `load`-listener cleanup
       in `src/lib/pwa.ts` if confirmed, audit cancellation/cleanup
       (`toolRuntime.ts`, `usePressBench.ts`, `pdfjs.ts`, tool unmounts), risky-API
       grep, dependency/secret/workflow checks, offline tests for every fix.
-- [ ] Phase 2 — FAST (1–7): measure Home search (62 tools) before any debounce;
+- [x] Phase 2 — FAST (1–7): measure Home search (62 tools) before any debounce;
       lazy-load below-the-fold images (`loading="lazy" decoding="async"`); review
       static imagery/WebP + Brotli docs; N/A items noted (Redis/API pagination/N+1).
-- [ ] Phase 3 — LOOKS GOOD (8–13): loading/status feedback in `ToolRoute.tsx`,
+- [x] Phase 3 — LOOKS GOOD (8–13): loading/status feedback in `ToolRoute.tsx`,
       layout shift + responsive 320/390 px/tablet/desktop checks, empty/error
       states, reduced-motion smooth-scroll in `Home.tsx`, no fake optimistic UI.
-- [ ] Phase 4 — SCALABILITY/p95 (20–25, 32): document backend-only N/A items,
+- [x] Phase 4 — SCALABILITY/p95 (20–25, 32): document backend-only N/A items,
       measure shell/lazy chunks/load timing, no RUM/telemetry.
-- [ ] Validation + report: full command matrix (typecheck, lint, tests, audit, root
+- [x] Validation + report: full command matrix (typecheck, lint, tests, audit, root
       build+verify, `/pulp/` build+`404.html`+verify, rebuild root, `v230-smoke.mjs`,
       mojibake scan), local conventional commits only, 7-part final report
       (32-item status table, files, measurements, security, tests, risks/owner
@@ -486,11 +486,14 @@ and after every change.
 
 ## Verification evidence (this pass)
 
+> Earlier launch-pass evidence; counts/hashes/sizes below are superseded by
+> "Engineering audit verification" at the end of this file.
+
 Recorded on 26 Dec 2026 in `pulp/`:
 
 - `npm run typecheck` — exit 0.
 - `npm run lint` — exit 0 (3 pre-existing warnings in `FillPdfFormTool.tsx`, no errors).
-- `npm test` — **72 test files / 814 tests passed**.
+- `npm test` — **73 test files / 818 tests passed** (after audit tests: office archive caps + PWA cleanup).
 - `npm run build` (root base `/`) — 62 tool pages, 5 info pages, sitemap 68 URLs, robots.txt,
   llms.txt, static fallback HTML; SW cache `allforone-2.3.0-<hash>`, 23 shell files / **757 KB**.
 - `npm run verify` (root base `/`) — exit 0, including new llms.txt, static-fallback, referrer,
@@ -519,8 +522,8 @@ Recorded on 26 Dec 2026 in `pulp/`:
   `scripts/build-og.mjs`; mojibake scan over `README.md`, `AGENTS.md`, `TOOLS-TODO.md`,
   `LAUNCH-TODO.md`, `PRIVACY.md`, `SECURITY.md`, `scripts/build-og.mjs`, `index.html`,
   `src/content/pages.json` and `.github/workflows/ci.yml` — 0 hits; counts in README/AGENTS
-  reconciled to 62 tools / 72 files / 814 tests / 62+5 pages / 68 URLs / 73 `llms.txt` links /
-  23 shell files / 757 KB.
+  reconciled to 62 tools / 73 files / 818 tests / 62+5 pages / 68 URLs / 73 `llms.txt` links /
+  23 shell files / 758 KB.
 
 ## Files added/changed in the launch pass
 
@@ -542,3 +545,43 @@ Recorded on 26 Dec 2026 in `pulp/`:
   `LAUNCH-TODO.md` (this file), `scripts/build-og.mjs` (62-tool shelf counts) +
   `public/og-image.png` regenerated, `docs/screenshots/*.png` (37 files), workspace
   `../AGENTS.md` / `../TODO.md` pointers updated (root is not tracked by project git).
+
+---
+
+## Engineering audit verification (26 Dec 2026, local `main`, not pushed)
+
+- `npm run typecheck` — exit 0; `npm run lint` — exit 0 with **0 warnings** (pre-existing
+  `FillPdfFormTool.tsx` `fields` dependencies fixed with `useMemo`).
+- `npm test` — **73 test files / 818 tests passed** (new `test/pwa.test.ts` + office archive-cap
+  tests in `test/officeToPdf.test.ts`).
+- `npm audit --audit-level=high` and `npm audit --omit=dev --audit-level=high` — 0 vulnerabilities.
+- Root `npm run build` + `npm run verify` — exit 0, cache `allforone-2.3.0-9f35dc7132`,
+  runtime `allforone-runtime-2.3.0-9f35dc7132`, 23 shell files / **775,884 B = 757.7 KiB**
+  (baseline 775,508 B; +376 B), entry JS 382,058 B, CSS 83,047 B; 62 tool pages + 5 info pages,
+  sitemap 68 URLs, `llms.txt`, no external URLs/WASM/models, lazy chunks not precached.
+- `/pulp/` build + `dist/404.html` copy + `npm run verify -- /pulp/` — exit 0, cache
+  `allforone-2.3.0-514bfee100`, runtime `allforone-runtime-2.3.0-514bfee100`; root rebuilt and
+  re-verified afterwards.
+- `v230-smoke.mjs` — **PASS**: `/`, tool and info pages one `<h1>`, static fallback replaced,
+  strict CSP + referrer meta, zero console/CSP/exception/network errors, 62 unique tool links,
+  0 px home overflow at 320/390 px. `audit-overflow.mjs` — **PASS**: home and barcode tool are
+  overflow-free at 320/390/768/1024/1440 px.
+- `filterTools` benchmark (62 tools, 20,000 calls over 10 queries) — 721.85 ms total,
+  **0.036 ms/call** average; no debounce added (it would only add input latency).
+- Lazy loading: 27 `<img>` elements across 20 files now carry `loading="lazy" decoding="async"`
+  (thumbnails, frame/page grids and result previews); `CompareDialog` keeps its 2 active
+  comparison images eager. Blob URL revocation paths unchanged.
+- CAPS: `officeToPdf` now rejects PPTX/ODP/EPUB archives over 4,096 files or 200 MB declared
+  uncompressed in the fflate `filter` before extraction, with friendly copy in the tool hint/limits.
+- PWA: cleanup sets `disposed`, removes the pending `window.load` listener, and guards
+  `controllerchange`; covered by 3 offline tests.
+- Reduced motion: `Home.tsx` `focusSearch` uses `behavior: "auto"` and zero delay when
+  `prefers-reduced-motion: reduce` matches; pending focus timer is cleared on unmount.
+- Mojibake scan on the five edited doc files — **0 hits**.
+- Backend-only items (Redis, API pagination/N+1, Argon2id/RBAC, SQL injection, rate limiting,
+  secure cookies, horizontal scaling/job queues/load balancing, circuit breakers/idempotency/API
+  timeouts, OpenTelemetry, CDN/compression at app layer) are N/A for this client-only PWA; no
+  backend, telemetry or analytics were added.
+- Remaining risks: parsers were reviewed for caps and risky sinks but not fuzzed; CLS is not
+  instrumented headlessly (no layout-affecting DOM was added); runtime cache is versioned by
+  build hash and rotates on deploy; owner-only items above remain `[ ] [owner]`.
