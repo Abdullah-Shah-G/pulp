@@ -2,6 +2,13 @@
 
 Status: `[ ]` not started · `[~]` in progress · `[x]` shipped
 
+> **TODO capture rule:** every prompt, audit or review result that produces
+> tool/feature/roadmap/deferred work must be appended here (or in
+> `LAUNCH-TODO.md` for launch/security/CI/owner work) as self-contained
+> checkboxes, and mirrored with a short pointer in workspace `../TODO.md`, so
+> another model can continue cold when context/limits run out. Never mark
+> `[x]` without verified evidence; never store secrets.
+
 Goal: grow **All For One** from a single image press into a private, offline-first
 toolbox — one place for the everyday jobs people currently bounce between
 iLovePDF, Smallpdf, TinyWow, Squoosh, Photopea, random converter sites and

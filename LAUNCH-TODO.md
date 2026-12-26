@@ -37,6 +37,13 @@ blockers and release order.
   `AGENTS.md`, `TOOLS-TODO.md`, `PRIVACY.md` and the out-of-repo headless smoke script.
 - Prefer small conventional commits (`docs:`, `feat:`, `chore:`, `fix:`). Do not push/tag until the
   release section says so.
+- **Always capture incoming TODOs.** Any prompt, audit, review or plan result must have every
+  actionable item written into this file (`LAUNCH-TODO.md` for launch/security/privacy/SEO/CI/owner/
+  audit work) or `TOOLS-TODO.md` (tools/features/deferred) — plus a pointer in workspace `../TODO.md`
+  — before the turn ends and especially before context/limits run out. Make each entry
+  self-contained (paths, constraints, acceptance checks, verification commands) so another model can
+  execute it cold. Track `[ ]` → `[~]` → `[x]` with verified evidence only; never put secrets in
+  TODO files.
 
 ---
 
@@ -441,6 +448,39 @@ The launch pass does **not** finish v2.3.0; these remain before pushing anything
    env-gated AdSense task in section 3, test with the real publisher ID, publish `ads.txt` at the
    root (custom domain), and monitor AdSense Policy Center + Search Console.
 7. Re-run the checklist after every deploy; keep `[x]` only for things you actually verified.
+
+---
+
+## 8. Engineering audit follow-ups — 32-item production-readiness prompt (queued 26 Dec 2026)
+
+Full self-contained brief and per-phase checklist: workspace root `../TODO.md`
+(section "Engineering audit — 32-item production-readiness prompt"). Copy the
+non-negotiables from `AGENTS.md` / this file; **do not push/tag, enable AdSense or
+tick `[owner]` items**. Baseline already run: typecheck 0, lint 0 (3 pre-existing
+`FillPdfFormTool.tsx` warnings), `npm audit --audit-level=high` 0 vulnerabilities,
+72 files / 814 tests passed, root build OK (precache 23 files / 775,508 B ≈ 757.3 KiB).
+Re-run root `verify`, `/pulp/` build + verify and `v230-smoke.mjs` before changes
+and after every change.
+
+- [ ] Phase 1 — SECURE + RELIABLE (items 14–19, 26–31): parser/limit audit
+      (`src/lib/*`), cap `officeToPdf` ZIP extraction (candidate: unbounded
+      `unzipSync` in `src/lib/officeToPdf.ts`), fix pending `load`-listener cleanup
+      in `src/lib/pwa.ts` if confirmed, audit cancellation/cleanup
+      (`toolRuntime.ts`, `usePressBench.ts`, `pdfjs.ts`, tool unmounts), risky-API
+      grep, dependency/secret/workflow checks, offline tests for every fix.
+- [ ] Phase 2 — FAST (1–7): measure Home search (62 tools) before any debounce;
+      lazy-load below-the-fold images (`loading="lazy" decoding="async"`); review
+      static imagery/WebP + Brotli docs; N/A items noted (Redis/API pagination/N+1).
+- [ ] Phase 3 — LOOKS GOOD (8–13): loading/status feedback in `ToolRoute.tsx`,
+      layout shift + responsive 320/390 px/tablet/desktop checks, empty/error
+      states, reduced-motion smooth-scroll in `Home.tsx`, no fake optimistic UI.
+- [ ] Phase 4 — SCALABILITY/p95 (20–25, 32): document backend-only N/A items,
+      measure shell/lazy chunks/load timing, no RUM/telemetry.
+- [ ] Validation + report: full command matrix (typecheck, lint, tests, audit, root
+      build+verify, `/pulp/` build+`404.html`+verify, rebuild root, `v230-smoke.mjs`,
+      mojibake scan), local conventional commits only, 7-part final report
+      (32-item status table, files, measurements, security, tests, risks/owner
+      items, next-phase recommendations incl. the 7 deferred sweep items).
 
 ---
 

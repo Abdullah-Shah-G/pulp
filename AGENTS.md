@@ -15,6 +15,23 @@ deferred, and `LAUNCH-TODO.md` for the launch-readiness checklist (privacy/ads
 policy, security headers, SEO/GEO/AEO, owner-only steps and pending Copilot
 tasks). `SECURITY.md` is the vulnerability-disclosure policy.
 
+## TODO capture rule (always)
+
+Record the actionable TODOs of every prompt, audit, review or result in the
+right TODO file before the turn ends (and before context/limits run out) so
+another model can execute them cold:
+
+- `LAUNCH-TODO.md` — launch, privacy/ads/CMP, security, SEO/GEO/AEO, CI/deploy,
+  owner-gated actions and engineering-audit follow-ups (self-contained: paths,
+  constraints, acceptance checks, verification commands).
+- `TOOLS-TODO.md` — tool features, roadmap items and deferred gaps.
+- Also mirror a short pointer/checklist in workspace `../TODO.md` (root is not
+  tracked by project git, but agents read it).
+- Update checkboxes in place (`[ ]` → `[~]` → `[x]` only with verified
+  evidence); never silently drop a TODO or put secrets/publisher IDs in them.
+  For multi-step prompts/audits, save the full phased checklist and validation
+  sequence, not just a title.
+
 ## Non-negotiables
 
 - **On-device only.** No tool may send user data anywhere. Runtime app code makes
@@ -217,7 +234,7 @@ builds with `VITE_BASE=/pulp/`, copies `index.html` to `404.html` and deploys
 
 ## Current release state
 
-- `v2.3.0` (ready to push on local `main`, **16 commits ahead** of `origin/main`, not yet pushed/tagged): **62 tools**
+- `v2.3.0` (ready to push on local `main`, **17 commits ahead** of `origin/main`, not yet pushed/tagged): **62 tools**
   — 11 new tools and 2 extensions since v2.2.0 from the competitor sweep in
   `TOOLS-TODO.md`: Barcode generator (Code 128, EAN-13/UPC-A/EAN-8, Code 39,
   ITF-14, SVG/PNG + bulk ZIP), Date/number/size formatters, HTML-entity/hex/
